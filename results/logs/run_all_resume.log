@@ -1,0 +1,26 @@
+﻿[mcd_rppg] 108 videos
+[synthetic] 15 videos
+sweep: 7 video jobs (116 already done)
+  !! worker crashed or raised; retrying 7 unfinished job(s)
+  !! job 3 raised ValueError: expected a matrix (2-D array), got a 1 array
+  !! worker crashed or raised; retrying 7 unfinished job(s)
+  !! job 4 raised TypeError: 'enumerate' object is not callable
+  !! worker crashed or raised; retrying 7 unfinished job(s)
+python.exe : Traceback (most recent call last):
+At line:1 char:327
++ ... C:\n6_face; & .\.venv\Scripts\python.exe -m gate_sim.run --resume --w ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\n6_face\gate_sim\run.py", line 232, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\n6_face\gate_sim\run.py", line 225, in main
+    run_pool(video_job, todo, workers, sweep_done)
+  File "C:\n6_face\gate_sim\run.py", line 155, in run_pool
+    raise RuntimeError(f"jobs failed {max_retries + 1} times: {[jobs[i][2] if len(jobs[i]) > 2 else i for i in bad]}")
+RuntimeError: jobs failed 4 times: ['2187_FullHDwebcam_after', '2242_FullHDwebcam_after', '2823_FullHDwebcam_after', '5
+563_FullHDwebcam_before', '6425_FullHDwebcam_before', '7176_FullHDwebcam_before', '7542_FullHDwebcam_after']

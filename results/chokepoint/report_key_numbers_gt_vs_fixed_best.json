@@ -1,0 +1,98 @@
+{
+ "orig": {
+  "census_gate": {
+   "params": "variant=A,K=32,r=0.5,d=8,N=10,band=2,min_dist=4.0",
+   "call_rate": 0.24523502679237605,
+   "mean_iou": 0.5733989750607346
+  },
+  "census_gate_B": {
+   "params": "variant=B,g=0.05,pix=30.0,K=32,r=0.5,d=8,N=60,band=2,min_dist=4.0",
+   "call_rate": 0.14079563182527302,
+   "mean_iou": 0.5524938953595145
+  },
+  "fixed_best": {
+   "params": "E:N=2",
+   "call_rate": 0.25340839720545344,
+   "mean_iou": 0.598095028307971
+  },
+  "fixed_skip": {
+   "params": "N=2",
+   "call_rate": 0.5000847860001356,
+   "mean_iou": 0.6086030424857861
+  },
+  "fixed_skip_E": {
+   "params": "N=2",
+   "call_rate": 0.25340839720545344,
+   "mean_iou": 0.598095028307971
+  },
+  "frame_diff": {
+   "params": "g=0.02,pix=30.0",
+   "call_rate": 0.1825951298921522,
+   "mean_iou": 0.55571068095597
+  },
+  "orb_ncc": {
+   "params": "thr=0.5,N=10",
+   "call_rate": 0.18947975310316761,
+   "mean_iou": 0.5970392876686317
+  },
+  "every_frame": {
+   "params": "N=1",
+   "call_rate": 1.0,
+   "mean_iou": 0.6656838246726109
+  }
+ },
+ "15.0": {
+  "census_gate": {
+   "params": "variant=A,K=32,r=0.5,d=8,N=10,band=2,min_dist=4.0",
+   "call_rate": 0.28165479823669043,
+   "mean_iou": 0.5640446397824852
+  },
+  "census_gate_B": {
+   "params": "variant=B,g=0.05,pix=30.0,K=32,r=0.5,d=8,N=60,band=2,min_dist=4.0",
+   "call_rate": 0.22312648355374703,
+   "mean_iou": 0.5576746869839555
+  },
+  "frame_diff": {
+   "params": "g=0.02,pix=30.0",
+   "call_rate": 0.2972533062054934,
+   "mean_iou": 0.5818456966875827
+  },
+  "orb_ncc": {
+   "params": "thr=0.5,N=10",
+   "call_rate": 0.20335707019328586,
+   "mean_iou": 0.5611339593975389
+  },
+  "every_frame": {
+   "params": "N=1",
+   "call_rate": 1.0,
+   "mean_iou": 0.6659732431789719
+  }
+ },
+ "10.0": {
+  "census_gate": {
+   "params": "variant=A,K=12,r=0.3,d=8,N=10,band=4,min_dist=4.0",
+   "call_rate": 0.30665174938974776,
+   "mean_iou": 0.5528088904432203
+  },
+  "census_gate_B": {
+   "params": "variant=B,g=0.15,pix=15.0,K=32,r=0.5,d=6,N=10,band=4,min_dist=4.0",
+   "call_rate": 0.2467453213995118,
+   "mean_iou": 0.5528736960905184
+  },
+  "frame_diff": {
+   "params": "g=0.01,pix=45.0",
+   "call_rate": 0.35084418226200165,
+   "mean_iou": 0.5678751578069442
+  },
+  "orb_ncc": {
+   "params": "thr=0.7,N=30",
+   "call_rate": 0.23748982912937347,
+   "mean_iou": 0.5564001223058342
+  },
+  "every_frame": {
+   "params": "N=1",
+   "call_rate": 1.0,
+   "mean_iou": 0.665528768821144
+  }
+ }
+}

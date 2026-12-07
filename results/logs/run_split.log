@@ -1,0 +1,138 @@
+﻿[mcd_rppg] 108 videos
+[synthetic] 18 videos
+building detection cache for 3 videos ...
+python.exe : INFO: Created TensorFlow Lite XNNPACK delegate for CPU.INFO: INFO: Created TensorFlow Lite XNNPACK delegat
+e for CPU.Created TensorFlow Lite XNNPACK delegate for CPU.
+At line:1 char:327
++ ... C:\n6_face; & .\.venv\Scripts\python.exe -m gate_sim.run --resume --s ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Created T...legate for CPU.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+
+  cache 1/3 second_s040_s080  (3s)
+  cache 2/3 second_s000_s040  (3s)
+  cache 3/3 second_s080_s000  (3s)
+sweep: 90 jobs (split)
+  sweep 1/90 mcd_rppg__2187_FullHDwebcam_after__g0__15.0: 52 rows, 3s  (elapsed 4s)
+  sweep 2/90 mcd_rppg__2187_FullHDwebcam_after__g0__orig: 52 rows, 6s  (elapsed 7s)
+  sweep 3/90 mcd_rppg__2187_FullHDwebcam_after__g1__15.0: 12 rows, 10s  (elapsed 16s)
+  sweep 4/90 mcd_rppg__2187_FullHDwebcam_after__g0__10.0: 52 rows, 1s  (elapsed 17s)
+  sweep 5/90 mcd_rppg__2187_FullHDwebcam_after__g1__orig: 12 rows, 22s  (elapsed 22s)
+  sweep 6/90 mcd_rppg__2187_FullHDwebcam_after__g1__10.0: 12 rows, 6s  (elapsed 24s)
+  sweep 7/90 mcd_rppg__2187_FullHDwebcam_after__g2__10.0: 1440 rows, 7s  (elapsed 31s)
+  sweep 8/90 mcd_rppg__2242_FullHDwebcam_after__g0__orig: 52 rows, 6s  (elapsed 31s)
+  sweep 9/90 mcd_rppg__2242_FullHDwebcam_after__g1__orig: 12 rows, 24s  (elapsed 56s)
+  sweep 10/90 mcd_rppg__2242_FullHDwebcam_after__g0__15.0: 52 rows, 2s  (elapsed 59s)
+  sweep 11/90 mcd_rppg__2242_FullHDwebcam_after__g1__15.0: 12 rows, 11s  (elapsed 71s)
+  sweep 12/90 mcd_rppg__2187_FullHDwebcam_after__g2__15.0: 1440 rows, 72s  (elapsed 81s)
+  sweep 13/90 mcd_rppg__2242_FullHDwebcam_after__g0__10.0: 52 rows, 1s  (elapsed 83s)
+  sweep 14/90 mcd_rppg__2242_FullHDwebcam_after__g1__10.0: 12 rows, 6s  (elapsed 90s)
+  sweep 15/90 mcd_rppg__2242_FullHDwebcam_after__g2__10.0: 1440 rows, 9s  (elapsed 99s)
+  sweep 16/90 mcd_rppg__2823_FullHDwebcam_after__g0__orig: 52 rows, 5s  (elapsed 106s)
+  sweep 17/90 mcd_rppg__2823_FullHDwebcam_after__g1__orig: 12 rows, 21s  (elapsed 129s)
+  sweep 18/90 mcd_rppg__2242_FullHDwebcam_after__g2__15.0: 1440 rows, 71s  (elapsed 143s)
+  sweep 19/90 mcd_rppg__2823_FullHDwebcam_after__g0__15.0: 52 rows, 2s  (elapsed 146s)
+  sweep 20/90 mcd_rppg__2187_FullHDwebcam_after__g2__orig: 1440 rows, 155s  (elapsed 155s)
+  sweep 21/90 mcd_rppg__2823_FullHDwebcam_after__g1__15.0: 12 rows, 11s  (elapsed 158s)
+  sweep 22/90 mcd_rppg__2823_FullHDwebcam_after__g0__10.0: 52 rows, 1s  (elapsed 160s)
+  !! job mcd_rppg__2823_FullHDwebcam_after__g2__orig exited with code 3221225477; retry 1/5
+  sweep 23/90 mcd_rppg__2823_FullHDwebcam_after__g1__10.0: 12 rows, 7s  (elapsed 167s)
+  sweep 24/90 mcd_rppg__5563_FullHDwebcam_before__g0__orig: 52 rows, 4s  (elapsed 172s)
+  sweep 25/90 mcd_rppg__2823_FullHDwebcam_after__g2__10.0: 1440 rows, 15s  (elapsed 177s)
+  sweep 26/90 mcd_rppg__2242_FullHDwebcam_after__g2__orig: 1440 rows, 146s  (elapsed 179s)
+  sweep 27/90 mcd_rppg__5563_FullHDwebcam_before__g0__15.0: 52 rows, 2s  (elapsed 182s)
+  sweep 28/90 mcd_rppg__5563_FullHDwebcam_before__g1__orig: 12 rows, 19s  (elapsed 192s)
+  sweep 29/90 mcd_rppg__5563_FullHDwebcam_before__g1__15.0: 12 rows, 9s  (elapsed 193s)
+  sweep 30/90 mcd_rppg__5563_FullHDwebcam_before__g0__10.0: 52 rows, 1s  (elapsed 194s)
+  sweep 31/90 mcd_rppg__5563_FullHDwebcam_before__g1__10.0: 12 rows, 5s  (elapsed 201s)
+Process SpawnProcess-39:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", li
+ne 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", li
+ne 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 124, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\run.py", line 105, in video_job
+    rows.extend(run_methods_on_seq(seq, cfg, methods))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\run.py", line 88, in run_methods_on_seq
+    add("census_gate_B", res, variant="B", g=float(g), pix=float(pix), **common)
+  File "C:\n6_face\gate_sim\run.py", line 54, in add
+    rows.append(_row(seq, method, compute_metrics(seq, res, events, mcfg), **params))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\metrics.py", line 94, in compute_metrics
+    r, c = hungarian(m)
+           ^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\boxes.py", line 55, in hungarian
+    r, c = linear_sum_assignment(-iou)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: expected a matrix (2-D array), got a 1 array
+  !! job mcd_rppg__5563_FullHDwebcam_before__g2__15.0 exited with code 1; retry 1/5
+  sweep 32/90 mcd_rppg__5563_FullHDwebcam_before__g2__10.0: 1440 rows, 8s  (elapsed 209s)
+  sweep 33/90 mcd_rppg__6425_FullHDwebcam_before__g0__orig: 52 rows, 4s  (elapsed 211s)
+  sweep 34/90 mcd_rppg__2823_FullHDwebcam_after__g2__15.0: 1440 rows, 73s  (elapsed 230s)
+  sweep 35/90 mcd_rppg__6425_FullHDwebcam_before__g1__orig: 12 rows, 22s  (elapsed 233s)
+  sweep 36/90 mcd_rppg__6425_FullHDwebcam_before__g0__15.0: 52 rows, 2s  (elapsed 234s)
+  sweep 37/90 mcd_rppg__6425_FullHDwebcam_before__g1__15.0: 12 rows, 12s  (elapsed 246s)
+  sweep 38/90 mcd_rppg__6425_FullHDwebcam_before__g0__10.0: 52 rows, 1s  (elapsed 247s)
+  sweep 39/90 mcd_rppg__6425_FullHDwebcam_before__g1__10.0: 12 rows, 6s  (elapsed 255s)
+  !! job mcd_rppg__6425_FullHDwebcam_before__g2__orig exited with code 3221225477; retry 1/5
+  !! job mcd_rppg__5563_FullHDwebcam_before__g2__orig exited with code 3221225477; retry 1/5
+  sweep 40/90 mcd_rppg__7176_FullHDwebcam_before__g0__orig: 52 rows, 6s  (elapsed 266s)
+  sweep 41/90 mcd_rppg__6425_FullHDwebcam_before__g2__10.0: 1440 rows, 12s  (elapsed 267s)
+  sweep 42/90 mcd_rppg__7176_FullHDwebcam_before__g0__15.0: 52 rows, 3s  (elapsed 272s)
+  sweep 43/90 mcd_rppg__6425_FullHDwebcam_before__g2__15.0: 1440 rows, 43s  (elapsed 278s)
+  sweep 44/90 mcd_rppg__7176_FullHDwebcam_before__g1__orig: 12 rows, 23s  (elapsed 284s)
+  sweep 45/90 mcd_rppg__7176_FullHDwebcam_before__g1__15.0: 12 rows, 12s  (elapsed 284s)
+  sweep 46/90 mcd_rppg__7176_FullHDwebcam_before__g0__10.0: 52 rows, 1s  (elapsed 287s)
+  sweep 47/90 mcd_rppg__7176_FullHDwebcam_before__g1__10.0: 12 rows, 7s  (elapsed 293s)
+  sweep 48/90 mcd_rppg__7542_FullHDwebcam_after__g0__orig: 52 rows, 4s  (elapsed 298s)
+  sweep 49/90 mcd_rppg__7176_FullHDwebcam_before__g2__10.0: 1440 rows, 15s  (elapsed 303s)
+  sweep 50/90 mcd_rppg__7542_FullHDwebcam_after__g1__orig: 12 rows, 19s  (elapsed 318s)
+  sweep 51/90 mcd_rppg__7542_FullHDwebcam_after__g0__15.0: 52 rows, 2s  (elapsed 321s)
+  sweep 52/90 mcd_rppg__7542_FullHDwebcam_after__g1__15.0: 12 rows, 12s  (elapsed 334s)
+  sweep 53/90 mcd_rppg__7176_FullHDwebcam_before__g2__15.0: 1440 rows, 78s  (elapsed 357s)
+  sweep 54/90 mcd_rppg__7542_FullHDwebcam_after__g0__10.0: 52 rows, 1s  (elapsed 358s)
+  sweep 55/90 mcd_rppg__7542_FullHDwebcam_after__g1__10.0: 12 rows, 6s  (elapsed 366s)
+  sweep 56/90 mcd_rppg__7542_FullHDwebcam_after__g2__10.0: 1440 rows, 11s  (elapsed 378s)
+  sweep 57/90 synthetic__second_s000_s040__g0__orig: 52 rows, 0s  (elapsed 379s)
+  sweep 58/90 synthetic__second_s000_s040__g1__orig: 12 rows, 1s  (elapsed 382s)
+  sweep 59/90 mcd_rppg__7542_FullHDwebcam_after__g2__15.0: 1440 rows, 47s  (elapsed 382s)
+  sweep 60/90 synthetic__second_s000_s040__g0__15.0: 52 rows, 0s  (elapsed 384s)
+  sweep 61/90 synthetic__second_s000_s040__g1__15.0: 12 rows, 1s  (elapsed 385s)
+  sweep 62/90 synthetic__second_s000_s040__g2__15.0: 1440 rows, 4s  (elapsed 390s)
+  sweep 63/90 synthetic__second_s000_s040__g2__orig: 1440 rows, 8s  (elapsed 390s)
+  sweep 64/90 synthetic__second_s000_s040__g0__10.0: 52 rows, 0s  (elapsed 391s)
+  sweep 65/90 synthetic__second_s000_s040__g1__10.0: 12 rows, 0s  (elapsed 392s)
+  sweep 66/90 synthetic__second_s040_s080__g0__orig: 52 rows, 0s  (elapsed 393s)
+  sweep 67/90 synthetic__second_s000_s040__g2__10.0: 1440 rows, 2s  (elapsed 395s)
+  sweep 68/90 synthetic__second_s040_s080__g1__orig: 12 rows, 1s  (elapsed 395s)
+  sweep 69/90 mcd_rppg__7542_FullHDwebcam_after__g2__orig: 1440 rows, 91s  (elapsed 396s)
+  sweep 70/90 synthetic__second_s040_s080__g0__15.0: 52 rows, 0s  (elapsed 396s)
+  sweep 71/90 synthetic__second_s040_s080__g1__15.0: 12 rows, 1s  (elapsed 398s)
+  sweep 72/90 synthetic__second_s040_s080__g0__10.0: 52 rows, 0s  (elapsed 399s)
+  sweep 73/90 synthetic__second_s040_s080__g1__10.0: 12 rows, 0s  (elapsed 400s)
+  sweep 74/90 synthetic__second_s040_s080__g2__15.0: 1440 rows, 4s  (elapsed 402s)
+  sweep 75/90 synthetic__second_s080_s000__g0__orig: 52 rows, 0s  (elapsed 403s)
+  sweep 76/90 synthetic__second_s040_s080__g2__orig: 1440 rows, 8s  (elapsed 404s)
+  sweep 77/90 synthetic__second_s040_s080__g2__10.0: 1440 rows, 2s  (elapsed 404s)
+  sweep 78/90 synthetic__second_s080_s000__g0__15.0: 52 rows, 0s  (elapsed 405s)
+  sweep 79/90 synthetic__second_s080_s000__g1__orig: 12 rows, 1s  (elapsed 405s)
+  sweep 80/90 synthetic__second_s080_s000__g1__15.0: 12 rows, 1s  (elapsed 407s)
+  sweep 81/90 synthetic__second_s080_s000__g0__10.0: 52 rows, 0s  (elapsed 408s)
+  sweep 82/90 synthetic__second_s080_s000__g1__10.0: 12 rows, 0s  (elapsed 410s)
+  sweep 83/90 synthetic__second_s080_s000__g2__15.0: 1440 rows, 4s  (elapsed 411s)
+  sweep 84/90 synthetic__second_s080_s000__g2__orig: 1440 rows, 7s  (elapsed 412s)
+  sweep 85/90 synthetic__second_s080_s000__g2__10.0: 1440 rows, 3s  (elapsed 413s)
+  sweep 86/90 mcd_rppg__7176_FullHDwebcam_before__g2__orig: 1440 rows, 146s  (elapsed 413s)
+  sweep 87/90 mcd_rppg__5563_FullHDwebcam_before__g2__15.0: 1440 rows, 43s  (elapsed 457s)
+  sweep 88/90 mcd_rppg__6425_FullHDwebcam_before__g2__orig: 1440 rows, 84s  (elapsed 498s)
+  sweep 89/90 mcd_rppg__5563_FullHDwebcam_before__g2__orig: 1440 rows, 84s  (elapsed 499s)
+  sweep 90/90 mcd_rppg__2823_FullHDwebcam_after__g2__orig: 1440 rows, 139s  (elapsed 551s)
+wrote C:\n6_face\results\runs.csv (568512 rows)

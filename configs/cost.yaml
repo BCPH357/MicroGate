@@ -1,0 +1,20 @@
+# 成本估算（scripts/cost_model.py）。數值請在 STM32N6 上實測後填入；留空（null）時腳本不會算。
+# 單位一律毫秒（ms）。
+T_det: null        # 偵測一次的總時間：含前處理（縮放、色彩轉換）、資料搬移、NPU 推論、後處理
+
+# 每幀驗證時間 T_verify。兩種填法擇一（同一方法兩者都填時以 T_verify 為準）：
+#   T_verify:          每種方法一個定值（ms / 幀）
+#   T_verify_per_byte: 每讀 1 byte 的時間（ms / byte），腳本會乘上該參數組合的 verify_bytes
+T_verify:
+  every_frame: 0
+  fixed_skip: 0
+  frame_diff: null
+  orb_ncc: null
+  kalman: null
+  census_gate: null
+  census_gate_B: null
+T_verify_per_byte:
+  frame_diff: null
+  orb_ncc: null
+  census_gate: null
+  census_gate_B: null

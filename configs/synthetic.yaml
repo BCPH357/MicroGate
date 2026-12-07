@@ -1,0 +1,21 @@
+# 合成片段的產生參數（scripts/make_synthetic.py）。資料集本身的路徑在 base.yaml 的 datasets.synthetic。
+synthetic_gen:
+  source_dataset: mcd_rppg
+  source_videos: [0, 40, 80]   # 依檔名排序後的索引，取三位不同受試者
+  source_frame: 150
+  seed: 0
+  noise_sigma: 2.0             # 灰階雜訊標準差（原始 640x480 解析度上）
+  blur_sigma: 40               # 「沒有臉的背景」= 原畫面強模糊
+  static_len: 200
+  pan_len: 150
+  pan_speed_px: 0.5            # 原始解析度 px / 幀（640 寬 -> 128 寬約 0.1 px / 幀）
+  enter_len: 120               # 臉從右側滑入花的幀數
+  hold_len: 120                # 進來後靜止的幀數
+  cutin_bg_len: 60             # 切入前的背景幀數
+  # second_*：已有一張臉時，第二位受試者的頭肩區塊從右側滑入
+  second_pre_len: [60, 71, 83, 97]   # 滑入前、只有一張臉的幀數；取不同值讓進入時間落在 N 週期的不同相位
+  second_enter_len: 60         # 滑入花的幀數
+  second_expand_w: 2.2         # 從另一支影片裁頭肩區塊：臉框寬 × 2.2
+  second_expand_h: 2.6         # 臉框高 × 2.6
+  second_margin_px: 10         # 停住時距畫面邊界的像素
+  second_max_width: 0.4        # 頭肩區塊最寬佔畫面寬的比例（超過就縮小）

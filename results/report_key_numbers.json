@@ -1,0 +1,98 @@
+{
+ "orig": {
+  "census_gate": {
+   "params": "variant=A,K=32,r=0.7,d=8,N=10,band=2,min_dist=4.0",
+   "call_rate": 0.1000830822479781,
+   "mean_iou": 0.9516580981113211
+  },
+  "census_gate_B": {
+   "params": "variant=B,g=0.15,pix=30.0,K=32,r=0.7,d=8,N=10,band=4,min_dist=4.0",
+   "call_rate": 0.10023304398188049,
+   "mean_iou": 0.9516973062426302
+  },
+  "fixed_skip": {
+   "params": "N=12",
+   "call_rate": 0.0834356060867227,
+   "mean_iou": 0.9501037362470405
+  },
+  "orb_ncc": {
+   "params": "thr=0.5,N=10",
+   "call_rate": 0.10011927990788558,
+   "mean_iou": 0.9506589481851568
+  },
+  "kalman": {
+   "params": "thr=0.08,N=30",
+   "call_rate": 0.18001268641794851,
+   "mean_iou": 0.9579747694192178
+  },
+  "every_frame": {
+   "params": "N=1",
+   "call_rate": 1.0,
+   "mean_iou": 1.0
+  }
+ },
+ "15.0": {
+  "census_gate": {
+   "params": "variant=A,K=32,r=0.7,d=8,N=10,band=4,min_dist=4.0",
+   "call_rate": 0.10019988414358556,
+   "mean_iou": 0.9500119356428254
+  },
+  "census_gate_B": {
+   "params": "variant=B,g=0.15,pix=30.0,K=32,r=0.7,d=8,N=10,band=4,min_dist=4.0",
+   "call_rate": 0.1004576964943886,
+   "mean_iou": 0.9500310725140774
+  },
+  "fixed_skip": {
+   "params": "N=8",
+   "call_rate": 0.1251758534861959,
+   "mean_iou": 0.952031790964297
+  },
+  "orb_ncc": {
+   "params": "thr=0.9,N=10",
+   "call_rate": 0.11806532519367754,
+   "mean_iou": 0.9513368401824176
+  },
+  "kalman": {
+   "params": "thr=0.08,N=30",
+   "call_rate": 0.17814833440489908,
+   "mean_iou": 0.9562906806481002
+  },
+  "every_frame": {
+   "params": "N=1",
+   "call_rate": 1.0,
+   "mean_iou": 1.0
+  }
+ },
+ "10.0": {
+  "census_gate": {
+   "params": "variant=A,K=8,r=0.5,d=8,N=10,band=2,min_dist=4.0",
+   "call_rate": 0.1011252046803168,
+   "mean_iou": 0.9500310668493502
+  },
+  "census_gate_B": {
+   "params": "variant=B,g=0.05,pix=15.0,K=8,r=0.3,d=2,N=30,band=4,min_dist=4.0",
+   "call_rate": 0.10042821747910231,
+   "mean_iou": 0.9500251205951971
+  },
+  "fixed_skip": {
+   "params": "N=8",
+   "call_rate": 0.12524764528125343,
+   "mean_iou": 0.9520488047528527
+  },
+  "orb_ncc": {
+   "params": "thr=0.5,N=10",
+   "call_rate": 0.10038525251464389,
+   "mean_iou": 0.9502861081749144
+  },
+  "kalman": {
+   "params": "thr=0.08,N=30",
+   "call_rate": 0.17874857380187423,
+   "mean_iou": 0.9559100234757913
+  },
+  "every_frame": {
+   "params": "N=1",
+   "call_rate": 1.0,
+   "mean_iou": 1.0
+  }
+ }
+}

@@ -1,0 +1,143 @@
+# 全部實驗參數。程式不寫死任何數值；要改實驗就改這裡（或用 -c 疊加另一個 yaml 覆蓋）。
+
+paths:
+  cache_dir: cache            # 偵測結果 / 灰階幀快取（相對於專案根目錄）
+  results_dir: results
+
+workers: 20                   # 平行行程數（i7-14700K 有 28 執行緒）
+
+detector:
+  name: blazeface_front_128
+  model_path: C:/Users/miat/Downloads/blazeface_front_128_quant_pc_ff_od_widerface.tflite
+  input_size: [128, 128]      # [W, H]
+  # 前處理：照 ST model zoo face_detection 的 prediction_blazeface_config.yaml
+  color_mode: rgb
+  resize_mode: fit            # fit = 直接拉伸到輸入尺寸，不保持長寬比
+  interpolation: bilinear
+  rescale_scale: 0.00392156862745098   # 1/255；模型第一層 QUANTIZE 的 scale 也是 1/255、zp=-128
+  rescale_offset: 0.0
+  conf_thresh: 0.5
+  nms_thresh: 0.5
+  max_detections: 10
+  num_threads: 1
+
+preprocess:
+  census_res: null            # null = 和偵測器輸入同解析度；或 [W, H]
+  diff_downscale: 8           # 粗略差分：在 census 解析度上再降採樣 1/8（128 -> 16x16）
+  diff_box_expand: 0.25       # 變體 B：框外區域 = 把框往外擴 25% 之後的外面
+
+fps_targets: [orig, 15, 10]   # orig = 原始幀率；其餘為抽幀後的 fps
+
+metrics:
+  match_iou: 0.3              # mean_iou 的匈牙利匹配門檻
+  hit_iou: 0.5                # miss_rate / new_face_latency
+  false_trigger_iou: 0.9
+
+methods:
+  every_frame: {}
+
+  fixed_skip:                 # 細密的 N，讓「相同 mean_iou 下的 call_rate」比較不受格點粗細影響
+    N: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120]
+
+  fixed_skip_E:               # fixed_skip + 「關鍵幀沒臉就 N_empty 幀後重跑」（和 census/kalman/orb_ncc 同一條空畫面規則）
+    N: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120]
+    N_empty: 5
+
+  oracle:                     # 上限參考（偷看參考答案，不是可實作的方法）：動態規劃最小化 Σ(1-該幀分數) + lam×呼叫次數
+    lam: [0.01, 0.03, 0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256]   # lam = 一次呼叫值多少「整幀的損失」
+    max_hold: 600             # 一次最長沿用幾幀（限制計算量；fixed_skip 最大 N 是 120）
+
+  frame_diff:                 # 整張畫面 1/8 降採樣，和上一次偵測當下的畫面比；變化比例 > g 才跑
+    g: [0.005, 0.01, 0.02, 0.05, 0.1, 0.2]
+    pix: [15, 30, 45]         # 格子灰階差 > pix 才算有變化（MCD-rPPG 有 50Hz 燈光造成的 rolling-shutter 閃爍條紋，振幅約 ±20）
+
+  orb_ncc:                    # MARLIN 式
+    ncc_thresh: [0.5, 0.7, 0.8, 0.9]
+    N: [10, 30, 60]
+    N_empty: 5
+    orb_nfeatures: 40
+    orb_nlevels: 3
+    orb_scale: 1.2
+    orb_edge: 8               # 128x128 上臉只有 30~50 px，ORB 預設 31 的 patch 太大
+    orb_patch: 15
+    orb_fast: 10
+    min_points: 4
+    lk_win: 9
+    lk_levels: 2
+    fb_max_err: 1.0           # forward-backward 檢查門檻（px）
+    ncc_size: 24              # 框內影像縮成 24x24 做 NCC
+
+  kalman:                     # Albireo 式：等速 Kalman，預測不確定度超過門檻或滿 N 幀才跑
+    unc_thresh: [0.08, 0.12, 0.2, 0.3, 0.6]   # 框中心標準差 / 框寬（在 MCD 上約對應 call_rate 0.25 ~ 0.03）
+    N: [10, 30, 60]
+    N_empty: 5
+    meas_std_pos: 1.0         # px（census 解析度）
+    meas_std_size: 1.5
+    proc_std_pos: 0.1         # px / frame
+    proc_std_size: 0.1
+    proc_std_vel: 0.05        # px / frame^2
+    init_std_vel: 1.0
+    assoc_iou: 0.3
+
+  census_gate:
+    K: [8, 12, 20, 32]
+    r: [0.3, 0.5, 0.7]        # M = ceil(r * K_eff)
+    d: [2, 4, 6, 8]
+    N: [10, 30, 60]
+    band: [2, 4]
+    min_dist: 4
+    N_empty: 5
+    variants: [A, B]          # A = 只看框邊緣點；B = 加上框外粗略差分
+    g: [0.05, 0.15]           # 只用於變體 B
+    pix: [15, 30]             # 只用於變體 B
+
+datasets:
+  mcd_rppg:
+    type: video_dir
+    path: C:/Users/miat/.cache/huggingface/hub/datasets--akramic--mcd_rppg/snapshots/04df5b6bd12798cf145d9ac736963a9cadd4b321/video
+    glob: "*.avi"
+    # 這批影片左上角燒進了每幀都在變的時間戳字幕（真實 N6 鏡頭不會有），
+    # 粗略差分（frame_diff、變體 B）時排除畫面最上方 10%。正規化座標 [x1,y1,x2,y2]。
+    diff_ignore_rects: [[0.0, 0.0, 1.0, 0.1]]
+  vw300:
+    # 300-VW（ICCV 2015 臉部特徵點追蹤 benchmark）：114 支約 1 分鐘的影片，每幀 68 點人工標註。
+    # 下載需填表（使用者自行下載）；解壓到 data/300vw/。引用：Shen et al. ICCVW 2015 等三篇。
+    type: video_dir
+    path: data/300vw/300VW_Dataset_2015_12_14
+    glob: "*/vid.avi"
+    name_from: parent
+    gt:
+      format: pts68
+      dir: annot
+      start_index: 1
+  ami:
+    # AMI Meeting Corpus 近拍鏡頭（每位與會者面前一台固定鏡頭）；CC BY 4.0，愛丁堡大學鏡像站直接下載（低解析度 DivX，352x288、25 fps）。
+    # 10 場會議（3 個錄製地點）× 4 位與會者 = 40 支；每支取前 10 分鐘。下載清單見 data/ami/fetch.log。
+    type: video_dir
+    path: data/ami
+    glob: "*/*.Closeup?.avi"
+    max_seconds: 600
+    subject_regex: "^([A-Z]+[0-9]+[a-d])"   # 交叉驗證依會議分折（同一場會議的 4 支在同一折）
+  chokepoint:
+    # ChokePoint（NICTA，Zenodo 815657，CC BY-NC 4.0）：門口上方的固定鏡頭，人一個一個走進／走出門口；800x600、30 fps。
+    # 只用 README 列為「最正面」的那台相機（16 段，P2 每段有兩個錄影日 .1/.2）。資料集本身已剪掉大部分空走廊的幀，
+    # 檔名幀號不連續（剪掉處等於時間跳躍）；每個方法看到的是同一串幀。
+    type: frame_dirs
+    path: data/chokepoint/frames
+    fps: 30
+    gt:
+      format: chokepoint_eyes          # groundtruth/<序列>.xml 的左右眼人工標註 → 粗略臉框 → calibrate_gt 固定換算
+      dir: data/chokepoint/groundtruth
+      min_iod: 40                       # 兩眼距 < 40 px 的人太遠（實測 BlazeFace 在 25–40 px 只抓到 31%），含這種人的幀不評估
+    subject_regex: "^(P[12])"           # 交叉驗證依門口分折（門口 1 / 門口 2 的人和場景都不同）
+  synthetic:
+    type: frame_dirs          # 每個子資料夾是一段 png 幀序列
+    path: data/synthetic
+    fps: 30
+
+report:
+  iou_targets: [0.94, 0.945, 0.95, 0.955, 0.96]   # 「相同 mean_iou 下的 call_rate」比較的目標
+  primary_iou: 0.95                                # 「最佳參數」表與交叉驗證用的目標
+  # 失敗案例用的 census 設定：取 Pareto 前緣上真的靠 census 觸發（內容觸發占比約 0.36）的一組，
+  # 而不是幾乎只靠 N 逾時的那組，才看得出 census 漏觸發的情況
+  failure_params: "variant=A,K=32,r=0.3,d=4,N=60,band=4,min_dist=4.0"

@@ -1,0 +1,21 @@
+# 環境
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 資料集與偵測快取：授權不允許（或未明示允許）轉散布、體積大、含人臉影像。下載方式見 README 與 docs/dataset_candidates.md
+data/
+cache/
+
+# 每支影片的分段結果（已合併進 runs.csv）
+parts/
+
+# 失敗案例截圖：含資料集受試者的臉，不公開
+failures/
+
+# 超過 GitHub 單檔 100 MB 上限的結果檔：以同名 .csv.gz 提交（pandas 可直接讀 .gz）
+results/runs.csv
+results/vw300/runs.csv
+results/ami/runs.csv
+results/chokepoint/runs.csv

@@ -1,0 +1,440 @@
+﻿[mcd_rppg] 108 videos
+building detection cache for 106 videos ...
+python.exe : INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+At line:1 char:394
++ ... C:\n6_face; & .\.venv\Scripts\python.exe -m gate_sim.run --datasets m ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Created T...legate for CPU.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 1/106 1115_FullHDwebcam_after  (38s)
+[mpeg4 @ 0000029fdecddfc0] mcbpc damaged at 0 17
+[mpeg4 @ 0000029fdecddfc0] Error at MB: 697
+  cache 2/106 1107_FullHDwebcam_after  (38s)
+[mpeg4 @ 0000014813e22c40] ac-tex damaged at 25 2
+[mpeg4 @ 0000014813e22c40] Error at MB: 107
+[mpeg4 @ 000001db0320e380] mcbpc damaged at 34 27
+[mpeg4 @ 000001db0320e380] Error at MB: 1141
+[mpeg4 @ 000001e01f7f6240] ac-tex damaged at 8 12
+[mpeg4 @ 000001e01f7f6240] Error at MB: 500
+  cache 3/106 1097_FullHDwebcam_before  (38s)
+  cache 4/106 1035_FullHDwebcam_after  (38s)
+  cache 5/106 1024_FullHDwebcam_before  (38s)
+[mpeg4 @ 00000276594ec7c0] ac-tex damaged at 31 13
+[mpeg4 @ 00000276594ec7c0] Error at MB: 564
+[mpeg4 @ 0000023058219480] ac-tex damaged at 10 10
+[mpeg4 @ 0000023058219480] Error at MB: 420
+[mpeg4 @ 0000013e28a81600] Error at MB: 277
+  cache 6/106 1024_FullHDwebcam_after  (38s)
+[mpeg4 @ 0000011bed69dac0] ac-tex damaged at 1 2
+[mpeg4 @ 0000011bed69dac0] Error at MB: 83
+  cache 7/106 1035_FullHDwebcam_before  (38s)
+[mpeg4 @ 000001d0083e8a80] illegal dc vlc
+[mpeg4 @ 000001d0083e8a80] Error at MB: 959
+  cache 8/106 1113_FullHDwebcam_before  (38s)
+[mpeg4 @ 000001c430129480] ac-tex damaged at 26 1
+[mpeg4 @ 000001c430129480] Error at MB: 67
+  cache 9/106 1115_FullHDwebcam_before  (38s)
+  cache 10/106 1107_FullHDwebcam_before  (38s)
+[mpeg4 @ 000002bd0e25ba80] ac-tex damaged at 29 1
+[mpeg4 @ 000002bd0e25ba80] Error at MB: 70
+[mpeg4 @ 000001ce9287da80] ac-tex damaged at 37 9
+[mpeg4 @ 000001ce9287da80] Error at MB: 406
+  cache 11/106 1099_FullHDwebcam_after  (38s)
+[mpeg4 @ 0000020181026400] ac-tex damaged at 36 29
+[mpeg4 @ 0000020181026400] Error at MB: 1225
+  cache 12/106 1097_FullHDwebcam_after  (38s)
+  cache 13/106 1156_FullHDwebcam_before  (38s)
+  cache 14/106 1149_FullHDwebcam_after  (38s)
+[mpeg4 @ 000002152d04e980] ac-tex damaged at 18 23
+[mpeg4 @ 000002152d04e980] Error at MB: 961
+[mpeg4 @ 000002390a49c2c0] ac-tex damaged at 24 2
+[mpeg4 @ 000002390a49c2c0] Error at MB: 106
+[mpeg4 @ 000001a0ca055600] ac-tex damaged at 7 3
+[mpeg4 @ 000001a0ca055600] Error at MB: 130
+[mpeg4 @ 000002a28474de80] ac-tex damaged at 13 2
+[mpeg4 @ 000002a28474de80] Error at MB: 95
+  cache 15/106 1113_FullHDwebcam_after  (38s)
+  cache 16/106 1099_FullHDwebcam_before  (38s)
+[mpeg4 @ 0000020af9fe4500] mcbpc damaged at 10 4
+[mpeg4 @ 0000020af9fe4500] Error at MB: 174
+  cache 17/106 1149_FullHDwebcam_before  (38s)
+  cache 18/106 1091_FullHDwebcam_before  (38s)
+  cache 19/106 1156_FullHDwebcam_after  (38s)
+[mpeg4 @ 0000018955d81840] ac-tex damaged at 27 16
+[mpeg4 @ 0000018955d81840] Error at MB: 683
+  cache 20/106 1091_FullHDwebcam_after  (38s)
+[mpeg4 @ 00000207de241040] ac-tex damaged at 31 27
+[mpeg4 @ 00000207de241040] Error at MB: 1138
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 21/106 1180_FullHDwebcam_after  (75s)
+[mpeg4 @ 0000010984a3d7c0] ac-tex damaged at 0 2
+[mpeg4 @ 0000010984a3d7c0] Error at MB: 82
+[mpeg4 @ 000001b4168e8740] ac-tex damaged at 12 12
+[mpeg4 @ 000001b4168e8740] Error at MB: 504
+  cache 22/106 1234_FullHDwebcam_after  (76s)
+  cache 23/106 1181_FullHDwebcam_before  (76s)
+[mpeg4 @ 00000181553706c0] ac-tex damaged at 26 2
+[mpeg4 @ 00000181553706c0] Error at MB: 108
+  cache 24/106 1180_FullHDwebcam_before  (77s)
+[mpeg4 @ 00000259e3775e40] ac-tex damaged at 27 3
+[mpeg4 @ 00000259e3775e40] Error at MB: 150
+[mpeg4 @ 000002208c95d640] illegal dc vlc
+[mpeg4 @ 000002208c95d640] Error at MB: 736
+  cache 25/106 1176_FullHDwebcam_after  (77s)
+[mpeg4 @ 000001a492eff100] illegal dc vlc
+[mpeg4 @ 000001a492eff100] Error at MB: 719
+  cache 26/106 1266_FullHDwebcam_before  (77s)
+  cache 27/106 1234_FullHDwebcam_before  (77s)
+[mpeg4 @ 000001ec0ef3d980] ac-tex damaged at 25 3
+[mpeg4 @ 000001ec0ef3d980] Error at MB: 148
+[mpeg4 @ 000001eb9c1c8e00] ac-tex damaged at 34 7
+[mpeg4 @ 000001eb9c1c8e00] Error at MB: 321
+[mpeg4 @ 000002774cd24f40] ac-tex damaged at 27 10
+[mpeg4 @ 000002774cd24f40] Error at MB: 437
+  cache 28/106 1275_FullHDwebcam_after  (77s)
+  cache 29/106 1275_FullHDwebcam_before  (77s)
+[mpeg4 @ 000001c5f8c0cec0] ac-tex damaged at 28 11
+[mpeg4 @ 000001c5f8c0cec0] Error at MB: 479
+  cache 30/106 1217_FullHDwebcam_after  (77s)
+[mpeg4 @ 000002820912c800] ac-tex damaged at 19 11
+[mpeg4 @ 000002820912c800] Error at MB: 470
+[mpeg4 @ 0000025b8e80fe00] I cbpc damaged at 18 23
+[mpeg4 @ 0000025b8e80fe00] Error at MB: 961
+  cache 31/106 1181_FullHDwebcam_after  (77s)
+[mpeg4 @ 0000020054f518c0] ac-tex damaged at 18 26
+[mpeg4 @ 0000020054f518c0] Error at MB: 1084
+  cache 32/106 1259_FullHDwebcam_after  (77s)
+[mpeg4 @ 000002779419fb40] ac-tex damaged at 25 2
+[mpeg4 @ 000002779419fb40] Error at MB: 107
+  cache 33/106 1213_FullHDwebcam_after  (77s)
+  cache 34/106 1176_FullHDwebcam_before  (77s)
+  cache 35/106 1285_FullHDwebcam_after  (77s)
+[mpeg4 @ 000001c15a7e8a40] Error at MB: 72
+  cache 36/106 1285_FullHDwebcam_before  (77s)
+[mpeg4 @ 0000011b8dc18a40] Error at MB: 348
+[mpeg4 @ 000001337cf1ce40] ac-tex damaged at 3 21
+[mpeg4 @ 000001337cf1ce40] Error at MB: 864
+  cache 37/106 1217_FullHDwebcam_before  (77s)
+  cache 38/106 1266_FullHDwebcam_after  (77s)
+[mpeg4 @ 00000187666bdf00] mcbpc damaged at 0 19
+[mpeg4 @ 00000187666bdf00] Error at MB: 779
+  cache 39/106 1213_FullHDwebcam_before  (77s)
+  cache 40/106 1259_FullHDwebcam_before  (77s)
+[mpeg4 @ 0000018d30886280] ac-tex damaged at 0 18
+[mpeg4 @ 0000018d30886280] Error at MB: 738
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 41/106 1287_FullHDwebcam_before  (114s)
+[mpeg4 @ 000001c47f3c3140] ac-tex damaged at 16 21
+[mpeg4 @ 000001c47f3c3140] Error at MB: 877
+[mpeg4 @ 00000212f92b8a40] Error at MB: 626
+  cache 42/106 1287_FullHDwebcam_after  (115s)
+  cache 43/106 1292_FullHDwebcam_after  (115s)
+[mpeg4 @ 000002b4758ebd00] ac-tex damaged at 33 23
+[mpeg4 @ 000002b4758ebd00] Error at MB: 976
+  cache 44/106 1292_FullHDwebcam_before  (115s)
+[mpeg4 @ 000001e402ba04c0] ac-tex damaged at 33 11
+[mpeg4 @ 000001e402ba04c0] Error at MB: 484
+[mpeg4 @ 0000022433aa8040] ac-tex damaged at 23 21
+[mpeg4 @ 0000022433aa8040] Error at MB: 884
+  cache 45/106 1305_FullHDwebcam_after  (116s)
+[mpeg4 @ 000001c14f052980] ac-tex damaged at 21 22
+[mpeg4 @ 000001c14f052980] Error at MB: 923
+  cache 46/106 1298_FullHDwebcam_after  (116s)
+[mpeg4 @ 0000023f9f720140] ac-tex damaged at 30 2
+[mpeg4 @ 0000023f9f720140] Error at MB: 112
+  cache 47/106 1360_FullHDwebcam_after  (116s)
+[mpeg4 @ 00000145aca87580] ac-tex damaged at 25 2
+[mpeg4 @ 00000145aca87580] Error at MB: 107
+  cache 48/106 1386_FullHDwebcam_after  (116s)
+  cache 49/106 1305_FullHDwebcam_before  (116s)
+[mpeg4 @ 00000222276b3280] ac-tex damaged at 6 0
+[mpeg4 @ 00000222276b3280] Error at MB: 6
+[mpeg4 @ 0000019987948600] ac-tex damaged at 25 1
+[mpeg4 @ 0000019987948600] Error at MB: 66
+[mpeg4 @ 0000025915cdcd80] ac-tex damaged at 21 25
+[mpeg4 @ 0000025915cdcd80] Error at MB: 1046
+[mpeg4 @ 000001829ff38d00] Error at MB: 1037
+  cache 50/106 1477_FullHDwebcam_after  (116s)
+  cache 51/106 1298_FullHDwebcam_before  (116s)
+[mpeg4 @ 0000023e66be8a40] ac-tex damaged at 38 29
+[mpeg4 @ 0000023e66be8a40] Error at MB: 1227
+[mpeg4 @ 000001d305a1d280] ac-tex damaged at 37 17
+[mpeg4 @ 000001d305a1d280] Error at MB: 734
+[mpeg4 @ 00000283ffebc1c0] Error at MB: 565
+  cache 52/106 1399_FullHDwebcam_after  (116s)
+  cache 53/106 1314_FullHDwebcam_before  (116s)
+[mpeg4 @ 000002268e34d500] illegal dc vlc
+[mpeg4 @ 000002268e34d500] Error at MB: 203
+  cache 54/106 1474_FullHDwebcam_after  (116s)
+  cache 55/106 1414_FullHDwebcam_before  (116s)
+  cache 56/106 1314_FullHDwebcam_after  (116s)
+  cache 57/106 1399_FullHDwebcam_before  (116s)
+[mpeg4 @ 000002361c4cca40] ac-tex damaged at 17 21
+[mpeg4 @ 000002361c4cca40] Error at MB: 878
+[mpeg4 @ 0000023af0aec0c0] ac-tex damaged at 25 1
+[mpeg4 @ 0000023af0aec0c0] Error at MB: 66
+  cache 58/106 1360_FullHDwebcam_before  (116s)
+  cache 59/106 1442_FullHDwebcam_after  (116s)
+[mpeg4 @ 000001d981b4d400] ac-tex damaged at 13 17
+[mpeg4 @ 000001d981b4d400] Error at MB: 710
+  cache 60/106 1477_FullHDwebcam_before  (116s)
+[mpeg4 @ 00000223baf3d740] illegal dc vlc
+[mpeg4 @ 00000223baf3d740] Error at MB: 200
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 61/106 1541_FullHDwebcam_before  (154s)
+[mpeg4 @ 000001f91edbd640] illegal dc vlc
+[mpeg4 @ 000001f91edbd640] Error at MB: 56
+  cache 62/106 1531_FullHDwebcam_after  (155s)
+[mpeg4 @ 000001d4a1c69f00] ac-tex damaged at 22 25
+[mpeg4 @ 000001d4a1c69f00] Error at MB: 1047
+  cache 63/106 1513_FullHDwebcam_after  (155s)
+  cache 64/106 1749_FullHDwebcam_after  (155s)
+[mpeg4 @ 000002213fd51100] Error at MB: 595
+[mpeg4 @ 0000020503e3ba80] ac-tex damaged at 12 12
+[mpeg4 @ 0000020503e3ba80] Error at MB: 504
+  cache 65/106 1601_FullHDwebcam_before  (155s)
+[mpeg4 @ 000001e321798d00] ac-tex damaged at 30 2
+[mpeg4 @ 000001e321798d00] Error at MB: 112
+[mpeg4 @ 000001f4510b7900] ac-tex damaged at 26 1
+[mpeg4 @ 000001f4510b7900] Error at MB: 67
+  cache 66/106 1649_FullHDwebcam_before  (155s)
+[mpeg4 @ 000001d04579d280] 2. marker bit missing in 3. esc
+[mpeg4 @ 000001d04579d280] Error at MB: 68
+  cache 67/106 1601_FullHDwebcam_after  (155s)
+  cache 68/106 1649_FullHDwebcam_after  (155s)
+[mpeg4 @ 0000016fff4a7480] ac-tex damaged at 25 2
+[mpeg4 @ 0000016fff4a7480] Error at MB: 107
+  cache 69/106 1543_FullHDwebcam_before  (155s)
+[mpeg4 @ 0000027fd73d6ec0] ac-tex damaged at 4 28
+[mpeg4 @ 0000027fd73d6ec0] Error at MB: 1152
+  cache 70/106 1610_FullHDwebcam_before  (155s)
+  cache 71/106 1610_FullHDwebcam_after  (155s)
+[mpeg4 @ 000001a774418a40] ac-tex damaged at 23 2
+[mpeg4 @ 000001a774418a40] Error at MB: 105
+[mpeg4 @ 0000022a479d2640] ac-tex damaged at 23 23
+[mpeg4 @ 0000022a479d2640] Error at MB: 966
+[mpeg4 @ 000001dd32edd280] ac-tex damaged at 16 12
+[mpeg4 @ 000001dd32edd280] Error at MB: 508
+[mpeg4 @ 0000014d784dbb80] illegal dc vlc
+[mpeg4 @ 0000014d784dbb80] Error at MB: 773
+  cache 72/106 1838_FullHDwebcam_after  (155s)
+  cache 73/106 1765_FullHDwebcam_before  (155s)
+  cache 74/106 1589_FullHDwebcam_after  (155s)
+  cache 75/106 1838_FullHDwebcam_before  (155s)
+[mpeg4 @ 00000259d6a16500] ac-tex damaged at 19 16
+[mpeg4 @ 00000259d6a16500] Error at MB: 675
+[mpeg4 @ 00000250eec05240] mcbpc damaged at 5 3
+[mpeg4 @ 00000250eec05240] Error at MB: 128
+[mpeg4 @ 000001a60d90c7c0] ac-tex damaged at 36 6
+[mpeg4 @ 000001a60d90c7c0] Error at MB: 282
+  cache 76/106 1589_FullHDwebcam_before  (155s)
+[mpeg4 @ 0000017bbff42f40] ac-tex damaged at 18 28
+[mpeg4 @ 0000017bbff42f40] Error at MB: 1166
+  cache 77/106 1563_FullHDwebcam_after  (155s)
+  cache 78/106 2003_FullHDwebcam_before  (155s)
+[mpeg4 @ 00000133c5ccc2c0] ac-tex damaged at 30 2
+[mpeg4 @ 00000133c5ccc2c0] Error at MB: 112
+  cache 79/106 1609_FullHDwebcam_after  (155s)
+  cache 80/106 1943_FullHDwebcam_after  (155s)
+[mpeg4 @ 000001df1fc47f80] Error at MB: 159
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 81/106 2161_FullHDwebcam_after  (193s)
+[mpeg4 @ 000001fc07ebe140] ac-tex damaged at 12 26
+[mpeg4 @ 000001fc07ebe140] Error at MB: 1078
+  cache 82/106 3797_FullHDwebcam_after  (194s)
+[mpeg4 @ 0000016e0157c7c0] mcbpc damaged at 5 7
+[mpeg4 @ 0000016e0157c7c0] Error at MB: 292
+  cache 83/106 2233_FullHDwebcam_after  (195s)
+[mpeg4 @ 0000012e9322fcc0] ac-tex damaged at 27 3
+[mpeg4 @ 0000012e9322fcc0] Error at MB: 150
+  cache 84/106 2187_FullHDwebcam_after  (195s)
+  cache 85/106 2823_FullHDwebcam_after  (195s)
+[mpeg4 @ 000002463a3464c0] ac-tex damaged at 6 25
+[mpeg4 @ 000002463a3464c0] Error at MB: 1031
+[mpeg4 @ 0000023a1abd32c0] ac-tex damaged at 1 3
+[mpeg4 @ 0000023a1abd32c0] Error at MB: 124
+  cache 86/106 3401_FullHDwebcam_after  (195s)
+[mpeg4 @ 00000212c8487b40] ac-tex damaged at 18 26
+[mpeg4 @ 00000212c8487b40] Error at MB: 1084
+  cache 87/106 2242_FullHDwebcam_after  (195s)
+[mpeg4 @ 00000252ce80d6c0] ac-tex damaged at 11 12
+[mpeg4 @ 00000252ce80d6c0] Error at MB: 503
+  cache 88/106 5441_FullHDwebcam_before  (195s)
+[mpeg4 @ 000001d0f799dfc0] illegal dc vlc
+[mpeg4 @ 000001d0f799dfc0] Error at MB: 358
+[mpeg4 @ 000001fa60404840] ac-tex damaged at 30 3
+[mpeg4 @ 000001fa60404840] Error at MB: 153
+[mpeg4 @ 000001b940958bc0] ac-tex damaged at 18 14
+[mpeg4 @ 000001b940958bc0] Error at MB: 592
+  cache 89/106 3345_FullHDwebcam_after  (195s)
+[mpeg4 @ 000001f5d97ae140] ac-tex damaged at 18 13
+[mpeg4 @ 000001f5d97ae140] Error at MB: 551
+  cache 90/106 3133_FullHDwebcam_before  (195s)
+  cache 91/106 5507_FullHDwebcam_before  (195s)
+[mpeg4 @ 0000011f98fa5a80] ac-tex damaged at 31 25
+[mpeg4 @ 0000011f98fa5a80] Error at MB: 1056
+  cache 92/106 3133_FullHDwebcam_after  (195s)
+  cache 93/106 5394_FullHDwebcam_before  (195s)
+[mpeg4 @ 000002611ce2ca80] ac-tex damaged at 15 0
+[mpeg4 @ 000002611ce2ca80] Error at MB: 15
+[mpeg4 @ 00000201fa60c100] ac-tex damaged at 26 2
+[mpeg4 @ 00000201fa60c100] Error at MB: 108
+  cache 94/106 4448_FullHDwebcam_before  (195s)
+  cache 95/106 3906_FullHDwebcam_after  (195s)
+  cache 96/106 5250_FullHDwebcam_before  (195s)
+[mpeg4 @ 000001fe2804dfc0] mcbpc damaged at 22 16
+[mpeg4 @ 000001fe2804dfc0] Error at MB: 678
+[mpeg4 @ 000001d21dd250c0] ac-tex damaged at 35 7
+[mpeg4 @ 000001d21dd250c0] Error at MB: 322
+  cache 97/106 4936_FullHDwebcam_before  (195s)
+  cache 98/106 5734_FullHDwebcam_before  (195s)
+[mpeg4 @ 000002b52b212880] mcbpc damaged at 8 18
+[mpeg4 @ 000002b52b212880] Error at MB: 746
+  cache 99/106 5563_FullHDwebcam_before  (195s)
+[mpeg4 @ 0000023512b1f780] Error at MB: 319
+  cache 100/106 6425_FullHDwebcam_before  (195s)
+[mpeg4 @ 000002107063e3c0] ac-tex damaged at 12 20
+[mpeg4 @ 000002107063e3c0] Error at MB: 832
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 101/106 8768_FullHDwebcam_before  (210s)
+[mpeg4 @ 000001b4402bce40] ac-tex damaged at 25 2
+[mpeg4 @ 000001b4402bce40] Error at MB: 107
+  cache 102/106 9141_FullHDwebcam_before  (210s)
+[mpeg4 @ 00000215078f6840] Error at MB: 736
+  cache 103/106 7176_FullHDwebcam_before  (210s)
+[mpeg4 @ 00000262aca98e00] I cbpc damaged at 5 27
+[mpeg4 @ 00000262aca98e00] Error at MB: 1112
+[mpeg4 @ 0000023b5bb0c980] illegal dc vlc
+[mpeg4 @ 0000023b5bb0c980] Error at MB: 535
+  cache 104/106 8808_FullHDwebcam_before  (210s)
+  cache 105/106 9825_FullHDwebcam_after  (210s)
+[mpeg4 @ 000002c2270b5080] ac-tex damaged at 1 29
+[mpeg4 @ 000002c2270b5080] Error at MB: 1190
+  cache 106/106 7542_FullHDwebcam_after  (211s)
+[mpeg4 @ 000001869643f800] ac-tex damaged at 11 29
+[mpeg4 @ 000001869643f800] Error at MB: 1200
+sweep: 108 video jobs (0 already done)
+  sweep 1/108 1107_FullHDwebcam_before: 4479 rows, 142s  (elapsed 143s)
+  sweep 2/108 1107_FullHDwebcam_after: 4479 rows, 144s  (elapsed 146s)
+  sweep 3/108 1097_FullHDwebcam_after: 4479 rows, 152s  (elapsed 154s)
+  sweep 4/108 1024_FullHDwebcam_after: 4479 rows, 154s  (elapsed 156s)
+  sweep 5/108 1035_FullHDwebcam_after: 4479 rows, 154s  (elapsed 156s)
+  sweep 6/108 1115_FullHDwebcam_after: 4479 rows, 154s  (elapsed 156s)
+  sweep 7/108 1035_FullHDwebcam_before: 4479 rows, 158s  (elapsed 159s)
+  sweep 8/108 1024_FullHDwebcam_before: 4479 rows, 159s  (elapsed 161s)
+  sweep 9/108 1113_FullHDwebcam_after: 4479 rows, 161s  (elapsed 163s)
+  sweep 10/108 1115_FullHDwebcam_before: 4479 rows, 163s  (elapsed 165s)
+  sweep 11/108 1113_FullHDwebcam_before: 4479 rows, 164s  (elapsed 166s)
+  sweep 12/108 1097_FullHDwebcam_before: 4479 rows, 177s  (elapsed 179s)
+  sweep 13/108 1156_FullHDwebcam_before: 4479 rows, 141s  (elapsed 288s)
+  sweep 14/108 1156_FullHDwebcam_after: 4479 rows, 154s  (elapsed 298s)
+  sweep 15/108 1099_FullHDwebcam_after: 4479 rows, 299s  (elapsed 301s)
+  sweep 16/108 1180_FullHDwebcam_before: 4479 rows, 155s  (elapsed 313s)
+  sweep 17/108 1180_FullHDwebcam_after: 4479 rows, 160s  (elapsed 317s)
+  sweep 18/108 1181_FullHDwebcam_before: 4479 rows, 161s  (elapsed 323s)
+  sweep 19/108 1181_FullHDwebcam_after: 4479 rows, 165s  (elapsed 326s)
+  sweep 20/108 1020_FullHDwebcam_before: 4479 rows, 344s  (elapsed 345s)
+  sweep 21/108 1020_FullHDwebcam_after: 4479 rows, 345s  (elapsed 346s)
+  sweep 22/108 1099_FullHDwebcam_before: 4479 rows, 352s  (elapsed 353s)
+  sweep 23/108 1176_FullHDwebcam_after: 4479 rows, 251s  (elapsed 405s)

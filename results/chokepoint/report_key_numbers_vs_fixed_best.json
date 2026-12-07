@@ -1,0 +1,123 @@
+{
+ "orig": {
+  "census_gate": {
+   "params": "variant=A,K=32,r=0.5,d=8,N=10,band=2,min_dist=4.0",
+   "call_rate": 0.24523502679237605,
+   "mean_iou": 0.7253466783953915
+  },
+  "census_gate_B": {
+   "params": "variant=B,g=0.05,pix=30.0,K=32,r=0.7,d=4,N=30,band=2,min_dist=4.0",
+   "call_rate": 0.16294173506070678,
+   "mean_iou": 0.7039209119966864
+  },
+  "fixed_best": {
+   "params": "E:N=2",
+   "call_rate": 0.25340839720545344,
+   "mean_iou": 0.7650294810760971
+  },
+  "fixed_skip": {
+   "params": "N=3",
+   "call_rate": 0.33344638133351423,
+   "mean_iou": 0.7061937930333191
+  },
+  "fixed_skip_E": {
+   "params": "N=2",
+   "call_rate": 0.25340839720545344,
+   "mean_iou": 0.7650294810760971
+  },
+  "frame_diff": {
+   "params": "g=0.02,pix=30.0",
+   "call_rate": 0.1825951298921522,
+   "mean_iou": 0.7042876859795143
+  },
+  "orb_ncc": {
+   "params": "thr=0.7,N=10",
+   "call_rate": 0.20175676592281083,
+   "mean_iou": 0.7247773807653742
+  },
+  "oracle": {
+   "params": "thr=1.0",
+   "call_rate": 0.0548226276877162,
+   "mean_iou": 0.7353442552648538
+  },
+  "every_frame": {
+   "params": "N=1",
+   "call_rate": 1.0,
+   "mean_iou": 1.0
+  }
+ },
+ "15.0": {
+  "census_gate": {
+   "params": "variant=A,K=32,r=0.5,d=8,N=10,band=2,min_dist=4.0",
+   "call_rate": 0.28165479823669043,
+   "mean_iou": 0.7176954904046771
+  },
+  "census_gate_B": {
+   "params": "variant=B,g=0.05,pix=30.0,K=32,r=0.5,d=8,N=60,band=2,min_dist=4.0",
+   "call_rate": 0.22312648355374703,
+   "mean_iou": 0.7178002205889438
+  },
+  "fixed_best": {
+   "params": "F:N=2",
+   "call_rate": 0.500203458799593,
+   "mean_iou": 0.7373151214859474
+  },
+  "fixed_skip": {
+   "params": "N=2",
+   "call_rate": 0.500203458799593,
+   "mean_iou": 0.7373151214859474
+  },
+  "frame_diff": {
+   "params": "g=0.01,pix=45.0",
+   "call_rate": 0.2722956934554086,
+   "mean_iou": 0.7249349692038738
+  },
+  "orb_ncc": {
+   "params": "thr=0.8,N=60",
+   "call_rate": 0.241166497117667,
+   "mean_iou": 0.7037763116081472
+  },
+  "oracle": {
+   "params": "thr=0.5",
+   "call_rate": 0.12105798575788403,
+   "mean_iou": 0.8431604771394313
+  },
+  "every_frame": {
+   "params": "N=1",
+   "call_rate": 1.0,
+   "mean_iou": 1.0
+  }
+ },
+ "10.0": {
+  "census_gate": {
+   "params": "variant=A,K=8,r=0.3,d=8,N=10,band=2,min_dist=4.0",
+   "call_rate": 0.30405817737998375,
+   "mean_iou": 0.7091008430567406
+  },
+  "census_gate_B": {
+   "params": "variant=B,g=0.15,pix=15.0,K=32,r=0.5,d=6,N=10,band=4,min_dist=4.0",
+   "call_rate": 0.2467453213995118,
+   "mean_iou": 0.7011876528473442
+  },
+  "frame_diff": {
+   "params": "g=0.01,pix=45.0",
+   "call_rate": 0.35084418226200165,
+   "mean_iou": 0.7786694203294333
+  },
+  "orb_ncc": {
+   "params": "thr=0.9,N=60",
+   "call_rate": 0.29144629780309195,
+   "mean_iou": 0.725907297335013
+  },
+  "oracle": {
+   "params": "thr=0.5",
+   "call_rate": 0.1572925142392189,
+   "mean_iou": 0.8846528193161555
+  },
+  "every_frame": {
+   "params": "N=1",
+   "call_rate": 1.0,
+   "mean_iou": 1.0
+  }
+ }
+}

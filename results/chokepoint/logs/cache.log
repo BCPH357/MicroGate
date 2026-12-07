@@ -1,0 +1,8 @@
+[chokepoint] 24 videos
+building detection cache for 1 videos ...
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  warning: cannot decode C:\n6_face\data\chokepoint\frames\P2E_S1_C3.2\00000033.jpg; repeating previous frame
+  warning: cannot decode C:\n6_face\data\chokepoint\frames\P2E_S1_C3.2\00000211.jpg; repeating previous frame
+  warning: cannot decode C:\n6_face\data\chokepoint\frames\P2E_S1_C3.2\00000399.jpg; repeating previous frame
+  cache 1/1 P2E_S1_C3.2  (4s)
+cache only: done

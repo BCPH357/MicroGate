@@ -1,0 +1,204 @@
+﻿[mcd_rppg] 108 videos
+[synthetic] 15 videos
+building detection cache for 15 videos ...
+python.exe : INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+At line:1 char:327
++ ... C:\n6_face; & .\.venv\Scripts\python.exe -m gate_sim.run *> C:\n6_fac ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Created T...legate for CPU.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 1/15 pan_s040  (3s)
+  cache 2/15 pan_s080  (3s)
+  cache 3/15 pan_s000  (3s)
+  cache 4/15 static_s040  (3s)
+  cache 5/15 cutin_s040  (3s)
+  cache 6/15 cutin_s080  (3s)
+  cache 7/15 cutin_s000  (3s)
+  cache 8/15 static_s080  (3s)
+  cache 9/15 static_s000  (3s)
+  cache 10/15 static_noise_s040  (4s)
+  cache 11/15 static_noise_s080  (4s)
+  cache 12/15 static_noise_s000  (4s)
+  cache 13/15 enter_s040  (4s)
+  cache 14/15 enter_s080  (4s)
+  cache 15/15 enter_s000  (4s)
+sweep: 123 video jobs (0 already done)
+  sweep 1/123 1107_FullHDwebcam_before: 4512 rows, 140s  (elapsed 142s)
+  sweep 2/123 1107_FullHDwebcam_after: 4512 rows, 140s  (elapsed 142s)
+  sweep 3/123 1097_FullHDwebcam_after: 4512 rows, 151s  (elapsed 153s)
+  sweep 4/123 1115_FullHDwebcam_after: 4512 rows, 153s  (elapsed 154s)
+  sweep 5/123 1035_FullHDwebcam_after: 4512 rows, 155s  (elapsed 156s)
+  sweep 6/123 1024_FullHDwebcam_after: 4512 rows, 155s  (elapsed 156s)
+  sweep 7/123 1035_FullHDwebcam_before: 4512 rows, 155s  (elapsed 156s)
+  sweep 8/123 1113_FullHDwebcam_after: 4512 rows, 159s  (elapsed 160s)
+  sweep 9/123 1024_FullHDwebcam_before: 4512 rows, 160s  (elapsed 161s)
+  sweep 10/123 1115_FullHDwebcam_before: 4512 rows, 160s  (elapsed 162s)
+  sweep 11/123 1113_FullHDwebcam_before: 4512 rows, 162s  (elapsed 164s)
+  sweep 12/123 1097_FullHDwebcam_before: 4512 rows, 174s  (elapsed 176s)
+  sweep 13/123 1156_FullHDwebcam_before: 4512 rows, 141s  (elapsed 283s)
+  sweep 14/123 1156_FullHDwebcam_after: 4512 rows, 153s  (elapsed 296s)
+  sweep 15/123 1099_FullHDwebcam_after: 4512 rows, 298s  (elapsed 299s)
+  sweep 16/123 1180_FullHDwebcam_before: 4512 rows, 155s  (elapsed 312s)
+  sweep 17/123 1180_FullHDwebcam_after: 4512 rows, 157s  (elapsed 314s)
+  sweep 18/123 1181_FullHDwebcam_before: 4512 rows, 160s  (elapsed 321s)
+  sweep 19/123 1181_FullHDwebcam_after: 4512 rows, 166s  (elapsed 324s)
+  sweep 20/123 1020_FullHDwebcam_before: 4512 rows, 338s  (elapsed 339s)
+  sweep 21/123 1020_FullHDwebcam_after: 4512 rows, 343s  (elapsed 345s)
+  sweep 22/123 1099_FullHDwebcam_before: 4512 rows, 352s  (elapsed 354s)
+  sweep 23/123 1176_FullHDwebcam_after: 4512 rows, 247s  (elapsed 401s)
+  sweep 24/123 1234_FullHDwebcam_after: 4512 rows, 145s  (elapsed 429s)
+  sweep 25/123 1149_FullHDwebcam_before: 4512 rows, 435s  (elapsed 437s)
+  sweep 26/123 1176_FullHDwebcam_before: 4512 rows, 290s  (elapsed 446s)
+  sweep 27/123 1234_FullHDwebcam_before: 4512 rows, 153s  (elapsed 449s)
+  sweep 28/123 1266_FullHDwebcam_before: 4512 rows, 139s  (elapsed 461s)
+  sweep 29/123 1217_FullHDwebcam_before: 4512 rows, 307s  (elapsed 484s)
+  sweep 30/123 1275_FullHDwebcam_after: 4512 rows, 159s  (elapsed 484s)
+  sweep 31/123 1266_FullHDwebcam_after: 4512 rows, 170s  (elapsed 485s)
+  sweep 32/123 1285_FullHDwebcam_after: 4512 rows, 142s  (elapsed 488s)
+  sweep 33/123 1217_FullHDwebcam_after: 4512 rows, 327s  (elapsed 492s)
+  sweep 34/123 1285_FullHDwebcam_before: 4512 rows, 142s  (elapsed 496s)
+  sweep 35/123 1275_FullHDwebcam_before: 4512 rows, 168s  (elapsed 508s)
+  sweep 36/123 1213_FullHDwebcam_before: 4512 rows, 352s  (elapsed 515s)
+  sweep 37/123 1149_FullHDwebcam_after: 4512 rows, 536s  (elapsed 537s)
+  sweep 38/123 1287_FullHDwebcam_after: 4512 rows, 157s  (elapsed 559s)
+  sweep 39/123 1091_FullHDwebcam_after: 4512 rows, 584s  (elapsed 585s)
+  sweep 40/123 1091_FullHDwebcam_before: 4512 rows, 592s  (elapsed 593s)
+  sweep 41/123 1292_FullHDwebcam_after: 4512 rows, 161s  (elapsed 599s)
+  sweep 42/123 1292_FullHDwebcam_before: 4512 rows, 157s  (elapsed 603s)
+  sweep 43/123 1213_FullHDwebcam_after: 4512 rows, 470s  (elapsed 632s)
+  sweep 44/123 1305_FullHDwebcam_after: 4512 rows, 152s  (elapsed 636s)
+  sweep 45/123 1360_FullHDwebcam_after: 4512 rows, 154s  (elapsed 647s)
+  sweep 46/123 1360_FullHDwebcam_before: 4512 rows, 152s  (elapsed 649s)
+  sweep 47/123 1305_FullHDwebcam_before: 4512 rows, 171s  (elapsed 656s)
+  sweep 48/123 1386_FullHDwebcam_after: 4512 rows, 156s  (elapsed 666s)
+  sweep 49/123 1414_FullHDwebcam_before: 4512 rows, 150s  (elapsed 710s)
+  sweep 50/123 1287_FullHDwebcam_before: 4512 rows, 321s  (elapsed 751s)
+  sweep 51/123 1474_FullHDwebcam_after: 4512 rows, 161s  (elapsed 755s)
+  sweep 52/123 1477_FullHDwebcam_after: 4512 rows, 157s  (elapsed 757s)
+  sweep 53/123 1477_FullHDwebcam_before: 4512 rows, 155s  (elapsed 759s)
+  sweep 54/123 1298_FullHDwebcam_after: 4512 rows, 341s  (elapsed 791s)
+  sweep 55/123 1513_FullHDwebcam_after: 4512 rows, 159s  (elapsed 793s)
+  sweep 56/123 1298_FullHDwebcam_before: 4512 rows, 343s  (elapsed 805s)
+  sweep 57/123 1541_FullHDwebcam_before: 4512 rows, 162s  (elapsed 809s)
+  sweep 58/123 1314_FullHDwebcam_after: 4512 rows, 326s  (elapsed 812s)
+  sweep 59/123 1314_FullHDwebcam_before: 4512 rows, 327s  (elapsed 816s)
+  sweep 60/123 1259_FullHDwebcam_after: 4512 rows, 526s  (elapsed 826s)
+  sweep 61/123 1259_FullHDwebcam_before: 4512 rows, 517s  (elapsed 831s)
+  sweep 62/123 1399_FullHDwebcam_after: 4512 rows, 326s  (elapsed 842s)
+  sweep 63/123 1543_FullHDwebcam_before: 4512 rows, 203s  (elapsed 853s)
+  sweep 64/123 1399_FullHDwebcam_before: 4512 rows, 343s  (elapsed 882s)
+  sweep 65/123 1601_FullHDwebcam_before: 4512 rows, 150s  (elapsed 906s)
+  sweep 66/123 1601_FullHDwebcam_after: 4512 rows, 172s  (elapsed 924s)
+  sweep 67/123 1610_FullHDwebcam_after: 4512 rows, 167s  (elapsed 927s)
+  sweep 68/123 1649_FullHDwebcam_after: 4512 rows, 164s  (elapsed 958s)
+  sweep 69/123 1749_FullHDwebcam_after: 4512 rows, 149s  (elapsed 959s)
+  sweep 70/123 1610_FullHDwebcam_before: 4512 rows, 171s  (elapsed 962s)
+  sweep 71/123 1649_FullHDwebcam_before: 4512 rows, 165s  (elapsed 971s)
+  sweep 72/123 1838_FullHDwebcam_after: 4512 rows, 158s  (elapsed 974s)
+  sweep 73/123 2003_FullHDwebcam_before: 4512 rows, 144s  (elapsed 986s)
+  sweep 74/123 1838_FullHDwebcam_before: 4512 rows, 162s  (elapsed 989s)
+  sweep 75/123 1563_FullHDwebcam_after: 4512 rows, 347s  (elapsed 1004s)
+  sweep 76/123 1943_FullHDwebcam_after: 4512 rows, 183s  (elapsed 1015s)
+  sweep 77/123 2161_FullHDwebcam_after: 4512 rows, 167s  (elapsed 1021s)
+  sweep 78/123 2233_FullHDwebcam_after: 4512 rows, 158s  (elapsed 1065s)
+  sweep 79/123 3345_FullHDwebcam_after: 4512 rows, 154s  (elapsed 1118s)
+  sweep 80/123 3797_FullHDwebcam_after: 4512 rows, 151s  (elapsed 1126s)
+  sweep 81/123 3906_FullHDwebcam_after: 4512 rows, 150s  (elapsed 1138s)
+  sweep 82/123 4448_FullHDwebcam_before: 4512 rows, 152s  (elapsed 1141s)
+  sweep 83/123 3401_FullHDwebcam_after: 4512 rows, 184s  (elapsed 1156s)
+  sweep 84/123 1609_FullHDwebcam_after: 4512 rows, 401s  (elapsed 1159s)
+  sweep 85/123 1589_FullHDwebcam_after: 4512 rows, 505s  (elapsed 1172s)
+  sweep 86/123 5250_FullHDwebcam_before: 4512 rows, 159s  (elapsed 1174s)
+  sweep 87/123 5394_FullHDwebcam_before: 4512 rows, 154s  (elapsed 1175s)
+  sweep 88/123 1442_FullHDwebcam_after: 4512 rows, 598s  (elapsed 1184s)
+  sweep 89/123 5441_FullHDwebcam_before: 4512 rows, 143s  (elapsed 1208s)
+  sweep 90/123 cutin_s000: 4512 rows, 2s  (elapsed 1211s)
+  sweep 91/123 cutin_s040: 4512 rows, 2s  (elapsed 1215s)
+  sweep 92/123 1589_FullHDwebcam_before: 4512 rows, 504s  (elapsed 1216s)
+  sweep 93/123 cutin_s080: 4512 rows, 4s  (elapsed 1219s)
+  sweep 94/123 enter_s040: 4512 rows, 11s  (elapsed 1231s)
+  sweep 95/123 enter_s000: 4512 rows, 16s  (elapsed 1233s)
+  sweep 96/123 1531_FullHDwebcam_after: 4512 rows, 603s  (elapsed 1240s)
+  sweep 97/123 pan_s000: 4512 rows, 8s  (elapsed 1242s)
+  sweep 98/123 pan_s040: 4512 rows, 6s  (elapsed 1247s)
+  sweep 99/123 enter_s080: 4512 rows, 17s  (elapsed 1249s)
+  sweep 100/123 static_noise_s000: 4512 rows, 4s  (elapsed 1252s)
+  sweep 101/123 pan_s080: 4512 rows, 9s  (elapsed 1252s)
+  sweep 102/123 static_noise_s040: 4512 rows, 3s  (elapsed 1253s)
+  sweep 103/123 static_noise_s080: 4512 rows, 4s  (elapsed 1256s)
+  sweep 104/123 static_s000: 4512 rows, 3s  (elapsed 1256s)
+  sweep 105/123 static_s040: 4512 rows, 3s  (elapsed 1258s)
+  sweep 106/123 static_s080: 4512 rows, 3s  (elapsed 1261s)
+  sweep 107/123 5507_FullHDwebcam_before: 4512 rows, 168s  (elapsed 1287s)
+  sweep 108/123 3133_FullHDwebcam_before: 4512 rows, 328s  (elapsed 1288s)
+  sweep 109/123 3133_FullHDwebcam_after: 4512 rows, 330s  (elapsed 1289s)
+  sweep 110/123 5734_FullHDwebcam_before: 4512 rows, 158s  (elapsed 1297s)
+  sweep 111/123 1765_FullHDwebcam_before: 4512 rows, 497s  (elapsed 1310s)
+  sweep 112/123 8768_FullHDwebcam_before: 4512 rows, 149s  (elapsed 1321s)
+  sweep 113/123 9825_FullHDwebcam_after: 4512 rows, 141s  (elapsed 1326s)
+  sweep 114/123 8808_FullHDwebcam_before: 4512 rows, 154s  (elapsed 1329s)
+  sweep 115/123 4936_FullHDwebcam_before: 4512 rows, 329s  (elapsed 1333s)
+  sweep 116/123 9141_FullHDwebcam_before: 4512 rows, 162s  (elapsed 1339s)
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\concurrent\futures\process.py",
+ line 264, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\run.py", line 105, in video_job
+    rows.extend(run_methods_on_seq(seq, cfg, methods))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\run.py", line 88, in run_methods_on_seq
+    add("census_gate_B", res, variant="B", g=float(g), pix=float(pix), **common)
+  File "C:\n6_face\gate_sim\run.py", line 54, in add
+    rows.append(_row(seq, method, compute_metrics(seq, res, events, mcfg), **params))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\metrics.py", line 93, in compute_metrics
+    m = iou_matrix(res.carried_pad[t, :cn], seq.ref_pad[t, :rn])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\boxes.py", line 19, in iou_matrix
+    area_a = np.clip(a[:, 2] - a[:, 0], 0, None) * np.clip(a[:, 3] - a[:, 1], 0, None)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\numpy\_core\fromnumeric.py", line 2321, in clip
+    if a_min is np._NoValue and a_max is np._NoValue:
+                ^^^^^^^^^^^
+SystemError: C:\n6_face\.venv\Lib\site-packages\numpy\_core\fromnumeric.py:2321: unknown opcode 220
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\n6_face\gate_sim\run.py", line 227, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\n6_face\gate_sim\run.py", line 220, in main
+    run_pool(video_job, todo, workers, sweep_done)
+  File "C:\n6_face\gate_sim\run.py", line 137, in run_pool
+    res = f.result()
+          ^^^^^^^^^^
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\concurrent\futures\_base.py", l
+ine 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\concurrent\futures\_base.py", l
+ine 401, in __get_result
+    raise self._exception
+SystemError: C:\n6_face\.venv\Lib\site-packages\numpy\_core\fromnumeric.py:2321: unknown opcode 220

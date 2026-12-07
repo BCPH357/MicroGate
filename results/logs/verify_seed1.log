@@ -1,0 +1,31 @@
+﻿| mcd_rppg | 1115_FullHDwebcam_before | 4512 | 0.0 | 是 | 113 |
+| mcd_rppg | 1610_FullHDwebcam_after | 4512 | 0.0 | 是 | 119 |
+| synthetic | cutin_s000 | 4512 | 0.0 | 是 | 3 |
+python.exe : Traceback (most recent call last):
+At line:1 char:384
++ ... HREADS='1'; & .\.venv\Scripts\python.exe scripts\verify_determinism.p ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\n6_face\scripts\verify_determinism.py", line 68, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\n6_face\scripts\verify_determinism.py", line 42, in main
+    _, _, rows = video_job((cfg, ds, video, fps_targets, None))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\run.py", line 105, in video_job
+    rows.extend(run_methods_on_seq(seq, cfg, methods))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\run.py", line 88, in run_methods_on_seq
+    add("census_gate_B", res, variant="B", g=float(g), pix=float(pix), **common)
+  File "C:\n6_face\gate_sim\run.py", line 54, in add
+    rows.append(_row(seq, method, compute_metrics(seq, res, events, mcfg), **params))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\metrics.py", line 93, in compute_metrics
+    m = iou_matrix(res.carried_pad[t, :cn], seq.ref_pad[t, :rn])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\boxes.py", line 10, in iou_matrix
+    a = np.asarray(a, dtype=np.float64).reshape(-1, 4)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 2 into shape (4)

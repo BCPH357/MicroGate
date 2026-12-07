@@ -1,0 +1,231 @@
+[vw300] 114 videos
+building detection cache for 114 videos ...
+INFO: INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+Created TensorFlow Lite XNNPACK delegate for CPU.INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 1/114 004  (33s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 2/114 013  (35s)
+  cache 3/114 020  (36s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 4/114 011  (38s)
+  cache 5/114 022  (38s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 6/114 001  (40s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 7/114 015  (43s)
+  cache 8/114 018  (43s)
+  cache 9/114 017  (44s)
+  cache 10/114 019  (44s)
+  cache 11/114 007  (44s)
+  cache 12/114 003  (45s)
+  cache 13/114 009  (45s)
+  cache 14/114 010  (45s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 15/114 002  (47s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 16/114 016  (53s)
+  cache 17/114 025  (54s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 18/114 028  (68s)
+  cache 19/114 037  (69s)
+  cache 20/114 044  (69s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 21/114 043  (70s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 22/114 027  (71s)
+  cache 23/114 033  (73s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 24/114 029  (73s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 25/114 047  (76s)
+  cache 26/114 039  (77s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 27/114 031  (79s)
+  cache 28/114 035  (79s)
+  cache 29/114 034  (80s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 30/114 041  (81s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 31/114 053  (83s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 32/114 049  (88s)
+  cache 33/114 059  (91s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 34/114 048  (93s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 35/114 046  (95s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 36/114 057  (96s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 37/114 112  (102s)
+  cache 38/114 126  (104s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 39/114 144  (106s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 40/114 113  (114s)
+  cache 41/114 114  (114s)
+  cache 42/114 138  (115s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 43/114 115  (116s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 44/114 203  (117s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 45/114 119  (120s)
+  cache 46/114 124  (121s)
+  cache 47/114 120  (121s)
+  cache 48/114 125  (121s)
+  cache 49/114 204  (122s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 50/114 123  (123s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 51/114 150  (129s)
+  cache 52/114 143  (130s)
+  cache 53/114 212  (130s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 54/114 158  (133s)
+  cache 55/114 205  (133s)
+  cache 56/114 225  (133s)
+  cache 57/114 218  (134s)
+  cache 58/114 208  (134s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 59/114 160  (136s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 60/114 211  (136s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 61/114 213  (137s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 62/114 214  (143s)
+  cache 63/114 224  (144s)
+  cache 64/114 404  (145s)
+  cache 65/114 223  (146s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 66/114 401  (149s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 67/114 402  (154s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 68/114 403  (163s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 69/114 410  (172s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 70/114 505  (175s)
+  cache 71/114 411  (176s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 72/114 407  (179s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 73/114 412  (183s)
+  cache 74/114 405  (185s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 75/114 506  (186s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 76/114 409  (189s)
+  cache 77/114 509  (189s)
+  cache 78/114 408  (190s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 79/114 514  (191s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 80/114 406  (191s)
+  cache 81/114 508  (192s)
+  cache 82/114 520  (192s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 83/114 516  (195s)
+  cache 84/114 521  (196s)
+  cache 85/114 507  (196s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 86/114 515  (199s)
+  cache 87/114 511  (202s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 88/114 510  (203s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 89/114 519  (205s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 90/114 517  (206s)
+  cache 91/114 518  (209s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 92/114 540  (227s)
+  cache 93/114 528  (227s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 94/114 530  (229s)
+  cache 95/114 541  (229s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 96/114 546  (233s)
+  cache 97/114 529  (233s)
+  cache 98/114 522  (234s)
+  cache 99/114 547  (235s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 100/114 531  (235s)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+  cache 101/114 525  (237s)
+  cache 102/114 548  (239s)
+  cache 103/114 533  (240s)
+  cache 104/114 537  (241s)
+  cache 105/114 524  (241s)
+  cache 106/114 538  (242s)
+  cache 107/114 551  (243s)
+  cache 108/114 550  (243s)
+  cache 109/114 526  (244s)
+  cache 110/114 562  (247s)
+  cache 111/114 553  (250s)
+  cache 112/114 559  (251s)
+  cache 113/114 557  (251s)
+  cache 114/114 558  (256s)
+cache only: done

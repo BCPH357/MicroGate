@@ -1,0 +1,88 @@
+﻿[mcd_rppg] 108 videos
+[synthetic] 15 videos
+sweep: 7 video jobs (116 already done)
+  !! job 3 exited with code 3221225477; retry 1/5
+  !! job 0 exited with code 3221225477; retry 1/5
+  !! job 1 exited with code 3221225477; retry 1/5
+  !! job 5 exited with code 3221225477; retry 1/5
+  !! job 2 exited with code 3221225477; retry 1/5
+python.exe : Process SpawnProcess-7:
+At line:1 char:327
++ ... C:\n6_face; & .\.venv\Scripts\python.exe -m gate_sim.run --resume --w ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Process SpawnProcess-7::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", li
+ne 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", li
+ne 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 124, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\run.py", line 105, in video_job
+    rows.extend(run_methods_on_seq(seq, cfg, methods))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\run.py", line 83, in run_methods_on_seq
+    add("census_gate", res, variant="A", **common)
+  File "C:\n6_face\gate_sim\run.py", line 54, in add
+    rows.append(_row(seq, method, compute_metrics(seq, res, events, mcfg), **params))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\metrics.py", line 93, in compute_metrics
+    m = iou_matrix(res.carried_pad[t, :cn], seq.ref_pad[t, :rn])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\boxes.py", line 20, in iou_matrix
+    area_b = np.clip(b[:, 2] - b[:, 0], 0, None) * np.clip(b[:, 3] - b[:, 1], 0, None)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\numpy\_core\fromnumeric.py", line 2334, in clip
+    return _wrapfunc(a, 'clip', a_min, a_max, out=out, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\numpy\_core\fromnumeric.py", line 54, in _wrapfunc
+    return bound(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\numpy\_core\_methods.py", line 111, in _clip
+    return um.maximum(a, min, out=out, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SystemError: <ufunc 'maximum'> returned NULL without setting an exception
+  !! job 6 exited with code 1; retry 1/5
+  !! job 4 exited with code 3221225477; retry 1/5
+  !! job 1 exited with code 3221225477; retry 2/5
+Process SpawnProcess-8:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", li
+ne 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", li
+ne 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 124, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\run.py", line 105, in video_job
+    rows.extend(run_methods_on_seq(seq, cfg, methods))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\run.py", line 88, in run_methods_on_seq
+    add("census_gate_B", res, variant="B", g=float(g), pix=float(pix), **common)
+  File "C:\n6_face\gate_sim\run.py", line 54, in add
+    rows.append(_row(seq, method, compute_metrics(seq, res, events, mcfg), **params))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\metrics.py", line 93, in compute_metrics
+    m = iou_matrix(res.carried_pad[t, :cn], seq.ref_pad[t, :rn])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\boxes.py", line 18, in iou_matrix
+    inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\numpy\_core\fromnumeric.py", line 2334, in clip
+    return _wrapfunc(a, 'clip', a_min, a_max, out=out, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\numpy\_core\fromnumeric.py", line 54, in _wrapfunc
+    return bound(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\numpy\_core\_methods.py", line 111, in _clip
+    return um.maximum(a, min, out=out, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: object too deep for desired array
+  !! job 3 exited with code 1; retry 2/5
