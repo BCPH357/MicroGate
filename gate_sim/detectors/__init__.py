@@ -7,4 +7,8 @@ def make_detector(cfg: dict):
         from .blazeface import BlazeFaceDetector
 
         return BlazeFaceDetector(cfg)
+    if name.startswith("yolov8n_face"):
+        from .yolov8_face import YoloFaceDetector
+
+        return YoloFaceDetector(cfg)
     raise ValueError(f"unknown detector {name}")

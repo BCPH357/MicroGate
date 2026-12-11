@@ -1,0 +1,10 @@
+ST Edge AI Core v4.1.0-20732 33a7f37f5
+yolov8n_face_320__default: est 27.43 ms (ideal 15.89), weights 2959.3 KiB, act 839.55 KiB, epochs HW/hyb/SW 100/6/4
+yolov8n_face_320__n6_O3: est 27.45 ms (ideal 15.72), weights 2959.31 KiB, act 839.55 KiB, epochs HW/hyb/SW 102/6/4
+st_yolov8n_person_320_tflite__default: est 29.67 ms (ideal 16.12), weights 2946.94 KiB, act 758.31 KiB, epochs HW/hyb/SW 117/15/1
+st_yolov8n_person_320_tflite__n6_O3: est 29.69 ms (ideal 15.95), weights 2946.95 KiB, act 758.31 KiB, epochs HW/hyb/SW 119/15/1
+st_yolov8n_person_320_qdq__default: est 27.43 ms (ideal 15.93), weights 2959.3 KiB, act 839.55 KiB, epochs HW/hyb/SW 98/6/4
+st_yolov8n_person_320_qdq__n6_O3: est 27.45 ms (ideal 15.76), weights 2959.31 KiB, act 839.55 KiB, epochs HW/hyb/SW 100/6/4
+blazeface_front_128__default: est 3.36 ms (ideal 2.58), weights 98.75 KiB, act 592.0 KiB, epochs HW/hyb/SW 54/22/5
+blazeface_front_128__n6_O3: est 3.17 ms (ideal 2.58), weights 106.13 KiB, act 528.0 KiB, epochs HW/hyb/SW 54/22/5
+wrote C:\n6_face\results\stedgeai\summary.csv

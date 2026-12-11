@@ -1,5 +1,9 @@
 # 環境
 .venv/
+.venv_export/
+
+# 模型檔（第三方權重、ST 參考模型、匯出的 ONNX）：不轉散布，下載與匯出方式見 results/stedgeai/README.md
+models/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -19,3 +23,8 @@ results/runs.csv
 results/vw300/runs.csv
 results/ami/runs.csv
 results/chokepoint/runs.csv
+results/vw300/segment_split.csv
+results/vw300/segment_split_dec.csv
+
+# P1 重跑前的備份（和重跑後逐位元組相同），只留本機
+_before_P1/

@@ -53,6 +53,17 @@ uv venv --python 3.12 .venv   # 或任何 3.12 的 python -m venv .venv
 # 5) 跨資料集比較、消融
 .venv/Scripts/python scripts/compare_datasets.py --spec mcd_rppg=results/runs.csv+results/mcd_oracle/runs.csv+results/mcd_oracle/runs_fse.csv --spec vw300=results/vw300/runs.csv --spec ami=results/ami/runs.csv --spec chokepoint=results/chokepoint/runs.csv
 .venv/Scripts/python -m gate_sim.run -c configs/base.yaml -c configs/ablation_longN.yaml --datasets ami --methods census_gate fixed_skip fixed_skip_E --fps orig --out results/ablation/ami_longN.csv
+# 6) census 自己的貢獻：有臉／沒臉片段拆分 + 元件剔除（結果見 results/SEGMENT_SPLIT.md）
+.venv/Scripts/python -m gate_sim.segment_split --datasets chokepoint ami vw300 --workers 12                  # 第一輪（規格：沒臉逾時 = N）
+.venv/Scripts/python -m gate_sim.segment_split --datasets chokepoint ami vw300 --workers 12 --mode decoupled # 第二輪（沒臉逾時 Ne 獨立）
+.venv/Scripts/python -m gate_sim.segment_split --datasets chokepoint ami vw300 --analyze                     # -> results/SEGMENT_SPLIT_TABLES.md、segment_split.png
+
+# 7) 偵測器候選 YOLOv8n-Face 320 vs BlazeFace 128：ST Edge AI Core 4.1 編譯到 STM32N6（沒接板子，時間是編譯器估算）
+#    匯出要另一個環境 .venv_export（torch + ultralytics），步驟與結果見 results/stedgeai/README.md
+.venv/Scripts/python scripts/extract_calib_frames.py
+.venv_export/Scripts/python scripts/export_yolov8n_face.py
+.venv/Scripts/python scripts/stedgeai_bench.py
+.venv_export/Scripts/python scripts/yolo_face_sanity.py
 ```
 
 所有參數在 `configs/base.yaml`（實驗）、`configs/synthetic.yaml`（合成片段）、`configs/cost.yaml`（成本估算）。

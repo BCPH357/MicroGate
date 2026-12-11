@@ -1,0 +1,121 @@
+# ESL 投稿用的 PC 實驗（2026-12-09 使用者定案的清單）。疊在 base.yaml 上：
+#   python -m gate_sim.esl.<module> -c configs/base.yaml -c configs/esl.yaml
+# 偵測器：YOLOv8n-Face 320 INT8（results/stedgeai 編譯的同一個 QDQ ONNX）；只跑原始幀率；資料集 AMI、ChokePoint、300-VW。
+
+paths:
+  cache_dir: cache
+  results_dir: results/esl
+
+workers: 16
+
+detector:
+  name: yolov8n_face_320
+  model_path: models/yolov8n_face_320/yolov8n_face_320_qdq_int8_stedgeai.onnx
+  input_size: [320, 320]
+  letterbox_pad: 114          # 和 INT8 量化校正時 ultralytics LetterBox 相同（scripts/esl/verify_letterbox.py 驗證逐位元相同）
+  conf_thresh: 0.5
+  nms_thresh: 0.5
+  max_detections: 10
+  num_threads: 1
+
+preprocess:
+  census_res: null            # = 偵測器輸入 320×320（letterbox 後那張；亮度用 OpenCV BT.601 定點公式）
+  diff_grid: 16               # 粗略差分：320 亮度 20×20 區塊整數平均 → 16×16
+  diff_box_expand: 0.25
+  statues_down: 2             # Statues：2×2 整數平均 → 160×160
+
+fps_targets: [orig]
+
+esl:
+  datasets: [ami, chokepoint, vw300]
+  min_iod_px: 40              # 0c：ChokePoint「兩眼距 ≥ 40 px」（原圖 800×600）→ 用 0b 換算係數換成 320 輸入上的框寬，三個資料集共用
+  wmin_px: null               # 最小評估框寬（320 輸入 px）；null = 用 0c 推出的 min_face.json（34.0 px）
+  alt_thresholds:             # 主掃描同時算的其他門檻，寫到各自的結果資料夾（之後的分析用 configs/esl_w16.yaml 另跑一次）
+    - {px: 16, results_dir: results/esl_w16}   # 0c 補充：300-VW 召回率 ≥ 0.9 的最小框寬（ChokePoint 8 px），兩個資料集共用
+  ignore_match_iou: 0.3       # 0d：YOLO 框和所有換算後標註框 IoU < 0.3 → 沒標到的臉（不評估區域）
+  ignore_overlap_iou: 0.5     # 0d：輸出框和不評估區域 IoU ≥ 0.5 → 不算 FP
+  hit_iou: 0.5                # F1、一致性、新臉延遲
+  match_iou: 0.3              # 保留的 mean_iou（舊定義）
+  max_gap: 29                 # 最壞情況限制（結構上限）：只挑 max(N, Ne) − 1 ≤ 29 的設定，即 N ≤ 30 且 Ne ≤ 30（R = 30）
+  event_gap: 30               # 步驟 4：連續 ≥ 30 幀沒有參考臉之後第一張臉出現 = 一次進場事件
+  folds:
+    ami: {by: subject_regex}                         # 依會議
+    chokepoint: {by: subject_regex}                  # 依門口 P1 / P2
+    vw300: {by: video, strata: configs/groups/vw300.json}   # 依影片，依官方類別（train / test_cat1-3）分層
+  targets:
+    det: [0.90, 0.95, 0.98]               # 以偵測器為參考：F1（一致性與反向一致性的調和平均）
+    gt_drop: [0.01, 0.02, 0.05]           # 以人工標註為參考：訓練折上「每幀都跑」的 F1 減這些值
+    primary_det: 0.95
+    primary_gt_drop: 0.02
+  pareto:
+    det: [0.80, 0.85, 0.88, 0.90, 0.92, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99]
+    gt_drop: [0.002, 0.005, 0.01, 0.015, 0.02, 0.03, 0.05, 0.07, 0.10, 0.15]
+  bootstrap: 1000
+
+methods:
+  every_frame: {}
+  fixed_skip:
+    N: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120]
+  fixed_skip_E:
+    N: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120]
+    Ne: [5, 10, 30, 60, 120, 600]
+  frame_diff:
+    g: [0.005, 0.01, 0.02, 0.05, 0.1, 0.2]
+    pix: [15, 30, 45]
+  statues:                    # ISLPED'24 式：160×160 前後幀相減 → 像素門檻 → 4 連通 → 最大區域面積 > 面積門檻就跑
+    pix: [5, 10, 15, 20, 30, 45]
+    area: [1, 4, 16, 64, 256, 1024]
+  frame_diff_T:               # frame_diff + 逾時：沒有觸發時最多 N 幀強制重跑一次（g、pix 同 frame_diff）；N ≤ 30 → 最長不呼叫 ≤ 29
+    N: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30]
+  statues_T:                  # Statues 式 + 逾時（pix、area 同 statues）
+    N: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30]
+  orb_ncc:                    # 像素單位的參數照 128→320 乘 2.5（base.yaml：edge 8、patch 15、lk_win 9、fb 1.0 px）；ncc_size 是模板取樣大小，不換算
+    ncc_thresh: [0.5, 0.7, 0.8, 0.9]
+    N: [10, 30, 60, 120]
+    Ne: [5, 30, 120]
+    orb_nfeatures: 40
+    orb_nlevels: 3
+    orb_scale: 1.2
+    orb_edge: 20
+    orb_patch: 37
+    orb_fast: 10
+    min_points: 4
+    lk_win: 23
+    lk_levels: 2
+    fb_max_err: 2.5
+    ncc_size: 24
+  kalman:                     # px 單位的標準差照 128→320 乘 2.5；unc_thresh 是相對框寬，不換算
+    unc_thresh: [0.08, 0.12, 0.2, 0.3, 0.6]
+    N: [10, 20, 30, 60, 120]
+    Ne: [5, 10, 30, 60, 120, 600]
+    meas_std_pos: 2.5
+    meas_std_size: 3.75
+    proc_std_pos: 0.25
+    proc_std_size: 0.25
+    proc_std_vel: 0.125
+    init_std_vel: 2.5
+    assoc_iou: 0.3
+  diff_family:                # D*、O+D*：有臉時固定間隔 N（O+D* 另加框外差分）；沒臉時全畫面差分 + 逾時 Ne。g、pix 兩個差分共用
+    N: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 60, 120]
+    Ne: [5, 10, 30, 60, 120, 600]
+    g: [0.005, 0.01, 0.02, 0.05, 0.1, 0.2]
+    pix: [15, 30, 45]
+  census_gate:                # A：沒臉時每 Ne 幀輪詢；C+D*：沒臉時全畫面差分；B（= C+O+D*）：再加框外差分
+    K: [8, 12, 20, 32]
+    r: [0.3, 0.5, 0.7]
+    d: [2, 4, 6, 8]
+    N: [10, 20, 30, 60, 120]
+    band: [5, 10]             # 128 時的 2/4 × 2.5
+    min_dist: 10              # 128 時的 4 × 2.5
+    Ne: [5, 10, 30, 60, 120, 600]
+    g: [0.005, 0.01, 0.02, 0.05, 0.1, 0.2]
+    pix: [15, 30, 45]
+  census_v2:                  # C+D* + 退回機制：最近 W 幀內 census 觸發 ≥ k 次 → 每 N_f 幀固定跑，持續 W 幀
+    k: [2, 3, 5, 8]
+    W: [30, 60, 120]
+    N_f: [2, 5, 10]
+
+datasets:
+  chokepoint:
+    gt:
+      min_iod: 0              # 不再整幀排除；太小的臉改成逐框「不評估」（esl.min_iod_px）

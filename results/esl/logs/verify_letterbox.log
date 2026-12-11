@@ -1,0 +1,19 @@
+[34m[1mval: [0mFast image access  (ping: 0.0±0.0 ms, read: 103.2±68.8 MB/s, size: 309.2 KB)
+[K[34m[1mval: [0mScanning C:\Users\miat\AppData\Local\Temp\tmp3ovczlhr\labels... 0 images, 13 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 13/13 401.4it/s 0.0s
+WARNING [34m[1mval: [0mNo labels found in 'C:\Users\miat\AppData\Local\Temp\tmp3ovczlhr\labels' for 13 images like 'ami_ES2002a.Closeup1.png'. 'C:\Users\miat\AppData\Local\Temp\tmp3ovczlhr' exists but has no 'labels'. See https://docs.ultralytics.com/datasets for dataset formatting guidance.
+[34m[1mval: [0mNew cache created: C:\Users\miat\AppData\Local\Temp\tmp3ovczlhr\labels.cache
+WARNING Labels are missing or empty in C:\Users\miat\AppData\Local\Temp\tmp3ovczlhr\labels.cache, training may not work correctly. See https://docs.ultralytics.com/datasets for dataset formatting guidance.
+ami_ES2002a.Closeup1 352x288 -> identical  (resize 320x262, pad top/bottom/left/right 29/29/0/0)
+chokepoint_P1E_S1_C1 800x600 -> identical  (resize 320x240, pad top/bottom/left/right 40/40/0/0)
+vw300_001 1280x720 -> identical  (resize 320x180, pad top/bottom/left/right 70/70/0/0)
+vw300_025 480x360 -> identical  (resize 320x240, pad top/bottom/left/right 40/40/0/0)
+vw300_037 640x360 -> identical  (resize 320x180, pad top/bottom/left/right 70/70/0/0)
+vw300_049 640x480 -> identical  (resize 320x240, pad top/bottom/left/right 40/40/0/0)
+vw300_112 780x580 -> identical  (resize 320x238, pad top/bottom/left/right 41/41/0/0)
+vw300_401 700x512 -> identical  (resize 320x235, pad top/bottom/left/right 42/43/0/0)
+vw300_405 960x720 -> identical  (resize 320x240, pad top/bottom/left/right 40/40/0/0)
+vw300_518 640x358 -> identical  (resize 320x179, pad top/bottom/left/right 70/71/0/0)
+vw300_519 640x352 -> identical  (resize 320x176, pad top/bottom/left/right 72/72/0/0)
+vw300_520 638x360 -> identical  (resize 320x181, pad top/bottom/left/right 69/70/0/0)
+vw300_529 640x356 -> identical  (resize 320x178, pad top/bottom/left/right 71/71/0/0)
+13/13 identical; pad value 114

@@ -1,0 +1,42 @@
+Ultralytics 8.4.231  Python-3.12.16 torch-2.15.0+cpu CPU (Intel Core i7-14700K)
+Model summary (fused): 72 layers, 3,005,843 parameters, 0 gradients, 2.0 GFLOPs
+
+[34m[1mPyTorch:[0m starting from 'C:\n6_face\models\yolov8n_face_320\_work_float\yolov8n-face-lindevs.pt' with input shape (1, 3, 320, 320) BCHW and output shape(s) (1, 5, 2100) (6.0 MB)
+
+[34m[1mONNX:[0m starting export with onnx 1.18.0 opset 17...
+[34m[1mONNX:[0m slimming with onnxslim 0.1.99...
+[34m[1mONNX:[0m export success  1.0s, saved as 'C:\n6_face\models\yolov8n_face_320\_work_float\yolov8n-face-lindevs_stedgeai.onnx' (11.6 MB)
+[34m[1mST Edge AI:[0m export success  1.0s, saved as 'C:\n6_face\models\yolov8n_face_320\_work_float\yolov8n-face-lindevs_stedgeai.onnx' (11.6 MB)
+
+Export complete (1.1s)
+Results saved to [1mC:\n6_face\models\yolov8n_face_320\_work_float\yolov8n-face-lindevs_stedgeai.onnx[0m
+Predict:         yolo predict task=detect model=C:\n6_face\models\yolov8n_face_320\_work_float\yolov8n-face-lindevs_stedgeai.onnx imgsz=320 
+Validate:        yolo val task=detect model=C:\n6_face\models\yolov8n_face_320\_work_float\yolov8n-face-lindevs_stedgeai.onnx imgsz=320  
+Visualize:       https://netron.app
+-> C:\n6_face\models\yolov8n_face_320\yolov8n_face_320_float_stedgeai.onnx (12164573 bytes)
+Ultralytics 8.4.231  Python-3.12.16 torch-2.15.0+cpu CPU (Intel Core i7-14700K)
+Model summary (fused): 72 layers, 3,005,843 parameters, 0 gradients, 2.0 GFLOPs
+
+[34m[1mPyTorch:[0m starting from 'C:\n6_face\models\yolov8n_face_320\_work_int8\yolov8n-face-lindevs.pt' with input shape (1, 3, 320, 320) BCHW and output shape(s) (1, 5, 2100) (6.0 MB)
+
+[34m[1mONNX:[0m starting export with onnx 1.18.0 opset 17...
+[34m[1mONNX:[0m slimming with onnxslim 0.1.99...
+[34m[1mONNX:[0m export success  0.4s, saved as 'C:\n6_face\models\yolov8n_face_320\_work_int8\yolov8n-face-lindevs_int8_stedgeai.onnx' (11.6 MB)
+[34m[1mST Edge AI:[0m collecting INT8 calibration images from 'data=C:\n6_face\cache\yolo_calib\calib.yaml'
+[KDownloading https://ultralytics.com/assets/Arial.ttf to 'C:\Users\miat\AppData\Roaming\Ultralytics\Arial.ttf': 43% ━━━━━─────── 328.0/755.1KB 3.1MB/s 0.1s<0.1s[KDownloading https://ultralytics.com/assets/Arial.ttf to 'C:\Users\miat\AppData\Roaming\Ultralytics\Arial.ttf': 100% ━━━━━━━━━━━━ 755.1KB 5.6MB/s 0.1s
+[34m[1mval: [0mFast image access  (ping: 0.0±0.0 ms, read: 182.7±89.4 MB/s, size: 627.6 KB)
+[K[34m[1mval: [0mScanning C:\n6_face\cache\yolo_calib\calib\ami... 0 images, 155 backgrounds, 0 corrupt: 43% ━━━━━─────── 155/360 460.0it/s 0.1s<0.4s[K[34m[1mval: [0mScanning C:\n6_face\cache\yolo_calib\calib\ami... 0 images, 258 backgrounds, 0 corrupt: 71% ━━━━━━━━╸─── 258/360 627.1it/s 0.2s<0.2s[K[34m[1mval: [0mScanning C:\n6_face\cache\yolo_calib\calib\ami... 0 images, 360 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 360/360 1.2Kit/s 0.3s
+WARNING [34m[1mval: [0mNo labels found in 'C:\n6_face\cache\yolo_calib\calib\ami' for 360 images like 'ES2002a.Closeup1_003762.png'. It holds 120 items, e.g. 'ES2002a.Closeup1_003762.png'. See https://docs.ultralytics.com/datasets for dataset formatting guidance.
+[34m[1mval: [0mNew cache created: C:\n6_face\cache\yolo_calib\calib\ami.cache
+WARNING Labels are missing or empty in C:\n6_face\cache\yolo_calib\calib\ami.cache, training may not work correctly. See https://docs.ultralytics.com/datasets for dataset formatting guidance.
+[34m[1mST Edge AI:[0m quantizing INT8 with ONNX Runtime...
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+[34m[1mST Edge AI:[0m export success  28.2s, saved as 'C:\n6_face\models\yolov8n_face_320\_work_int8\yolov8n-face-lindevs_int8_stedgeai.onnx' (3.2 MB)
+
+Export complete (28.2s)
+Results saved to [1mC:\n6_face\models\yolov8n_face_320\_work_int8\yolov8n-face-lindevs_int8_stedgeai.onnx[0m
+Predict:         yolo predict task=detect model=C:\n6_face\models\yolov8n_face_320\_work_int8\yolov8n-face-lindevs_int8_stedgeai.onnx imgsz=320 
+Validate:        yolo val task=detect model=C:\n6_face\models\yolov8n_face_320\_work_int8\yolov8n-face-lindevs_int8_stedgeai.onnx imgsz=320  
+Visualize:       https://netron.app
+-> C:\n6_face\models\yolov8n_face_320\yolov8n_face_320_qdq_int8_stedgeai.onnx (3396616 bytes)

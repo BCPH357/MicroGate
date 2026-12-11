@@ -1,0 +1,9 @@
+loaded chokepoint 317520
+loaded ami 529200
+loaded vw300 1508220
+bootstrap chokepoint 
+bootstrap chokepoint _gt
+bootstrap ami 
+bootstrap vw300 
+bootstrap vw300 _gt
+wrote C:\n6_face\results\SEGMENT_SPLIT_TABLES.md

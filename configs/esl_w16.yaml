@@ -1,0 +1,10 @@
+# 最小評估框寬 16 px 的版本（疊在 base.yaml、esl.yaml 後面）：
+#   python -m gate_sim.esl.<step> -c configs/base.yaml -c configs/esl.yaml -c configs/esl_w16.yaml ...
+# 16 px = results/esl/0c_recall_vs_size.md 中 300-VW 召回率 ≥ 0.9 的最小框寬（ChokePoint 為 8 px），兩個資料集共用。
+# 主掃描（步驟 2）由 34 px 版本一次算完兩種門檻、寫到這裡的 sweep/；其餘步驟用這份設定另跑。
+paths:
+  results_dir: results/esl_w16
+esl:
+  wmin_px: 16
+  alt_thresholds: []
+  base_results_dir: results/esl     # 共用的檔案（0c 召回率分析、主掃描 log）

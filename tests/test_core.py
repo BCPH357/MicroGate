@@ -153,3 +153,53 @@ def test_fixed_skip_empty_retry():
     seq = _toy_seq(refs)
     c = np.flatnonzero(run_fixed_skip_empty(seq, 10, 5).called).tolist()
     assert c == [0, 5, 10, 20, 30]     # 0、5 沒臉 → 每 5 幀重試；10 有臉 → 之後每 10 幀
+
+
+def test_census_gate_component_switches():
+    """拆解實驗的開關：census 關 + 框外差分關 + 沒臉輪詢 = fixed_skip_E；預設值 = 原本的變體 A / B。"""
+    from gate_sim.methods.census_gate import CensusMemo, run_census_gate
+    from gate_sim.methods.common import DiffMemo
+    from gate_sim.methods.simple import run_fixed_skip_empty
+
+    rng = np.random.default_rng(5)
+    T = 120
+    refs = ([np.zeros((0, 4))] * 13 + [np.array([[0.3, 0.3, 0.6, 0.6]])] * 50 + [np.zeros((0, 4))] * 20
+            + [np.array([[0.2, 0.2, 0.5, 0.5]])] * 37)
+    seq = _toy_seq(refs)
+    seq.gray = rng.integers(0, 255, (T, 32, 32), dtype=np.uint8)
+    seq.gray[40:] = seq.gray[40]                     # 後段畫面靜止，讓差分有觸發也有不觸發
+    seq.small = rng.normal(100, 40, (T, 4, 4)).astype(np.float32)
+    seq.small[40:] = seq.small[40]
+    seq.diff_valid = np.ones((4, 4), bool)
+    seq.cfg = {"preprocess": {"diff_box_expand": 0.25}}
+    cm, dm = CensusMemo(seq, 2, 2.0, 8, 59), DiffMemo(seq)
+    for N in (4, 10, 30):
+        ko = run_census_gate(seq, None, dm, 8, 0.5, 4, N, 5, "A", use_census=False, outside=False, empty="poll")
+        assert np.array_equal(ko.called, run_fixed_skip_empty(seq, N, 5).called)
+    a0 = run_census_gate(seq, cm, dm, 8, 0.5, 4, 30, 5, "A")
+    a1 = run_census_gate(seq, cm, dm, 8, 0.5, 4, 30, 5, "A", 0.05, 15.0, outside=False, empty="poll")
+    b0 = run_census_gate(seq, cm, dm, 8, 0.5, 4, 30, 5, "B", 0.05, 15.0)
+    b1 = run_census_gate(seq, cm, dm, 8, 0.5, 4, 30, 5, "A", 0.05, 15.0, outside=True, empty="diff")
+    assert np.array_equal(a0.called, a1.called) and np.array_equal(b0.called, b1.called)
+    assert not np.array_equal(a0.called, b0.called)
+    # census 關、只留沒臉時的全畫面差分：有臉的段落只會在 N 逾時重跑
+    d = run_census_gate(seq, None, dm, 8, 0.5, 4, 10, 5, "B", 0.05, 15.0, use_census=False, outside=False)
+    c = np.flatnonzero(d.called)
+    after_face = [(k, j) for k, j in zip(c[:-1], c[1:]) if seq.ref_n[k] > 0]
+    assert after_face and all(j - k == 10 and d.reason[j] == TIMEOUT for k, j in after_face)
+    assert any(d.reason[j] != TIMEOUT for k, j in zip(c[:-1], c[1:]) if seq.ref_n[k] == 0)
+
+
+def test_census_gate_empty_timeout():
+    """沒臉時的獨立逾時：差分不觸發時，沒臉狀態每 empty_timeout 幀重跑一次；None = 共用 N。"""
+    from gate_sim.methods.common import DiffMemo
+    from gate_sim.methods.census_gate import run_census_gate
+
+    seq = _toy_seq([np.zeros((0, 4))] * 100)
+    seq.cfg = {"preprocess": {"diff_box_expand": 0.25}}
+    dm = DiffMemo(seq)
+    kw = dict(use_census=False, outside=False, empty="diff")
+    c = np.flatnonzero(run_census_gate(seq, None, dm, 0, 0.5, 0, 10, 5, "A", 1.0, 15.0, empty_timeout=40, **kw).called)
+    assert c.tolist() == [0, 40, 80]
+    c = np.flatnonzero(run_census_gate(seq, None, dm, 0, 0.5, 0, 10, 5, "A", 1.0, 15.0, **kw).called)
+    assert c.tolist() == list(range(0, 100, 10))

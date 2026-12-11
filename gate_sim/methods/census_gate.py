@@ -70,10 +70,20 @@ def _first_run(hit: np.ndarray, c: int) -> int | None:
     return int(idx[0]) + c - 1 if len(idx) else None
 
 
-def run_census_gate(seq: SeqData, cmemo: CensusMemo, dmemo: DiffMemo, K: int, r: float, d: int, N: int,
+def run_census_gate(seq: SeqData, cmemo: CensusMemo | None, dmemo: DiffMemo, K: int, r: float, d: int, N: int,
                     N_empty: int, variant: str = "A", g: float | None = None, pix: float | None = None,
-                    trace: bool = False, persist: int = 1) -> SimResult:
-    """persist：失效點數 >= M 要連續 persist 幀才觸發（1 = 原本的規格；>1 是消融實驗用的去抖動）。"""
+                    trace: bool = False, persist: int = 1, use_census: bool = True, outside: bool | None = None,
+                    empty: str | None = None, empty_timeout: int | None = None) -> SimResult:
+    """persist：失效點數 >= M 要連續 persist 幀才觸發（1 = 原本的規格；>1 是消融實驗用的去抖動）。
+
+    元件開關（拆解實驗用；預設值 = 原本的變體 A / B，行為不變）：
+      use_census  框邊 census 比對（False = 有臉時只靠框外差分與 N 逾時）
+      outside     框外粗略差分；None = 依 variant（B 開、A 關）
+      empty       沒臉時的規則："poll" = 每 N_empty 幀重跑、"diff" = 全畫面粗略差分 + N 上限；None = 依 variant
+      empty_timeout  "diff" 時沒臉狀態的逾時上限；None = 和有臉時共用 N（原本的規格）
+    """
+    outside = (variant == "B") if outside is None else bool(outside)
+    empty = ("poll" if variant == "A" else "diff") if empty is None else empty
     T = seq.T
     called = np.zeros(T, bool)
     reason = np.zeros(T, np.int8)
@@ -86,20 +96,24 @@ def run_census_gate(seq: SeqData, cmemo: CensusMemo, dmemo: DiffMemo, K: int, r:
         trig, trig_reason = T, 0
         per_frame_bytes = 0.0
         if nf == 0:
-            if variant == "A":
+            if empty == "poll":
                 end, end_reason = min(k + N_empty, T), EMPTY
             else:
-                end, end_reason = min(k + N, T), TIMEOUT
-                fr = dmemo.full(k, k + 1, end, pix)
-                hit = np.flatnonzero(fr > g)
-                if len(hit):
-                    trig, trig_reason = k + 1 + int(hit[0]), DIFF
+                end, end_reason = min(k + (N if empty_timeout is None else int(empty_timeout)), T), TIMEOUT
+                a = k + 1
+                while a < end:                     # 分段算，觸發就停（逾時很長時省計算；結果與一次算完相同）
+                    b = min(a + 64, end)
+                    hit = np.flatnonzero(dmemo.full(k, a, b, pix) > g)
+                    if len(hit):
+                        trig, trig_reason = a + int(hit[0]), DIFF
+                        break
+                    a = b
                 per_frame_bytes += seq.small_bytes
         else:
             end, end_reason = min(k + N, T), TIMEOUT
             L = end - (k + 1)
-            pts = cmemo.points(k)
-            hams = cmemo.ham(k)
+            pts = cmemo.points(k) if use_census else []
+            hams = cmemo.ham(k) if use_census else []
             for (ys, xs), hm in zip(pts, hams):
                 ke = min(K, len(ys))
                 if ke == 0:
@@ -112,7 +126,7 @@ def run_census_gate(seq: SeqData, cmemo: CensusMemo, dmemo: DiffMemo, K: int, r:
                 if h0 is not None and k + 1 + h0 < trig:
                     trig, trig_reason = k + 1 + h0, VERIFY
                 per_frame_bytes += ke * BYTES_PER_POINT
-            if variant == "B":
+            if outside:
                 fr = dmemo.outside(k, L, pix)
                 hit = np.flatnonzero(fr > g)
                 if len(hit) and k + 1 + int(hit[0]) < trig:

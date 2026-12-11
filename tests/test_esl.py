@@ -1,0 +1,404 @@
+"""ESL 快速模擬 / 評估和原本逐幀實作一致。需要 cache/yolov8n_face_320/chokepoint/P1E_S1_C1（步驟 0a 的快取）。
+
+  .venv/Scripts/python.exe -m pytest tests/test_esl.py -q
+"""
+from __future__ import annotations
+
+import json
+import math
+from types import SimpleNamespace
+
+import cv2
+import numpy as np
+import pytest
+from scipy.optimize import linear_sum_assignment
+
+from gate_sim.boxes import iou_matrix, pad_boxes
+from gate_sim.config import PROJECT_ROOT, load_config
+from gate_sim.esl.cache import block_mean, cache_dir
+from gate_sim.esl.engine import Engine
+from gate_sim.esl.evaluate import NF, RefSpec, eval_outputs, frame_counts
+from gate_sim.methods.census_gate import CensusMemo, run_census_gate
+from gate_sim.methods.common import DiffMemo, SeqData, hold_result
+from gate_sim.methods.simple import run_every_frame, run_fixed_skip, run_fixed_skip_empty, run_frame_diff
+
+CFG = load_config([PROJECT_ROOT / "configs" / "base.yaml", PROJECT_ROOT / "configs" / "esl.yaml"])
+DS, VID, TT, WMIN = "chokepoint", "P1E_S1_C1", 900, 0.04
+
+
+def _load():
+    d = cache_dir(CFG, DS, VID)
+    if not (d / "meta.json").exists():
+        pytest.skip("ESL cache missing")
+    meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+    y = np.load(d / "y320.npy", mmap_mode="r")[:TT].copy()
+    small = np.load(d / "small16.npy")[:TT].astype(np.float32)
+    z = np.load(d / "dets.npz")
+    dets = [z["boxes"][z["frame"] == t] for t in range(TT)]
+    rp, rn = pad_boxes(dets)
+    seq = SeqData(dataset=DS, video=VID, fps_label="orig", fps=meta["fps"], frame_ids=np.arange(TT), gray=y,
+                  ref_list=dets, ref_pad=rp, ref_n=rn, small=small, diff_valid=np.ones(small.shape[1:], bool),
+                  det_input_bytes=meta["det_input_bytes"], cfg=CFG)
+    st = np.load(d / "statues.npz")
+    v = SimpleNamespace(seq=seq, T=TT, maxarea=st["maxarea"][:TT], statues_pix=list(st["pix"]))
+    return v, y
+
+
+@pytest.fixture(scope="module")
+def setup():
+    v, y = _load()
+    s = v.seq
+    # 第二種參考答案：把偵測框平移一點、拿掉一部分，並加不評估區域，讓 TP/FP/FN/忽略都出現
+    rng = np.random.default_rng(1)
+    gpad = s.ref_pad + rng.normal(0, 0.01, s.ref_pad.shape).astype(np.float32)
+    gn = np.where(rng.random(TT) < 0.2, 0, s.ref_n)
+    ign_pad = s.ref_pad[:, :1].copy()
+    ign_n = np.where(rng.random(TT) < 0.1, np.minimum(s.ref_n, 1), 0)
+    valid = rng.random(TT) > 0.05
+    refs = {"det": RefSpec(s.ref_pad, s.ref_n, np.ones(TT, bool)),
+            "gt": RefSpec(gpad, gn, valid, ign_pad, ign_n)}
+    return v, y, refs, Engine(v, CFG, refs, WMIN)
+
+
+def _brute(eng, refs, orig):
+    tot = eval_outputs(orig.out_pad, orig.out_n, refs, WMIN)
+    c = np.flatnonzero(orig.called).tolist() + [eng.T]
+    return tot, int(orig.called.sum()), int((np.diff(c) - 1).max())
+
+
+def _check_calls(eng, refs, calls, reasons, orig):
+    np.testing.assert_array_equal(calls, np.flatnonzero(orig.called))
+    tot, n_calls, max_gap, _ = eng.eval_calls(calls, reasons)
+    bt, bn, bg = _brute(eng, refs, orig)
+    assert (n_calls, max_gap) == (bn, bg)
+    np.testing.assert_allclose(tot, bt, rtol=1e-6, atol=1e-4)
+
+
+def _spec(eng, rows):
+    """rows: dict(N, Ne, census=(band_i,iK,ir,id)|None, outside=(pix_i,g_i)|None, empty=(pix_i,g_i)|None)"""
+    out = {k: [] for k in ("N", "Ne", "cen", "band_i", "iK", "ir", "idd", "outside", "emp_diff", "pix_i", "g_i")}
+    for r in rows:
+        c = r.get("census")
+        dg = r.get("outside") or r.get("empty") or (0, 0)
+        out["N"].append(r["N"])
+        out["Ne"].append(r["Ne"])
+        out["cen"].append(c is not None)
+        for key, i in zip(("band_i", "iK", "ir", "idd"), c or (0, 0, 0, 0)):
+            out[key].append(i)
+        out["outside"].append(r.get("outside") is not None)
+        out["emp_diff"].append(r.get("empty") is not None)
+        out["pix_i"].append(dg[0])
+        out["g_i"].append(dg[1])
+    return {k: np.array(v) for k, v in out.items()}
+
+
+def test_fixed_frame_diff_every_frame(setup):
+    v, _, refs, eng = setup
+    s = v.seq
+    _check_calls(eng, refs, np.arange(TT), None, run_every_frame(s))
+    rows, origs = [], []
+    for N, Ne in [(7, 5), (30, 60), (2, 600), (120, 120)]:
+        calls, reasons = eng.calls_of(eng.nxt_fixed_E(N, Ne))
+        orig = run_fixed_skip_empty(s, N, Ne)
+        _check_calls(eng, refs, calls, reasons, orig)
+        rows.append(dict(N=N, Ne=Ne))
+        origs.append(orig)
+    for N in (3, 120):
+        rows.append(dict(N=N, Ne=N))
+        origs.append(run_fixed_skip(s, N))
+    acc, nc, mg, _ = eng.simulate(**_spec(eng, rows))
+    for i, orig in enumerate(origs):
+        bt, bn, bg = _brute(eng, refs, orig)
+        assert (nc[i], mg[i]) == (bn, bg)
+        np.testing.assert_allclose(acc[i], bt, rtol=1e-6, atol=1e-4)
+    dm = DiffMemo(s)
+    for g, pix in [(0.02, 15.0), (0.1, 30.0), (0.005, 45.0), (0.2, 45.0)]:
+        calls, reasons = eng.frame_diff_calls(g, pix)
+        _check_calls(eng, refs, calls, reasons, run_frame_diff(s, dm, g, pix))
+
+
+@pytest.mark.parametrize("band", [5, 10])
+def test_census_variants(setup, band):
+    v, _, refs, eng = setup
+    s = v.seq
+    cm = CensusMemo(s, band, 10.0, 32, 119)
+    dm = DiffMemo(s)
+    ib = eng.bands.index(band)
+    rows, origs = [], []
+    for K, r, d, N, Ne, g, pix in [(20, 0.5, 4, 30, 10, 0.02, 15.0), (8, 0.3, 2, 120, 600, 0.1, 30.0),
+                                   (32, 0.7, 8, 10, 5, 0.005, 45.0), (12, 0.5, 6, 60, 120, 0.05, 15.0),
+                                   (20, 0.3, 2, 120, 30, 0.01, 15.0)]:
+        c = (ib, eng.Ks.index(K), eng.rs.index(r), eng.ds.index(d))
+        dg = (eng.pixes.index(pix), eng.gs.index(g))
+        cases = [
+            (dict(N=N, Ne=Ne, census=c), run_census_gate(s, cm, dm, K, r, d, N, Ne, "A")),
+            (dict(N=N, Ne=Ne, census=c, empty=dg),
+             run_census_gate(s, cm, dm, K, r, d, N, Ne, "A", g, pix, outside=False, empty="diff", empty_timeout=Ne)),
+            (dict(N=N, Ne=Ne, census=c, outside=dg, empty=dg),
+             run_census_gate(s, cm, dm, K, r, d, N, Ne, "B", g, pix, empty_timeout=Ne)),
+            (dict(N=N, Ne=Ne, empty=dg),
+             run_census_gate(s, None, dm, K, r, d, N, Ne, "B", g, pix, use_census=False, outside=False, empty_timeout=Ne)),
+            (dict(N=N, Ne=Ne, outside=dg, empty=dg),
+             run_census_gate(s, None, dm, K, r, d, N, Ne, "B", g, pix, use_census=False, empty_timeout=Ne)),
+        ]
+        for row, orig in cases:
+            calls, reasons = eng.calls_of(eng.nxt_gate(N, Ne, row.get("census"), row.get("outside"), row.get("empty")))
+            _check_calls(eng, refs, calls, reasons, orig)
+            rows.append(row)
+            origs.append(orig)
+    acc, nc, mg, ncont = eng.simulate(**_spec(eng, rows))
+    for i, orig in enumerate(origs):
+        bt, bn, bg = _brute(eng, refs, orig)
+        assert (nc[i], mg[i]) == (bn, bg), i
+        assert ncont[i] == int(np.isin(orig.reason, (2, 5)).sum()), i
+        np.testing.assert_allclose(acc[i], bt, rtol=1e-6, atol=1e-4)
+
+
+def test_statues_against_bruteforce(setup):
+    v, y, refs, eng = setup
+    for ip, pix in enumerate(v.statues_pix):
+        for area in (1, 16, 256):
+            calls = [0]
+            prev = block_mean(y[0], 2)
+            for t in range(1, TT):
+                cur = block_mean(y[t], 2)
+                m = (np.abs(cur.astype(int) - prev.astype(int)) > pix).astype(np.uint8)
+                prev = cur
+                n, lab = cv2.connectedComponents(m, connectivity=4)
+                big = np.bincount(lab.ravel())[1:].max() if n > 1 else 0
+                if big > area:
+                    calls.append(t)
+            c, _ = eng.statues_calls(ip, area)
+            np.testing.assert_array_equal(c, calls)
+
+
+def test_timeout_variants_against_per_frame(setup):
+    """frame_diff_T / statues_T：逐幀寫法（每幀檢查「觸發或距上次呼叫滿 N 幀」）和引擎一致，評估也一致。"""
+    v, _, refs, eng = setup
+    s = v.seq
+    dm = DiffMemo(s)
+    zeros = np.zeros(TT)
+
+    def per_frame(trig):
+        called, reason, k = np.zeros(TT, bool), np.zeros(TT, np.int8), 0
+        called[0] = True
+        for t in range(1, TT):
+            if t - k >= N or trig(k, t):
+                called[t], k = True, t
+        return SimpleNamespace(called=called, reason=reason)
+
+    for N in (2, 5, 30):
+        for g, pix in [(0.02, 15.0), (0.2, 45.0)]:
+            o = per_frame(lambda k, t: dm.full(k, t, t + 1, pix)[0] > g)
+            calls, reasons = eng.frame_diff_calls(g, pix, N=N)
+            _check_calls(eng, refs, calls, reasons, hold_result(s, o.called, o.reason, zeros))
+            assert (np.diff(calls) <= N).all()
+        for ip in (0, len(v.statues_pix) - 1):
+            for area in (1, 256):
+                o = per_frame(lambda k, t: v.maxarea[t, ip] > area)
+                calls, reasons = eng.statues_calls(ip, area, N=N)
+                _check_calls(eng, refs, calls, reasons, hold_result(s, o.called, o.reason, zeros))
+                assert (np.diff(calls) <= N).all()
+
+
+def test_v2_reduces_to_cd_when_never_triggered(setup):
+    v, _, refs, eng = setup
+    c = (eng.bands.index(10), eng.Ks.index(20), eng.rs.index(0.5), eng.ds.index(4))
+    dg = (eng.pixes.index(15.0), eng.gs.index(0.02))
+    base = eng.calls_of(eng.nxt_gate(30, 10, census=c, empty_diff=dg))[0]
+    big = eng.v2_calls(30, 10, c, dg, kc=10 ** 6, W=60, Nf=2)[0]
+    np.testing.assert_array_equal(base, big)
+
+
+def test_v2_fallback_rule(setup):
+    """逐幀重寫一次 v2 規則，和引擎的呼叫序列比。"""
+    v, _, refs, eng = setup
+    s = v.seq
+    cm, dm = CensusMemo(s, 10, 10.0, 32, 119), DiffMemo(s)
+    for (K, r, d, N, Ne, g, pix, kc, W, Nf) in [(20, 0.5, 2, 60, 10, 0.02, 15.0, 2, 60, 5),
+                                                 (8, 0.3, 2, 120, 30, 0.05, 30.0, 3, 120, 2),
+                                                 (12, 0.3, 2, 30, 5, 0.01, 15.0, 2, 30, 10)]:
+        c = (eng.bands.index(10), eng.Ks.index(K), eng.rs.index(r), eng.ds.index(d))
+        calls, _ = eng.v2_calls(N, Ne, c, (eng.pixes.index(pix), eng.gs.index(g)), kc, W, Nf)
+        exp, k, mode, hist, fb_end = [0], 0, 0, [], 0
+        while True:
+            if s.ref_n[k] == 0:
+                mode, hist = 0, []
+                end = k + Ne
+                fr = dm.full(k, k + 1, min(end, TT), pix)
+                hit = np.flatnonzero(fr > g)
+                j, census_trig = (k + 1 + int(hit[0]), False) if len(hit) else (end, False)
+            elif mode == 1 and k + Nf < fb_end:
+                j, census_trig = k + Nf, False
+            else:
+                if mode == 1:                        # 退回期滿，回到 census
+                    mode, hist = 0, []
+                end = min(k + N, TT)
+                L = end - (k + 1)
+                j, census_trig = end, False
+                for (ys, xs), hm in zip(cm.points(k), cm.ham(k)):
+                    ke = min(K, len(ys))
+                    if ke == 0:
+                        continue
+                    idx = np.flatnonzero((hm[:L, :ke] > d).sum(1) >= math.ceil(r * ke))
+                    if len(idx) and k + 1 + idx[0] < j:
+                        j, census_trig = k + 1 + int(idx[0]), True
+            if j >= TT:
+                break
+            exp.append(j)
+            if census_trig:
+                hist = [x for x in hist if x > j - W] + [j]
+                if len(hist) >= kc:
+                    mode, hist, fb_end = 1, [], j + W
+            k = j
+        np.testing.assert_array_equal(calls, exp)
+        assert np.any(np.diff(calls) == Nf)          # 真的有進入退回模式
+
+
+def _naive_counts(O, On, R, Rn, I, In, wmin, hit=0.5, keep=0.3):
+    tp = fp = fn = 0
+    o = [b for b in O[:On] if b[2] - b[0] >= wmin]
+    rr = [b for b in R[:Rn] if b[2] - b[0] >= wmin]
+    small = [b for b in R[:Rn] if b[2] - b[0] < wmin]
+    ign = list(I[:In]) + small
+    matched = set()
+    score = 0.0
+    if o and rr:
+        m = iou_matrix(np.array(o), np.array(rr))
+        ra, ca = linear_sum_assignment(-m)
+        for i, j in zip(ra, ca):
+            if m[i, j] >= hit:
+                tp += 1
+                matched.add(i)
+    ignored = set()
+    for i, b in enumerate(o):
+        if i in matched:
+            continue
+        if ign and iou_matrix(b[None], np.array(ign)).max() >= 0.5:
+            ignored.add(i)
+        else:
+            fp += 1
+    if o and rr:
+        for i, j in zip(ra, ca):
+            if m[i, j] >= keep and i not in ignored:
+                score += m[i, j]
+    fn = len(rr) - tp
+    den = max(len(o) - len(ignored), len(rr))
+    return tp, fp, fn, (score / den if den else 0.0), float(den > 0)
+
+
+def test_frame_counts_random():
+    rng = np.random.default_rng(0)
+    L, Om, G, Im = 400, 4, 3, 2
+
+    def boxes(n):
+        c = rng.uniform(0.2, 0.8, (L, n, 2))
+        w = rng.uniform(0.01, 0.3, (L, n, 1))
+        return np.concatenate([c - w / 2, c + w / 2], 2)
+    R = boxes(G)
+    O = R[:, [0, 1, 2, 0]] + rng.normal(0, 0.03, (L, Om, 4))      # 多個輸出接近同一個參考框 → 需要匈牙利
+    I = boxes(Im)
+    O[:, 3] = I[:, 0] + rng.normal(0, 0.01, (L, 4))
+    On, Rn, In = rng.integers(0, Om + 1, L), rng.integers(0, G + 1, L), rng.integers(0, Im + 1, L)
+    ref = RefSpec(R, Rn, np.ones(L, bool), I, In)
+    got = frame_counts(O, On, ref, 0, L, 0.05)
+    for t in range(L):
+        exp = _naive_counts(O[t], On[t], R[t], Rn[t], I[t], In[t], 0.05)
+        np.testing.assert_allclose(got[t, :5], exp, atol=1e-9, err_msg=f"frame {t}")
+    assert got.shape[1] == NF
+
+
+def test_orb_ops_matches_orb_ncc(setup):
+    """加了運算量紀錄的 orb_ncc 和原版決策、輸出逐幀相同；迭代估計落在 1…20。"""
+    from gate_sim.esl.orb_ops import frame_bytes, run_orb_ncc_ops
+    from gate_sim.methods.orb_ncc import run_orb_ncc
+
+    v, _, _, _ = setup
+    s = v.seq
+    for thr, N, Ne in [(0.8, 30, 5), (0.5, 120, 30)]:
+        p = dict(CFG["methods"]["orb_ncc"], N_empty=Ne)
+        a = run_orb_ncc(s, p, thr, N)
+        b, ops = run_orb_ncc_ops(s, p, thr, N, sample_every=5)
+        for f in ("called", "reason", "out_pad", "out_n", "verify_bytes"):
+            np.testing.assert_array_equal(getattr(a, f), getattr(b, f))
+        trk = ops["lk_pts"] > 0
+        assert trk.any() and (ops["orb_kps"][a.called] >= 0).all()
+        smp = ops["lk_it_fwd"] >= 0
+        assert smp.any() and (ops["lk_it_fwd"][smp] >= ops["lk_pts"][smp]).all()
+        assert (ops["lk_it_fwd"][smp] <= 20 * ops["lk_pts"][smp]).all()
+        # 追蹤幀的讀取量和原本的 verify_bytes 只差 RGB（×3）與 LK 公式的係數（原本 2×2，這裡 4，相同）
+        fb = frame_bytes(ops, p, a.called)
+        nc = ~a.called & trk
+        np.testing.assert_allclose(fb[nc], a.verify_bytes[nc] * 3, rtol=1e-9)
+
+
+def test_joint_thresholds_equal_separate(setup):
+    """一次模擬算兩種最小框寬（RefSpec 自帶 wmin）= 分開用各自門檻建引擎算的計數。"""
+    v, _, refs, eng = setup
+    W2 = 0.1
+    alt = {k + "@x": RefSpec(r.pad, r.n, r.valid, r.ign_pad, r.ign_n, wmin=W2) for k, r in refs.items()}
+    joint = Engine(v, CFG, {**refs, **alt}, WMIN)
+    sep = Engine(v, CFG, {k: RefSpec(r.pad, r.n, r.valid, r.ign_pad, r.ign_n) for k, r in refs.items()}, W2)
+    F = NF * len(refs)
+    rows = [dict(N=7, Ne=5), dict(N=30, Ne=60, census=(0, 1, 1, 1), empty=(0, 2)), dict(N=120, Ne=30, census=(1, 3, 2, 3))]
+    aj, ncj, mgj, _ = joint.simulate(**_spec(joint, rows))
+    a1, nc1, mg1, _ = eng.simulate(**_spec(eng, rows))
+    a2, nc2, mg2, _ = sep.simulate(**_spec(sep, rows))
+    np.testing.assert_allclose(aj[:, :F], a1, rtol=1e-6, atol=1e-4)
+    np.testing.assert_allclose(aj[:, F:], a2, rtol=1e-6, atol=1e-4)
+    assert (ncj == nc1).all() and (mgj == mg2).all()
+    calls, reasons = eng.frame_diff_calls(0.02, 15.0, N=10)
+    tj = joint.eval_calls(calls, reasons)[0]
+    np.testing.assert_allclose(tj[F:], sep.eval_calls(calls, reasons)[0], rtol=1e-6, atol=1e-4)
+    o = run_every_frame(v.seq)
+    tot = eval_outputs(o.out_pad, o.out_n, {**refs, **alt}, WMIN)
+    np.testing.assert_allclose(tot[F:], eval_outputs(o.out_pad, o.out_n, sep.refs, W2), rtol=1e-9)
+
+
+# ---------- P1：結構上限（R = 30） ----------
+def _max_gap(calls, T):
+    c = np.asarray(sorted(int(x) for x in calls)) if not isinstance(calls, np.ndarray) else calls
+    return int((np.diff(np.concatenate([c, [T]])) - 1).max())
+
+
+def test_struct_max_gap_formula():
+    import pandas as pd
+
+    from gate_sim.esl.analyze import struct_max_gap
+    from gate_sim.esl.sweep import config_table
+    rows = pd.DataFrame([dict(method="every_frame"), dict(method="fixed_skip", N=30), dict(method="fixed_skip_E", N=30, Ne=10),
+                         dict(method="D*", N=10, Ne=30), dict(method="C+D*", N=30, Ne=60), dict(method="frame_diff"),
+                         dict(method="statues"), dict(method="frame_diff_T", N=30), dict(method="statues_T", N=31),
+                         dict(method="kalman", N=20, Ne=600), dict(method="orb_ncc", N=30, Ne=30), dict(method="census_v2", N=20, Ne=30)])
+    np.testing.assert_array_equal(struct_max_gap(rows), [0, 29, 29, 29, 59, np.inf, np.inf, 29, 30, 599, 29, 29])
+    t = config_table(CFG)
+    b = struct_max_gap(t)                         # 每個方法都要有定義（不會丟例外、不是 NaN）
+    lim = np.fmax(t.N.to_numpy(float), t.Ne.to_numpy(float))
+    bounded = ~t.method.isin(["frame_diff", "statues", "every_frame"]).to_numpy()
+    np.testing.assert_array_equal(b[bounded] <= 29, lim[bounded] <= 30)
+
+
+def test_struct_bound_holds_at_N30(setup):
+    """N = Ne = 30 的邊界：不會觸發的閘門最長不呼叫恰為 29（不是 30，對應 Dat 2026 的少 1 錯誤）；會觸發的 ≤ 29。"""
+    from gate_sim.methods.kalman import run_kalman
+    from gate_sim.methods.orb_ncc import run_orb_ncc
+    v, _, refs, eng = setup
+    s = v.seq
+    # 永遠不觸發：只剩強制呼叫 → 恰為 29
+    _, _, mg, _ = eng.simulate(**_spec(eng, [dict(N=30, Ne=30)]))
+    assert mg[0] == 29
+    assert _max_gap(eng.frame_diff_calls(1.0, 15.0, N=30)[0], TT) == 29
+    assert _max_gap(eng.statues_calls(0, 10 ** 9, N=30)[0], TT) == 29
+    # 會觸發的閘門 → ≤ 29
+    c = (eng.bands.index(10), eng.Ks.index(20), eng.rs.index(0.5), eng.ds.index(4))
+    dg = (eng.pixes.index(15.0), eng.gs.index(0.02))
+    rows = [dict(N=30, Ne=30, empty=dg), dict(N=30, Ne=30, outside=dg, empty=dg), dict(N=30, Ne=30, census=c),
+            dict(N=30, Ne=30, census=c, empty=dg), dict(N=30, Ne=30, census=c, outside=dg, empty=dg)]
+    _, _, mg, _ = eng.simulate(**_spec(eng, rows))
+    assert (mg <= 29).all(), mg
+    assert _max_gap(eng.v2_calls(30, 30, c, dg, kc=2, W=30, Nf=10)[0], TT) <= 29
+    for fn, thr in ((run_kalman, 1e9), (run_kalman, 0.08), (run_orb_ncc, -1.0), (run_orb_ncc, 0.9)):
+        p = dict(CFG["methods"]["kalman" if fn is run_kalman else "orb_ncc"])
+        p["N_empty"] = 30
+        res = fn(s, p, thr, 30)
+        assert _max_gap(np.flatnonzero(res.called), TT) <= 29

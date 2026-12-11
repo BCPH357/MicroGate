@@ -104,9 +104,8 @@ def run_methods_on_seq(seq, cfg, methods=None) -> list[dict]:
     return rows
 
 
-def video_job(args):
-    cfg, dataset, video, fps_targets, methods = args
-    t0 = time.time()
+def load_video(cfg, dataset, video):
+    """讀偵測快取與（有的話）換算後的人工標註。回傳 (meta, gray, boxes, ignore_rects, gt)。"""
     meta, gray, boxes = load_cache(cfg, dataset, video)
     ds_cfg = cfg["datasets"][dataset]
     ignore = ds_cfg.get("diff_ignore_rects", []) or []
@@ -121,13 +120,25 @@ def video_job(args):
             if calib is None:
                 raise RuntimeError(f"{dataset}: 缺少 gt_calib.json，先跑 scripts/calibrate_gt.py")
             gt = (apply_calib(g[0], calib), g[1], g[2])
-    rows = []
+    return meta, gray, boxes, ignore, gt
+
+
+def iter_seqs(cfg, dataset, video, fps_targets):
+    """依 fps 目標逐一產生 SeqData（原始幀率不高於目標時略過該目標）。"""
+    meta, gray, boxes, ignore, gt = load_video(cfg, dataset, video)
     for target in fps_targets:
         idx, fps = subsample_indices(meta["n_frames"], float(meta["fps"]), target)
         label = "orig" if target == "orig" else str(target)
         if target != "orig" and float(target) >= float(meta["fps"]) - 1e-6:
             continue  # 原始幀率不高於目標，不需要抽幀
-        seq = make_seq(cfg, dataset, video, label, fps, idx, gray, boxes, meta["det_input_bytes"], ignore, gt)
+        yield make_seq(cfg, dataset, video, label, fps, idx, gray, boxes, meta["det_input_bytes"], ignore, gt)
+
+
+def video_job(args):
+    cfg, dataset, video, fps_targets, methods = args
+    t0 = time.time()
+    rows = []
+    for seq in iter_seqs(cfg, dataset, video, fps_targets):
         rows.extend(run_methods_on_seq(seq, cfg, methods))
     return video, time.time() - t0, rows
 

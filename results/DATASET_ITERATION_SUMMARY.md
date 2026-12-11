@@ -2,6 +2,11 @@
 
 > 2026-12-04，使用者授權自主完成。所有數字來自實際跑出的檔案；PC 模擬，**沒有**用 PC 執行時間推論 N6 效能，也沒有改偵測器（BlazeFace front 128 INT8，ST 前處理）。
 > 各資料集細節：`vw300/REPORT.md`、`ami/REPORT.md`、`chokepoint/REPORT.md`；跨資料集表：`DATASET_COMPARISON.md`、`dataset_comparison.png`。
+>
+> **2026-12-07 更正（見 `SEGMENT_SPLIT.md`）**：
+> - ChokePoint 上 census B 的優勢幾乎全部來自「沒臉時看全畫面差分」。拿掉 census、但讓沒臉時的逾時可以獨立設定的對照組（D\*），一樣省甚至更省；census 在那裡沒有獨立貢獻。
+> - census 本身的貢獻出現在 AMI（省 1–18%，B 省下的 61% 在有臉幀）與 300-VW（census A）。
+> - 下面第 1、7 節「以 ChokePoint 為主實驗」的建議已在第 7 節修正。
 
 ## 1. 一句話結論
 
@@ -84,7 +89,9 @@
 
 ## 7. 建議怎麼用在論文
 
-- **主實驗：ChokePoint**。有人工標註、是門禁部署情境、census B 的優勢最大也最穩定。
+- ~~**主實驗：ChokePoint**。有人工標註、是門禁部署情境、census B 的優勢最大也最穩定。~~
+  **修正（2026-12-07，`SEGMENT_SPLIT.md`）**：要證明 census 本身，主實驗用 **AMI（和偵測器比）+ 300-VW（和人工標註比）**。
+  ChokePoint 用來說明「沒臉時怎麼等」這個模組。基準必須加上 D\*：有臉時固定間隔、沒臉時全畫面差分，沒臉逾時可獨立調。
 - **補充實驗**：
   - 300-VW：有人工標註、臉一直在動，顯示 census A 在真實移動上的效益，以及「和偵測器比會低估」。
   - AMI：長時間、真實會議，顯示空座位時 variant B 的必要性。
