@@ -1,0 +1,9 @@
+{
+  "network.c": "C:/n6_face/cache/n6_build/gen_deploy/out/network.c",
+  "memdump_path": "C:/n6_face/cache/n6_build/gen_deploy/out",
+  "project_path": "C:/n6_face/cache/n6_build/st41/Projects/STM32N6570-DK/Applications/NPU_Validation",
+  "project_build_conf": "N6-DK",
+  "skip_external_flash_programming": false,
+  "skip_ram_data_programming": false,
+  "skip_build": false
+}

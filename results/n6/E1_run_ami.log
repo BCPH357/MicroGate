@@ -1,0 +1,11 @@
+ami {"frames": 18, "exact_vs_stable_python": 18, "vs_stable": {"frames": 18, "same_count": 18, "matched_boxes": 12, "max_coord_diff_px": 0.0, "min_iou": 1.0, "max_score_diff": 0.0}, "vs_numpy_default_sort": {"frames": 18, "same_count": 18, "matched_boxes": 12, "max_coord_diff_px": 0.0, "min_iou": 1.0, "max_score_diff": 0.0}, "n_cand_max": 12, "wall_s": 19.7}
+dataset  stage  frames  mean_ms  p50_ms  p95_ms  max_ms  min_ms  std_ms
+    ami t_load     486    1.996   1.996   1.997   1.998   1.989   0.001
+    ami    t_a     486    0.101   0.101   0.101   0.102   0.101   0.000
+    ami    t_b     486   21.740  21.740  21.743  21.752  21.733   0.002
+    ami    t_c     486    0.056   0.057   0.058   0.061   0.051   0.002
+    ami  t_det     486   21.897  21.898  21.901  21.915  21.885   0.003
+dataset  src_w  src_h  dst_w  dst_h  reps  cyc_min  cyc_max   cyc_sum  mean_ms  min_ms  max_ms
+    ami    352    288    320    262    20  8898335  8968819 178651734   11.166  11.123  11.211
+    ami   1280    720    320    180    20 14026167 14092551 281357751   17.585  17.533  17.616
+    ami    640    480    320    240    20 12622931 12671399 253067866   15.817  15.779  15.839

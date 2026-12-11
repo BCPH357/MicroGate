@@ -1,0 +1,9 @@
+{
+    "Globals": {},
+    "Profiles": {
+        "face_deploy": {
+            "memory_pool": "./stm32n6_face.mpool",
+            "options": "--enable-epoch-controller -O3 --all-buffers-info --cache-maintenance --Oauto-sched --native-float --enable-virtual-mem-pools --Omax-ca-pipe 4 --Ocache-opt --Os"
+        }
+    }
+}

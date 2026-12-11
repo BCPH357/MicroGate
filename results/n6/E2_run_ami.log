@@ -1,0 +1,5 @@
+ami 0 frames 162 err 0 lk caps 6
+ami 1 frames 162 err 0 lk caps 6
+ami 2 frames 162 err 0 lk caps 6
+{"instructions": 7787, "simd_hits": 0}
+lk bit-exact 15 / 15

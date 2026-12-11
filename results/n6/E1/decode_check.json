@@ -1,0 +1,46 @@
+{
+ "ami": {
+  "frames": 18,
+  "exact_vs_stable_python": 18,
+  "vs_stable": {
+   "frames": 18,
+   "same_count": 18,
+   "matched_boxes": 12,
+   "max_coord_diff_px": 0.0,
+   "min_iou": 1.0,
+   "max_score_diff": 0.0
+  },
+  "vs_numpy_default_sort": {
+   "frames": 18,
+   "same_count": 18,
+   "matched_boxes": 12,
+   "max_coord_diff_px": 0.0,
+   "min_iou": 1.0,
+   "max_score_diff": 0.0
+  },
+  "n_cand_max": 12,
+  "wall_s": 19.7
+ },
+ "vw300": {
+  "frames": 18,
+  "exact_vs_stable_python": 18,
+  "vs_stable": {
+   "frames": 18,
+   "same_count": 18,
+   "matched_boxes": 18,
+   "max_coord_diff_px": 0.0,
+   "min_iou": 1.0,
+   "max_score_diff": 0.0
+  },
+  "vs_numpy_default_sort": {
+   "frames": 18,
+   "same_count": 18,
+   "matched_boxes": 18,
+   "max_coord_diff_px": 2.0834,
+   "min_iou": 0.870968,
+   "max_score_diff": 0.0
+  },
+  "n_cand_max": 10,
+  "wall_s": 22.0
+ }
+}

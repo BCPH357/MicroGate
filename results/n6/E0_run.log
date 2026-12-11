@@ -1,0 +1,57 @@
+{
+ "validate": {
+  "random": {
+   "dur_ms": 21.698,
+   "dur_min_ms": 21.696,
+   "dur_max_ms": 21.699,
+   "dur_std_ms": 0.001,
+   "cyc_ctrl": 196733,
+   "cyc_hw": 15613637,
+   "cyc_sw": 1547676,
+   "device_attrs": "fpu,core_icache,core_dcache,npu_cache=1,mcu_freq=800MHz,noc_freq=400MHz,npu_freq=1000MHz,nic_freq=900MHz",
+   "rmse": 0.006240697,
+   "mae": 0.002248793,
+   "l2r": 0.016221063,
+   "snr": 35.797112,
+   "nse": 0.999595,
+   "cos": 0.999868,
+   "hw_pct": 90.0,
+   "sw_pct": 8.9,
+   "swctrl_pct": 1.2,
+   "samples": 10
+  },
+  "real": {
+   "dur_ms": 21.698,
+   "dur_min_ms": 21.695,
+   "dur_max_ms": 21.702,
+   "dur_std_ms": 0.001,
+   "cyc_ctrl": 196716,
+   "cyc_hw": 15613696,
+   "cyc_sw": 1547608,
+   "device_attrs": "fpu,core_icache,core_dcache,npu_cache=1,mcu_freq=800MHz,noc_freq=400MHz,npu_freq=1000MHz,nic_freq=900MHz",
+   "rmse": 0.01107776,
+   "mae": 0.005287873,
+   "l2r": 0.028802795,
+   "snr": 30.811428,
+   "nse": 0.998524,
+   "cos": 0.99958,
+   "hw_pct": 90.0,
+   "sw_pct": 8.9,
+   "swctrl_pct": 1.2,
+   "samples": 30
+  }
+ },
+ "boxes_board_vs_pc": {
+  "frames": 30,
+  "same_count": 30,
+  "matched_boxes": 28,
+  "max_coord_diff_px": 5.5559,
+  "min_iou": 0.828571,
+  "max_score_diff": 0.073789
+ },
+ "stedgeai_ref_vs_onnxruntime_maxabs": 0.1605985164642334,
+ "q_equal_frac": 0.48406666666666665,
+ "q_absdiff_max": 116,
+ "frames": 30,
+ "per_clip": 5
+}

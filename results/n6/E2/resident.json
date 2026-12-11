@@ -1,0 +1,24 @@
+{
+ "code_bytes": {
+  "orbroi": 3180,
+  "census": 1180,
+  "diff16": 320,
+  "lk": 2938,
+  "orb_kernels": 2862,
+  "policy": 552,
+  "statues": 500,
+  "kalman": 2686
+ },
+ "census_face_t": 260,
+ "kf_t": 4808,
+ "orb_roi_pyramid_bytes_each": 328552,
+ "lk_full_pyramid_with_deriv": 961352,
+ "lk_full_pyramid_img_only": 192280,
+ "census_scratch": 131072,
+ "statues_buffers": {
+  "y160_prev": 25600,
+  "mask": 25600,
+  "stack": 51200
+ },
+ "diff16_ref": 256
+}

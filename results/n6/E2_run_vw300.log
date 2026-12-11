@@ -1,0 +1,5 @@
+vw300 0 frames 195 err 0 lk caps 7
+vw300 1 frames 195 err 0 lk caps 7
+vw300 2 frames 195 err 0 lk caps 7
+{"instructions": 7787, "simd_hits": 0}
+lk bit-exact 36 / 36

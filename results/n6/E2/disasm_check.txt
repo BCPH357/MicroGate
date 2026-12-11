@@ -1,0 +1,3 @@
+反組譯對象：韌體裡用 -mcpu=cortex-m55+nomve+nodsp 編譯的 n6/gates/*.c 與 n6/fw/app/*.c 目的檔（7787 道指令）
+Helium（MVE）與 DSP 打包 SIMD 指令：0 道
+

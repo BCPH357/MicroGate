@@ -1,0 +1,36 @@
+{
+ "ami": {
+  "lk_cyc_per_iter": 15886.476809557444,
+  "lk_cyc_per_point_level": 39433.462693012414,
+  "fit_r2": 0.9967152439043074,
+  "roi_cyc_per_px": 295.91460926757304,
+  "ncc_cyc_per_face": 148316.82939632545,
+  "e2_track_frames": 381,
+  "e4_track_frames": 1131,
+  "e4_measured_ms": 27.18727362068966,
+  "e4_predicted_ms": 25.509248722593473,
+  "e4_total_error": -0.06172096994746818,
+  "board_iters_per_frame": 466.2679045092838,
+  "board_pts_per_frame": 39.91246684350133,
+  "pc_iters_per_frame": 191.33333333333334,
+  "pc_pts_per_frame": 40.0,
+  "pc_count_predicted_ms": 19.075682946889216
+ },
+ "vw300": {
+  "lk_cyc_per_iter": 15832.071051001549,
+  "lk_cyc_per_point_level": 38193.19344366134,
+  "fit_r2": 0.9983479544491048,
+  "roi_cyc_per_px": 301.9710862459241,
+  "ncc_cyc_per_face": 102458.06382978724,
+  "e2_track_frames": 564,
+  "e4_track_frames": 1689,
+  "e4_measured_ms": 26.0033143598283,
+  "e4_predicted_ms": 24.263091587479618,
+  "e4_total_error": -0.06692311404107383,
+  "board_iters_per_frame": 498.1829484902309,
+  "board_pts_per_frame": 39.97158081705151,
+  "pc_iters_per_frame": 202.33333333333334,
+  "pc_pts_per_frame": 40.0,
+  "pc_count_predicted_ms": 18.624028096018826
+ }
+}

@@ -1,7 +1,7 @@
-# STM32N6 實機實驗計畫書（v3.2，2026-12-11）
+# STM32N6 實機實驗計畫書（v3.3，2026-12-11）
 
 > 目標期刊：IEEE Internet of Things Journal（IoT-J）。
-> 本文件是計畫。PC 端的 P1–P5 已完成（結果見 `docs/acceptance/P1_P5.md`）；板上實驗（P6 起）還沒開始。文中標「預期」「估算」的數字都註明來源，不是實測結果。
+> 本文件是計畫。P1–P5（PC 端）與 P6–P9（板上，不含功率）已完成，結果見 `docs/acceptance/P1_P5.md`、`docs/acceptance/P6_P9.md`；P10（功率）起還沒開始。文中標「預期」「估算」的數字都註明來源，不是實測結果。
 > 修改紀錄見第 11 節。
 
 ---
@@ -335,6 +335,8 @@
 - **P1–P5 完成（2026-12-11）**，合併驗收報告：`docs/acceptance/P1_P5.md`（P1 的單獨說明 `docs/acceptance/P1.md` 保留）。
 - 閘門 C 程式在 `n6/gates/`；PC 對照用的 DLL 由 `n6/host/build.sh` 編譯；重播片段的 flash 映像在 `cache/n6_flash/`（含資料集影像，不提交），
   格式與 sha256 在 `results/n6/P5_flash/`。
+- **P6–P9 完成（2026-12-11）**，合併驗收報告：`docs/acceptance/P6_P9.md`。量測韌體在 `n6/fw/`（主機端 `scripts/n6/n6_bench.py`），
+  部署版網路的記憶體配置在 `n6/fw/mpool/`；和本計畫的差異列在報告的「和計畫的差異」一節與第 11 節 v3.3。
 
 ## 10. 已確認事項（2026-12-11）
 
@@ -344,6 +346,7 @@
 
 **P6 開始前要確認（P4 發現）：** 板上編譯（`-mcpu=cortex-m55+nomve+nodsp`）會用到雙精度浮點指令（kalman 用 double，和 Python 一致）。
 要確認 STM32N657 的 FPU 有雙精度；如果只有單精度，kalman 改成 float 並重跑 P4 的 kalman 對照。其他閘門只用整數或單精度。
+**已確認（P6）：** 讀 MVFR0 = 0x10110221（FPDP = 2，支援雙精度），kalman 維持 double。
 
 ---
 
@@ -356,3 +359,4 @@
 | v3 | 2026-12-11 | 第 10 節三個問題都確認；第 9 節改成階段性任務 P1–P12，逐項驗收 |
 | v3.1 | 2026-12-11 | 更正 8.1：「8 組 census v2 超過上限」是查表錯誤（cfg_id 撞號），實際 0 組；P1 驗收標準跟著改 |
 | v3.2 | 2026-12-11 | P1–P5 完成（9.1 節）；亮度公式寫成 OpenCV 實際用的 15 bit 係數（原本只寫「BT.601 定點」）；第 10 節加上雙精度 FPU 的待確認事項 |
+| v3.3 | 2026-12-11 | P6–P9 完成。實作上的差異（細節見 `docs/acceptance/P6_P9.md`）：部署版網路改成 uint8、channel-last、應用程式提供輸入緩衝，權重搬到 flash 尾端 0x77D00000（權重內容與 epoch 不變）；搬影格用 CPU 複製＋快取 clean/invalidate 模擬 DMA（快取狀態相同，搬影格時間另報）；時間槽用 SysTick 1 kHz 喚醒的 WFI（1 ms 粒度）；E2 每項量測前整個 D-cache clean+invalidate（比只作廢影格區域更保守）；Statues 量不提早結束的上限；orb_ncc 板上是 ROI 實作（LK 實際執行、ORB 用 FAST＋Harris＋IC 方向，不算 rBRIEF）；E0 板上與 PC 不逐位元相同，E4 呼叫序列改用板上框重模擬比對（6.5 節已預留） |

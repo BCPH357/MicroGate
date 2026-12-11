@@ -1,0 +1,362 @@
+[
+ {
+  "dataset": "ami",
+  "clip": 0,
+  "frame": 1,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 0,
+  "frame": 31,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 0,
+  "frame": 61,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 0,
+  "frame": 91,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 0,
+  "frame": 121,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 0,
+  "frame": 151,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 1,
+  "frame": 31,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 1,
+  "frame": 61,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 1,
+  "frame": 91,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 1,
+  "frame": 121,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 1,
+  "frame": 151,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 2,
+  "frame": 1,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 2,
+  "frame": 31,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 2,
+  "frame": 61,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "ami",
+  "clip": 2,
+  "frame": 151,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 0,
+  "frame": 1,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 0,
+  "frame": 31,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 0,
+  "frame": 61,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 0,
+  "frame": 91,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 0,
+  "frame": 121,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 0,
+  "frame": 151,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 0,
+  "frame": 181,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 1,
+  "frame": 1,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 1,
+  "frame": 31,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 1,
+  "frame": 61,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 1,
+  "frame": 91,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 1,
+  "frame": 121,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 1,
+  "frame": 151,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 1,
+  "frame": 181,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 2,
+  "frame": 1,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 2,
+  "frame": 31,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 2,
+  "frame": 61,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 2,
+  "frame": 91,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 2,
+  "frame": 121,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 2,
+  "frame": 151,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ },
+ {
+  "dataset": "vw300",
+  "clip": 2,
+  "frame": 181,
+  "n": 40,
+  "p1_bit_exact": true,
+  "p1_maxdiff": 0.0,
+  "status_equal": true,
+  "iters_equal": true
+ }
+]
