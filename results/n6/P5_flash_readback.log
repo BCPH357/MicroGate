@@ -1,0 +1,8 @@
+ami clip 0 IS1001a.Closeup4@10800: 162 frames fps 25.000 act 320x262 at (0,29) offset 4096
+ami clip 1 ES2005b.Closeup2@4325: 162 frames fps 25.000 act 320x262 at (0,29) offset 40751104
+ami clip 2 ES2008c.Closeup2@13825: 162 frames fps 25.000 act 320x262 at (0,29) offset 81498112
+ami: magic b'N6CLIPS\x00' v1 3 clips, 486 frames rebuilt from flash image; luma mismatch px vs cache = 0
+vw300 clip 0 009@180: 195 frames fps 29.970 act 320x180 at (0,70) offset 4096
+vw300 clip 1 510@2370: 195 frames fps 30.000 act 320x180 at (0,70) offset 33701888
+vw300 clip 2 551@630: 195 frames fps 29.970 act 320x180 at (0,70) offset 67399680
+vw300: magic b'N6CLIPS\x00' v1 3 clips, 585 frames rebuilt from flash image; luma mismatch px vs cache = 0

@@ -1,0 +1,7 @@
+dataset,video,frames,small16_mismatch_frames,statues_mismatch,statues_cells,rgb_frames,rgb_small16_mismatch,rgb_statues_mismatch
+ami,ES2002a.Closeup1,15000,0,0,90000,300,0,0
+ami,ES2002a.Closeup2,15000,0,0,90000,300,0,0
+ami,ES2002a.Closeup3,15000,0,0,90000,300,0,0
+vw300,001,1574,0,0,9444,300,0,0
+vw300,002,1951,0,0,11706,300,0,0
+vw300,003,1838,0,0,11028,300,0,0

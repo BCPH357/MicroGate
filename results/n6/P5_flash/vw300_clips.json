@@ -1,0 +1,55 @@
+{
+ "file": "cache/n6_flash/vw300_clips.bin",
+ "bytes": 101097472,
+ "sha256": "cb1a612a3c18f4069d64518ac8b2c1ac10ffb328a3d6b5e6e8cf5ffbe13da6e9",
+ "header": {
+  "magic": "N6CLIPS",
+  "version": 1,
+  "header_bytes": 4096,
+  "layout": "u8[8] magic, u32 version, u32 n_clips, u16 frame_w, u16 frame_h, u8 pad_value; clip i at 32 + 64 i: char[24] name, u32 fps\u00d71000, u32 n_frames, u16 act_w, u16 act_h, u16 left, u16 top, u32 frame_bytes, u32 data_offset (from image start); little endian"
+ },
+ "clips": [
+  {
+   "name": "009@180",
+   "video": "009",
+   "start": 180,
+   "n_frames": 195,
+   "fps": 29.97002997002997,
+   "act_w": 320,
+   "act_h": 180,
+   "left": 0,
+   "top": 70,
+   "frame_bytes": 172800,
+   "data_offset": 4096,
+   "data_bytes": 33696000
+  },
+  {
+   "name": "510@2370",
+   "video": "510",
+   "start": 2370,
+   "n_frames": 195,
+   "fps": 30.0,
+   "act_w": 320,
+   "act_h": 180,
+   "left": 0,
+   "top": 70,
+   "frame_bytes": 172800,
+   "data_offset": 33701888,
+   "data_bytes": 33696000
+  },
+  {
+   "name": "551@630",
+   "video": "551",
+   "start": 630,
+   "n_frames": 195,
+   "fps": 29.97002997002997,
+   "act_w": 320,
+   "act_h": 180,
+   "left": 0,
+   "top": 70,
+   "frame_bytes": 172800,
+   "data_offset": 67399680,
+   "data_bytes": 33696000
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "luma": {
+  "colors": 16777216,
+  "mismatch": 0
+ },
+ "census": {
+  "trials": 3000,
+  "mismatch_y8": 0,
+  "mismatch_rgb": 0,
+  "max_band": 17136
+ }
+}

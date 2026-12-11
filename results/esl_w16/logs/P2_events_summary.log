@@ -1,0 +1,3 @@
+[ami] call-count check vs sweep: {'videos': 40, 'configs': 101, 'n_calls_mismatch': 0}
+[vw300] call-count check vs sweep: {'videos': 114, 'configs': 142, 'n_calls_mismatch': 0}
+wrote C:\n6_face\results\esl_w16\event_level.md

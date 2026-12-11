@@ -28,3 +28,10 @@ results/vw300/segment_split_dec.csv
 
 # P1 重跑前的備份（和重跑後逐位元組相同），只留本機
 _before_P1/
+_before_P2/
+_before_P3/
+
+# 閘門 C 程式的建置產物（n6/host/build.sh 重新產生）；只保留編譯器版本與反組譯檢查結果
+n6/host/build/*
+!n6/host/build/xcheck.txt
+!n6/host/build/host_compiler.txt

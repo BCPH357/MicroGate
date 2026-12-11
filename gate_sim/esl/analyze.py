@@ -36,7 +36,7 @@ def main_methods(cname: str) -> list:
     return [TIMEOUT_VARIANT.get(m, m) for m in MAIN_METHODS] if cname == "cap30" else list(MAIN_METHODS)
 
 
-LABEL = {"fixed_best": "fixed (best of fixed_skip / fixed_skip_E)", "frame_diff": "frame_diff", "statues": "Statues-style",
+LABEL = {"fixed_best": "fixed (best of fixed_skip / fixed_skip_E)", "fixed_skip": "fixed_skip（純定期）", "frame_diff": "frame_diff", "statues": "Statues-style",
          "frame_diff_T": "frame_diff + 逾時 N", "statues_T": "Statues-style + 逾時 N",
          "orb_ncc": "orb_ncc", "kalman": "kalman", "D*": "D*", "O+D*": "O+D*", "census_A": "census A",
          "C+D*": "C+D*", "census_B": "census B", "census_v2": "census v2"}
@@ -322,14 +322,17 @@ def sensitivity(cfg, d: Data, rows_out):
 
 
 ABLATIONS = [("C+D*", "D*"), ("census_B", "O+D*"), ("census_v2", "D*")]
+# P2：C+D* vs 定期呼叫。Dat 2026：不看內容的策略裡，定期呼叫最佳。fixed_skip = 純定期；fixed_best = fixed_skip / fixed_skip_E 取較好者。
+# 用另一個亂數種子（cmd_final 的 rng_periodic），上面三組比較的 bootstrap 結果和加入前逐位元相同。
+ABLATIONS_PERIODIC = [("C+D*", "fixed_skip"), ("C+D*", "fixed_best")]
 
 
-def ablation(cfg, d: Data, rows_out, n_boot, rng):
+def ablation(cfg, d: Data, rows_out, n_boot, rng, pairs=ABLATIONS):
     plan = []
     for ref in d.refs:
         for kind, val in targets(cfg, ref):
             for cname, con in CONSTRAINTS.items():
-                for a, b in ABLATIONS:
+                for a, b in pairs:
                     plan.append((ref, kind, val, cname, a, b, select_method(d, a, ref, kind, val, con)[0],
                                  select_method(d, b, ref, kind, val, con)[0]))
     need = {x for p in plan for x in (p[6][0], p[6][1], p[7][0], p[7][1]) if x is not None}
@@ -370,12 +373,14 @@ def cmd_final(cfg):
     out.mkdir(parents=True, exist_ok=True)
     main_rows, ef_rows, sens_rows, abl_rows, still_rows = [], [], [], [], []
     rng = np.random.default_rng(0)
+    rng_periodic = np.random.default_rng(1)
     for ds in cfg["esl"]["datasets"]:
         d = Data(cfg, ds)
         every_frame_rows(cfg, d, ef_rows)
         main_tables(cfg, d, main_rows)
         sensitivity(cfg, d, sens_rows)
         ablation(cfg, d, abl_rows, int(cfg["esl"]["bootstrap"]), rng)
+        ablation(cfg, d, abl_rows, int(cfg["esl"]["bootstrap"]), rng_periodic, ABLATIONS_PERIODIC)
         still_rows += [{"dataset": ds, "video": v, "fold": int(f), "still_ratio": d.still[v]} for v, f in zip(d.videos, d.fold)]
         print(f"[{ds}] done", flush=True)
     pd.DataFrame(main_rows).to_csv(out / "heldout_all.csv", index=False)

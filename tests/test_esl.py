@@ -402,3 +402,59 @@ def test_struct_bound_holds_at_N30(setup):
         p["N_empty"] = 30
         res = fn(s, p, thr, 30)
         assert _max_gap(np.flatnonzero(res.called), TT) <= 29
+
+
+def test_orb_ops_pyramid_counts(setup):
+    """P3：建金字塔與梯度的紀錄。LK 呼叫 = 2 × 有追蹤的臉；框附近的像素數不超過整張畫面；常數和層大小一致。"""
+    from gate_sim.esl.orb_ops import full_frame_px, lk_level_sizes, lk_roi_areas, orb_level_sizes, run_orb_ncc_ops
+
+    v, _, _, _ = setup
+    p = dict(CFG["methods"]["orb_ncc"], N_empty=5)
+    res, ops = run_orb_ncc_ops(v.seq, p, 0.8, 30, sample_every=5)
+    trk = ops["lk_pts"] > 0
+    assert (ops["lk_calls"][trk] >= 2).all() and (ops["lk_calls"][trk] % 2 == 0).all() and (ops["lk_calls"][~trk] == 0).all()
+    C = full_frame_px(p)
+    assert lk_level_sizes(320, 320, 2) == [(320, 320), (160, 160), (80, 80)]
+    assert orb_level_sizes(320, 320, 3, 1.2) == [(320, 320), (267, 267), (222, 222)]
+    assert C["lk_pyr_per_call"] == 2 * (160 * 160 + 80 * 80) and C["lk_grad_per_call"] == 320 * 320 + 160 * 160 + 80 * 80
+    assert (ops["lk_roi_pyr_px"][trk] <= ops["lk_calls"][trk] * C["lk_pyr_per_call"]).all()
+    assert (ops["lk_roi_grad_px"][trk] <= ops["lk_calls"][trk] * C["lk_grad_per_call"]).all()
+    assert (ops["lk_roi0_px"][trk] > 0).all()
+    orb = ops["orb_runs"] > 0
+    assert (ops["orb_fast_px_roi"][orb] <= ops["orb_runs"][orb] * C["orb_fast_per_run"]).all()
+    assert (ops["orb_fast_px_roi"][orb] >= ops["orb_mask_px"][orb] * 0.99).all()     # 第 0 層 = 遮罩面積，加上其他層
+    # R_l：一個點在 (100.4, 50.6)、視窗 23 → 第 0 層外擴 11+2 = 13：x [floor 100 − 13, ceil 101 + 13] = [87, 114]、y [37, 64]
+    assert lk_roi_areas(np.array([[100.4, 50.6]]), [(320, 320)], 23) == [(114 - 87 + 1) * (64 - 37 + 1)]
+
+
+def test_event_helpers():
+    """P2：事件 = 最長連續有臉區段；延遲 = 事件內第一次呼叫 − 開始；沒呼叫 = −1。"""
+    from gate_sim.esl.events import event_latencies, find_runs
+
+    present = np.array([0, 1, 1, 1, 0, 0, 1, 1, 0, 1], bool)
+    ev = find_runs(present)
+    assert ev == [(1, 4), (6, 8), (9, 10)]
+    called = np.zeros(10, bool)
+    called[[0, 3, 9]] = True
+    np.testing.assert_array_equal(event_latencies(called, ev), [2, -1, 0])
+    assert find_runs(np.zeros(5, bool)) == [] and find_runs(np.ones(3, bool)) == [(0, 3)]
+
+
+def test_theorem1_on_random_calls():
+    """R = 30：最長不呼叫 ≤ 29 的呼叫序列，任何持續 ≥ 30 幀的事件延遲 ≤ 29（Dat 2026 Theorem 1 的有限版本）。"""
+    from gate_sim.esl.events import event_latencies, find_runs
+
+    rng = np.random.default_rng(0)
+    for _ in range(200):
+        T = 600
+        gaps = rng.integers(1, 31, T)                       # 相鄰呼叫間隔 1..30 → 最長不呼叫 ≤ 29
+        calls = np.cumsum(np.concatenate([[0], gaps]))
+        called = np.zeros(T, bool)
+        called[calls[calls < T]] = True
+        present = rng.random(T) < 0.9
+        present = np.repeat(present[::10], 10)[:T]
+        ev = find_runs(present)
+        lat = event_latencies(called, ev)
+        long_ = np.array([e - s >= 30 for s, e in ev])
+        if long_.any():
+            assert (lat[long_] >= 0).all() and (lat[long_] <= 29).all()

@@ -1,0 +1,25 @@
+[ami] 160 shortlisted-per-video candidates → fresh-start 60
+  [ami] fresh-start 10/60
+  [ami] fresh-start 20/60
+  [ami] fresh-start 30/60
+  [ami] fresh-start 40/60
+  [ami] fresh-start 50/60
+  [ami] fresh-start 60/60
+[ami] chosen [('IS1001a.Closeup4', 10800), ('ES2005b.Closeup2', 4325), ('ES2008c.Closeup2', 13825)] score 0.0142 pooled {'fixed_best': 0.06172839506172839, 'frame_diff_T': 0.04938271604938271, 'orb_ncc': 0.04526748971193416, 'C+D*': 0.043209876543209874}
+  [ami] clip 0: IS1001a.Closeup4@10800 decode luma mismatch 0 px, pad ok True, C policy (RGB) mismatch {'every_frame': 0, 'fixed_best': 0, 'frame_diff_T': 0, 'C+D*': 0}
+  [ami] clip 1: ES2005b.Closeup2@4325 decode luma mismatch 0 px, pad ok True, C policy (RGB) mismatch {'every_frame': 0, 'fixed_best': 0, 'frame_diff_T': 0, 'C+D*': 0}
+  [ami] clip 2: ES2008c.Closeup2@13825 decode luma mismatch 0 px, pad ok True, C policy (RGB) mismatch {'every_frame': 0, 'fixed_best': 0, 'frame_diff_T': 0, 'C+D*': 0}
+[ami] flash image 122,245,120 B sha256 4ebb21f76d23ea73…
+[vw300] 392 shortlisted-per-video candidates → fresh-start 60
+  [vw300] fresh-start 10/60
+  [vw300] fresh-start 20/60
+  [vw300] fresh-start 30/60
+  [vw300] fresh-start 40/60
+  [vw300] fresh-start 50/60
+  [vw300] fresh-start 60/60
+[vw300] chosen [('009', 180), ('510', 2370), ('551', 630)] score 0.0069 pooled {'fixed_best': 0.06666666666666667, 'frame_diff_T': 0.0547008547008547, 'orb_ncc': 0.037606837606837605, 'C+D*': 0.044444444444444446}
+  [vw300] clip 0: 009@180 decode luma mismatch 0 px, pad ok True, C policy (RGB) mismatch {'every_frame': 0, 'fixed_best': 0, 'frame_diff_T': 0, 'C+D*': 0}
+  [vw300] clip 1: 510@2370 decode luma mismatch 0 px, pad ok True, C policy (RGB) mismatch {'every_frame': 0, 'fixed_best': 0, 'frame_diff_T': 0, 'C+D*': 0}
+  [vw300] clip 2: 551@630 decode luma mismatch 0 px, pad ok True, C policy (RGB) mismatch {'every_frame': 0, 'fixed_best': 0, 'frame_diff_T': 0, 'C+D*': 0}
+[vw300] flash image 101,097,472 B sha256 cb1a612a3c18f406…
+done (160s)

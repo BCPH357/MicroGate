@@ -275,7 +275,29 @@ def sec_orb_ops(cfg, L):
                  f"{r.lk_pts_per_track_frame:.1f} / {r.lk_pts_p95:.0f} / {r.lk_pts_max:.0f} | {r.lk_it_per_pt_fwd:.2f} / {r.lk_it_per_pt_bwd:.2f} | "
                  f"{r.ncc_per_track_frame:.2f} | {r.ncc_px_per_cmp:,.0f} | {r.orb_kps_per_run:.1f} | "
                  f"{r.bytes_track_frame_mean / 1e3:,.0f} / {r.bytes_track_frame_p95 / 1e3:,.0f} KB | {r.bytes_track_frame_mean / 307200:.2f}× |")
-    L += ["", "全部目標與欄位（ORB 讀取區域、呼叫幀讀取量、抽樣幀數）：`results/esl/orb_ops/orb_ops_summary.csv`；"
+    L += [""]
+    if "lk_calls_per_track_frame" in df.columns and df.lk_calls_per_track_frame.notna().any():
+        o = cfg["methods"]["orb_ncc"]
+        L += ["**建金字塔與梯度（P3 補上；像素數）**", "",
+              "三種做法：(1) 照 OpenCV：每次 `calcOpticalFlowPyrLK`（每張臉正反向各一次）對兩張影像各建金字塔第 1.."
+              f"{o['lk_levels']} 層（pyrDown），並對前一張影像的每層算 Scharr 梯度；每次 ORB detect 對整張影像建 {o['orb_nlevels']} 層"
+              f"（scale {o['orb_scale']}），FAST 跑在每層整張影像上。(2) 整張畫面、跨幀重用：每幀只對這一幀建一次 LK 金字塔與梯度。"
+              f"(3) 只算框附近：每張臉、每層只算追蹤點外框外擴 lk_win//2 + 2 px 的區域（兩張影像，不跨幀重用，上限估計）；"
+              "ORB 只算框外擴 edgeThreshold 的區域，FAST 只跑框內。板上成本模型用 (3)。", "",
+              "| 資料集 | 參考 | 限制 | LK 呼叫／追蹤幀 | LK 金字塔 px／追蹤幀（OpenCV / 框附近） | LK 梯度 px／追蹤幀（OpenCV / 框附近） | "
+              "LK 金字塔＋梯度 px／幀（OpenCV / 重用 / 框附近） | ORB 金字塔 px／次（整張 / 框附近） | ORB FAST px／次（整張 / 框附近） |",
+              "|---|---|---|---|---|---|---|---|---|"]
+        for r in df[df.lk_calls_per_track_frame.notna()].itertuples():
+            pf = lambda a, b: f"{a / 1e3:,.1f} / {b / 1e3:,.1f} k"  # noqa: E731
+            L.append(f"| {DS_NAME[r.dataset]} | {r.ref} | {r.constraint} | {r.lk_calls_per_track_frame:.2f} | "
+                     f"{pf(r.lk_pyr_px_opencv_per_track_frame, r.lk_pyr_px_roi_per_track_frame)} | "
+                     f"{pf(r.lk_grad_px_opencv_per_track_frame, r.lk_grad_px_roi_per_track_frame)} | "
+                     f"{(r.lk_pyr_px_opencv_per_frame + r.lk_grad_px_opencv_per_frame) / 1e3:,.1f} / "
+                     f"{(r.lk_pyr_px_cached_per_frame + r.lk_grad_px_cached_per_frame) / 1e3:,.1f} / "
+                     f"{(r.lk_pyr_px_roi_per_frame + r.lk_grad_px_roi_per_frame) / 1e3:,.1f} k | "
+                     f"{pf(r.orb_pyr_px_full_per_run, r.orb_pyr_px_roi_per_run)} | {pf(r.orb_fast_px_full_per_run, r.orb_fast_px_roi_per_run)} |")
+        L += [""]
+    L += ["全部目標與欄位（ORB 讀取區域、呼叫幀讀取量、抽樣幀數、各做法逐項像素數）：`results/esl/orb_ops/orb_ops_summary.csv`；"
           "逐幀：`results/esl/orb_ops/<ds>/<video>.npz`。", ""]
 
 

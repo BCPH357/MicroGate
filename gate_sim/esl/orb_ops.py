@@ -10,6 +10,16 @@ run_orb_ncc_ops 和 gate_sim.methods.orb_ncc.run_orb_ncc 的決策與輸出逐�
                             OpenCV 不回報迭代次數：對每個點找最小的 maxCount = m，使得結果和 maxCount = 20 時相同，
                             代表每一層都在 m 次內收斂（總迭代 ≤ (層數) × m）
   ncc_n / ncc_px            NCC 比對次數、比對時讀的框內像素（之後縮到 ncc_size² 再算）
+P3 補上建金字塔與梯度（之前漏算）：
+  lk_calls                  calcOpticalFlowPyrLK 呼叫次數（每張追蹤中的臉正反向各一次）
+  lk_roi0_px                「只算框附近」：每張臉在第 0 層的區域 R_0 面積 × 2 張影像（前一幀、這一幀）
+  lk_roi_pyr_px             「只算框附近」：第 1..lk_levels 層 R_l 面積總和 × 2 張影像（pyrDown 輸出像素）
+  lk_roi_grad_px            「只算框附近」：第 0..lk_levels 層 R_l 面積總和 × 2（正向用前一幀的梯度、反向用這一幀的梯度；Scharr 輸出像素）
+                            R_l = 這張臉所有追蹤點（正向前後位置 p0 ∪ p1）的外框縮到第 l 層，再外擴 lk_win//2 + 2 px
+                            （+1 給雙線性內插、+1 給 3×3 Scharr），截在該層影像內。不跨幀重用（上限估計）。
+  orb_pyr_px_roi            「只算框附近」：ORB 第 1..nlevels-1 層的「框外擴 edgeThreshold」區域面積總和（resize 輸出像素）
+  orb_fast_px_roi           「只算框附近」：ORB 各層框內面積總和（FAST 測試的像素）
+「整張畫面」版本（照 OpenCV 的做法）每次呼叫的像素數固定，在 summarize 用常數乘上 lk_calls / orb_runs（見 full_frame_px）。
 逾時幀（滿 N 幀）不記追蹤的運算：實作上先檢查逾時就直接呼叫偵測器（和原本的 verify_bytes 一致）。
 讀取 byte（和步驟 5 公式一致，RGB888 每像素 3 B）：
   追蹤幀 = lk_pts × lk_win² × 4（前後幀 × 正反向）× (lk_levels+1) × 3 + ncc_px × 3
@@ -24,7 +34,8 @@ from ..boxes import pad_boxes
 from ..methods.common import EMPTY, INIT, TIMEOUT, VERIFY, SeqData, SimResult
 from ..methods.orb_ncc import _crop_norm
 
-OPS = ("orb_runs", "orb_kps", "orb_mask_px", "orb_roi_px", "tmpl_px", "lk_pts", "lk_it_fwd", "lk_it_bwd", "ncc_n", "ncc_px")
+OPS = ("orb_runs", "orb_kps", "orb_mask_px", "orb_roi_px", "tmpl_px", "lk_pts", "lk_it_fwd", "lk_it_bwd", "ncc_n", "ncc_px",
+       "lk_calls", "lk_roi0_px", "lk_roi_pyr_px", "lk_roi_grad_px", "orb_pyr_px_roi", "orb_fast_px_roi")
 LK_MAXCOUNT, LK_EPS = 20, 0.03
 
 
@@ -44,6 +55,50 @@ def _lk_iters(prev, cur, p0, full, win, lv):
     return need
 
 
+def lk_level_sizes(W: int, H: int, lv: int) -> list:
+    """OpenCV pyrDown 的各層大小（(w+1)/2）：[(w0,h0), …, (w_lv,h_lv)]。"""
+    out = [(W, H)]
+    for _ in range(lv):
+        w, h = out[-1]
+        out.append(((w + 1) // 2, (h + 1) // 2))
+    return out
+
+
+def orb_level_sizes(W: int, H: int, nlevels: int, scale: float) -> list:
+    """OpenCV ORB 各層大小：cvRound(W / scale^l)。"""
+    return [(int(round(W / scale ** l)), int(round(H / scale ** l))) for l in range(nlevels)]
+
+
+def lk_roi_areas(pts: np.ndarray, sizes: list, win: int) -> list:
+    """pts [n,2]（第 0 層座標）→ 每層 R_l 面積：外框縮到第 l 層、外擴 win//2 + 2、截在影像內。"""
+    pts = pts[np.isfinite(pts).all(1)]
+    if len(pts) == 0:
+        return [0] * len(sizes)
+    lo, hi = pts.min(0), pts.max(0)
+    m = win // 2 + 2
+    out = []
+    for l, (w, h) in enumerate(sizes):
+        s = float(1 << l)
+        x0, y0 = max(0, int(np.floor(lo[0] / s)) - m), max(0, int(np.floor(lo[1] / s)) - m)
+        x1, y1 = min(w - 1, int(np.ceil(hi[0] / s)) + m), min(h - 1, int(np.ceil(hi[1] / s)) + m)
+        out.append(max(0, x1 - x0 + 1) * max(0, y1 - y0 + 1))
+    return out
+
+
+def full_frame_px(p: dict, W: int = 320, H: int = 320) -> dict:
+    """「整張畫面」（照 OpenCV）的每次呼叫像素數。
+    LK：每次 calcOpticalFlowPyrLK 對兩張影像各 pyrDown 出第 1..lk_levels 層，並對前一張影像的第 0..lk_levels 層算 Scharr。
+    LK（整張畫面、跨幀重用）：每幀只對這一幀建一次金字塔與梯度。
+    ORB：每次 detect 對整張影像 resize 出第 1..nlevels-1 層，FAST 跑在每一層整張影像上（之後才套遮罩）。"""
+    lv = int(p["lk_levels"])
+    ls = lk_level_sizes(W, H, lv)
+    os_ = orb_level_sizes(W, H, int(p["orb_nlevels"]), float(p["orb_scale"]))
+    pyr = sum(w * h for w, h in ls[1:])
+    grad = sum(w * h for w, h in ls)
+    return {"lk_pyr_per_call": 2 * pyr, "lk_grad_per_call": grad, "lk_pyr_per_frame_cached": pyr, "lk_grad_per_frame_cached": grad,
+            "orb_pyr_per_run": sum(w * h for w, h in os_[1:]), "orb_fast_per_run": sum(w * h for w, h in os_)}
+
+
 def run_orb_ncc_ops(seq: SeqData, p: dict, ncc_thresh: float, N: int, sample_every: int = 10):
     T, H, W = seq.T, seq.H, seq.W
     edge = int(p["orb_edge"])
@@ -55,6 +110,8 @@ def run_orb_ncc_ops(seq: SeqData, p: dict, ncc_thresh: float, N: int, sample_eve
     min_pts, fb_max, size = int(p["min_points"]), float(p["fb_max_err"]), int(p["ncc_size"])
     N_empty = int(p["N_empty"])
     lk_bytes_per_pt = win * win * 2 * (lv + 1) * 2
+    lk_sizes = lk_level_sizes(W, H, lv)
+    orb_sizes = orb_level_sizes(W, H, int(p["orb_nlevels"]), float(p["orb_scale"]))
 
     ops = {k: np.zeros(T, np.int32) for k in OPS}
     ops["lk_it_fwd"][:] = -1
@@ -83,6 +140,14 @@ def run_orb_ncc_ops(seq: SeqData, p: dict, ncc_thresh: float, N: int, sample_eve
             rx2, ry2 = min(W, x2 + 1 + edge), min(H, y2 + 1 + edge)
             ops["orb_roi_px"][t] += max(0, rx2 - rx1) * max(0, ry2 - ry1)
             ops["tmpl_px"][t] += area
+            for l, (lw, lh) in enumerate(orb_sizes):
+                sc = float(p["orb_scale"]) ** l
+                bx1, by1, bx2, by2 = (int(round(v / sc)) for v in (x1, y1, x2, y2))
+                fx1, fy1, fx2, fy2 = max(0, bx1), max(0, by1), min(lw, bx2 + 1), min(lh, by2 + 1)
+                ops["orb_fast_px_roi"][t] += max(0, fx2 - fx1) * max(0, fy2 - fy1)
+                if l > 0:
+                    qx1, qy1, qx2, qy2 = max(0, bx1 - edge), max(0, by1 - edge), min(lw, bx2 + 1 + edge), min(lh, by2 + 1 + edge)
+                    ops["orb_pyr_px_roi"][t] += max(0, qx2 - qx1) * max(0, qy2 - qy1)
         return trs
 
     def call(t, why):
@@ -118,6 +183,11 @@ def run_orb_ncc_ops(seq: SeqData, p: dict, ncc_thresh: float, N: int, sample_eve
                 it_f += int(_lk_iters(prev, cur, p0, (p1, st), win, lv).sum())
                 it_b += int(_lk_iters(cur, prev, p1, (p0r, st2), win, lv).sum())
             ops["lk_pts"][t] += len(p0)
+            ops["lk_calls"][t] += 2
+            ra = lk_roi_areas(np.concatenate([p0.reshape(-1, 2), p1.reshape(-1, 2)]).astype(np.float64), lk_sizes, win)
+            ops["lk_roi0_px"][t] += 2 * ra[0]
+            ops["lk_roi_pyr_px"][t] += 2 * sum(ra[1:])
+            ops["lk_roi_grad_px"][t] += 2 * sum(ra)
             fb = np.linalg.norm((p0 - p0r).reshape(-1, 2), axis=1)
             good = (st.ravel() == 1) & (st2.ravel() == 1) & (fb < fb_max)
             bytes_t += len(p0) * lk_bytes_per_pt
@@ -153,7 +223,7 @@ def run_orb_ncc_ops(seq: SeqData, p: dict, ncc_thresh: float, N: int, sample_eve
         boxes_now = np.clip(np.array([seq.to_norm(tr["box"]) for tr in tracks], np.float32), 0, 1).reshape(-1, 4)
         carried[t] = boxes_now
         if t - k >= N:
-            for key in ("lk_pts", "ncc_n", "ncc_px"):     # 逾時幀：實作上先看逾時就不用追蹤（和 vb 一致）
+            for key in ("lk_pts", "ncc_n", "ncc_px", "lk_calls", "lk_roi0_px", "lk_roi_pyr_px", "lk_roi_grad_px"):  # 逾時幀：先看逾時就不用追蹤
                 ops[key][t] = 0
             ops["lk_it_fwd"][t] = ops["lk_it_bwd"][t] = -1
             call(t, TIMEOUT)
@@ -232,14 +302,17 @@ def summarize(cfg):
         folds = assign_folds(cfg, ds)
         per = {v: np.load(out_dir(cfg) / ds / f"{v}.npz") for v in sorted(folds)}
         for r in sel[sel.dataset == ds].itertuples():
-            acc = {k_: [] for k_ in OPS + ("called", "bytes")}
+            acc = {k_: [] for k_ in OPS + ("called", "bytes", "need_pyr")}
             for v, f in folds.items():
                 z = per[v]
                 i = int(np.flatnonzero(z["cfg_id"] == int(getattr(r, f"cfg_f{f}")))[0])
                 for k_ in OPS + ("called",):
-                    acc[k_].append(z[k_][i])
-                acc["bytes"].append(frame_bytes({k_: z[k_][i] for k_ in OPS}, p, z["called"][i]))
-            A = {k_: np.concatenate(x) for k_, x in acc.items()}
+                    acc[k_].append(z[k_][i] if k_ in z.files else np.full(len(z["called"][i]), -1, np.int32))
+                acc["bytes"].append(frame_bytes({k_: z[k_][i] for k_ in OPS if k_ in z.files}, p, z["called"][i]))
+                if "lk_calls" in z.files:                 # 整張畫面、跨幀重用：追蹤幀和它的前一幀都要有金字塔與梯度
+                    tk = (~z["called"][i].astype(bool)) & (z["lk_pts"][i] > 0)
+                    acc["need_pyr"].append(tk | np.append(tk[1:], False))
+            A = {k_: np.concatenate(x) for k_, x in acc.items() if x}
             called = A["called"].astype(bool)
             trk = ~called & (A["lk_pts"] > 0)
             smp = A["lk_it_fwd"] >= 0
@@ -262,6 +335,30 @@ def summarize(cfg):
                 "bytes_track_frame_p95": q(b[trk], lambda x: np.percentile(x, 95)), "bytes_track_frame_max": q(b[trk], np.max),
                 "bytes_call_frame_mean": q(b[called], np.mean),
             })
+            if acc["need_pyr"]:                           # P3：建金字塔與梯度（像素數）
+                C = full_frame_px(p)
+                nf = len(called)
+                need = np.concatenate(acc["need_pyr"])
+                runs = max(1, int(A["orb_runs"].sum()))
+                rows[-1].update({
+                    "lk_calls_per_track_frame": q(A["lk_calls"][trk], np.mean),
+                    "lk_pyr_px_opencv_per_track_frame": q(A["lk_calls"][trk], np.mean) * C["lk_pyr_per_call"],
+                    "lk_grad_px_opencv_per_track_frame": q(A["lk_calls"][trk], np.mean) * C["lk_grad_per_call"],
+                    "lk_pyr_px_cached_per_frame": need.sum() * C["lk_pyr_per_frame_cached"] / nf,
+                    "lk_grad_px_cached_per_frame": need.sum() * C["lk_grad_per_frame_cached"] / nf,
+                    "lk_pyr_px_roi_per_track_frame": q(A["lk_roi_pyr_px"][trk], np.mean),
+                    "lk_grad_px_roi_per_track_frame": q(A["lk_roi_grad_px"][trk], np.mean),
+                    "lk_roi0_px_per_track_frame": q(A["lk_roi0_px"][trk], np.mean),
+                    "lk_pyr_px_opencv_per_frame": A["lk_calls"].sum() * C["lk_pyr_per_call"] / nf,
+                    "lk_grad_px_opencv_per_frame": A["lk_calls"].sum() * C["lk_grad_per_call"] / nf,
+                    "lk_pyr_px_roi_per_frame": A["lk_roi_pyr_px"].sum() / nf,
+                    "lk_grad_px_roi_per_frame": A["lk_roi_grad_px"].sum() / nf,
+                    "orb_pyr_px_full_per_run": C["orb_pyr_per_run"], "orb_fast_px_full_per_run": C["orb_fast_per_run"],
+                    "orb_pyr_px_roi_per_run": A["orb_pyr_px_roi"].sum() / runs, "orb_fast_px_roi_per_run": A["orb_fast_px_roi"].sum() / runs,
+                    "orb_pyr_px_full_per_frame": A["orb_runs"].sum() * C["orb_pyr_per_run"] / nf,
+                    "orb_fast_px_full_per_frame": A["orb_runs"].sum() * C["orb_fast_per_run"] / nf,
+                    "orb_pyr_px_roi_per_frame": A["orb_pyr_px_roi"].sum() / nf, "orb_fast_px_roi_per_frame": A["orb_fast_px_roi"].sum() / nf,
+                })
     df = pd.DataFrame(rows)
     df.to_csv(out_dir(cfg) / "orb_ops_summary.csv", index=False)
     print(f"wrote {out_dir(cfg) / 'orb_ops_summary.csv'} ({len(df)} rows)", flush=True)

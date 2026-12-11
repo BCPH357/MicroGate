@@ -1,0 +1,55 @@
+{
+ "file": "cache/n6_flash/ami_clips.bin",
+ "bytes": 122245120,
+ "sha256": "4ebb21f76d23ea731e63ae4cc755a79fd56e4de76356d7ffe73f0bb83a2a572c",
+ "header": {
+  "magic": "N6CLIPS",
+  "version": 1,
+  "header_bytes": 4096,
+  "layout": "u8[8] magic, u32 version, u32 n_clips, u16 frame_w, u16 frame_h, u8 pad_value; clip i at 32 + 64 i: char[24] name, u32 fps\u00d71000, u32 n_frames, u16 act_w, u16 act_h, u16 left, u16 top, u32 frame_bytes, u32 data_offset (from image start); little endian"
+ },
+ "clips": [
+  {
+   "name": "IS1001a.Closeup4@10800",
+   "video": "IS1001a.Closeup4",
+   "start": 10800,
+   "n_frames": 162,
+   "fps": 25.0,
+   "act_w": 320,
+   "act_h": 262,
+   "left": 0,
+   "top": 29,
+   "frame_bytes": 251520,
+   "data_offset": 4096,
+   "data_bytes": 40746240
+  },
+  {
+   "name": "ES2005b.Closeup2@4325",
+   "video": "ES2005b.Closeup2",
+   "start": 4325,
+   "n_frames": 162,
+   "fps": 25.0,
+   "act_w": 320,
+   "act_h": 262,
+   "left": 0,
+   "top": 29,
+   "frame_bytes": 251520,
+   "data_offset": 40751104,
+   "data_bytes": 40746240
+  },
+  {
+   "name": "ES2008c.Closeup2@13825",
+   "video": "ES2008c.Closeup2",
+   "start": 13825,
+   "n_frames": 162,
+   "fps": 25.0,
+   "act_w": 320,
+   "act_h": 262,
+   "left": 0,
+   "top": 29,
+   "frame_bytes": 251520,
+   "data_offset": 81498112,
+   "data_bytes": 40746240
+  }
+ ]
+}
