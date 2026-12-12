@@ -1,0 +1,232 @@
+# 研究資料索引
+
+> 用途：寫論文時查「做過哪些實驗、結論是什麼、資料在哪裡、哪些還沒做」。
+> 最後更新：2026-12-12（census A 改為主方法、正文補充步驟 1–6 完成之後）。
+> 路徑都相對於專案根目錄 `C:\n6_face`。之後每做完一個階段，請在第 1、2、7 節補上。
+
+**狀態標記：**
+- **【主】** 論文正文要用的現行版本：YOLOv8n-Face 320、最小評估框寬 16 px、R = 30（最長不呼叫 ≤ 29）、主方法 census A、資料集 AMI＋300-VW。
+- **【補】** 可放補充資料：34 px 版本、不加限制的版本、ChokePoint、census B／v2／O+D*、參數敏感度。
+- **【舊】** 早期或已被取代的結果：BlazeFace 128 時期、單門檻掃描、P1 前的備份。可以拿來寫研究歷程，不要當主結果引用。
+- **【缺】** 還沒做。
+
+---
+
+## 0. 寫論文時先看這張表
+
+| 論文段落 | 先看的檔案 | 狀態 |
+|---|---|---|
+| 研究動機、最初的問題設定 | `pc_feasibility_experiment.md`（原始規格）、`results/REPORT.md` 結論摘要 | 舊（動機可用） |
+| 競爭論文、定位 | Dat, IEEE IoT-J 2026（PDF 在 `C:\Users\miat\Downloads\Certifiable_Worst-Case_Detection_Latency_for_Energy-Efficient_Frame-Skipping_at_the_Edge.pdf`）；我們的對照整理在 `docs/N6_EXPERIMENT_PLAN.md` 第 1 節、`docs/censusA_vs_cdstar_eval.md` | 主 |
+| 方法：census A 的定義 | `gate_sim/esl/engine.py` 開頭說明（PC 版）；`n6/gates/census.c`、`n6/gates/policy.c`（板上 C 版）；參數格點在 `configs/esl.yaml` 的 `methods` | 主 |
+| 為什麼主方法是 census A 而不是 C+D* | `docs/censusA_vs_cdstar_eval.md` | 主 |
+| 偵測器選擇與部署 | `results/stedgeai/README.md`（換 YOLOv8n-Face 的理由與編譯數據）；`results/n6/E0_validate.md`（板上正確性）；`n6/fw/README.md`、`n6/fw/mpool/`（部署設定） | 主 |
+| 資料集介紹與特徵 | `docs/dataset_candidates.md`（候選與授權）；`results/DATASET_COMPARISON.md`（逐資料集特徵）；`results/esl_w16/ESL_RESULTS.md` 的「設定」與「步驟 0」 | 主 |
+| 評估協定（分折、挑參數、R = 30、16 px 門檻） | `results/esl_w16/ESL_RESULTS.md`「設定」；`gate_sim/esl/analyze.py` 開頭說明；`docs/acceptance/P1_P5.md` 的 P1；16 px 的依據：`results/esl/0c_recall_vs_size.md` | 主 |
+| 主結果表（呼叫率、F1、N6 每幀時間） | `results/esl_w16/paper/PAPER_TABLES.md` 第 1 節、`paper_main.csv` | 主 |
+| Pareto 圖 | `results/esl_w16/paper/paper_pareto_ami_det.png`、`paper_pareto_vw300_det.png`、`paper_pareto_vw300_gt.png` | 主 |
+| 消融：census A vs 定期呼叫 | `PAPER_TABLES.md` 第 3 節、`paper_ablation_periodic.csv` | 主 |
+| 消融：只開關差分（C+D*） | `PAPER_TABLES.md` 第 4 節、`paper_ablation_diff_toggle.csv` | 主 |
+| 最壞情況延遲保證（Theorem 1）、事件層級指標 | `results/esl_w16/event_level.md`、`results/esl_w16/events/` | 主 |
+| 板上實測：偵測器、閘門、端到端、時間預算 | `docs/acceptance/P6_P9.md`；`results/n6/E0_validate.md`、`E1_detector_stages.md`、`E2_gates.md`、`E4_replay.md`、`E3_budget_cdf.png` | 主 |
+| 成本模型與驗證 | `gate_sim/esl/n6cost.py`；`PAPER_TABLES.md` 第 7 節、`paper_e4_model_check.csv`；單位成本 `paper/unit_costs.json` | 主 |
+| 部署情境：空畫面比例的影響 | `results/esl_w16/paper/paper_empty_curve_ami.png`、`PAPER_TABLES.md` 第 5 節 | 主 |
+| 記憶體讀取量、常駐記憶體 | `results/n6/E2_gates.md`（實測讀取量）、`results/n6/E2/resident.json`、`results/esl_w16/step5_read_volume.csv`（公式） | 主 |
+| 限制與討論 | `docs/acceptance/censusA_main.md` 第 7 節；`docs/acceptance/P6_P9.md`「注意事項」；ChokePoint 小臉的結果（補） | 主／補 |
+| 功率、能量、電池壽命 | 還沒量（第 7 節） | 缺 |
+
+---
+
+## 1. 研究時間線（每個階段做了什麼、結論、在哪裡）
+
+| # | 日期 | 階段 | 一句話結論 | 主要文件 | 狀態 |
+|---|---|---|---|---|---|
+| 1 | 2026-12 初 | PC 可行性：MCD-rPPG（BlazeFace 128） | 機制成立而且便宜；但在受試者幾乎不動的影片上，比調好的固定間隔省得不多 | `results/REPORT.md`、`report_tables.md`、`SANITY.md`、`VERIFY_DETERMINISM.md` | 舊 |
+| 2 | 2026-12-04 | 資料集迭代：300-VW → AMI → ChokePoint（BlazeFace） | 當時以為 ChokePoint 最能呈現優勢（census B 是固定間隔的 ×0.46–0.74），之後被第 3 點更正 | `results/DATASET_ITERATION_SUMMARY.md`、`DATASET_COMPARISON.md`、`results/<ds>/REPORT.md`、`results/<ds>/ANALYSIS.md` | 舊 |
+| 3 | 2026-12-07 | 有臉／沒臉片段拆分與元件剔除 | ChokePoint 的優勢來自「沒臉時的全畫面差分」，不是 census；census 自己的貢獻在 AMI（省 10–18%）和 300-VW（census A）。之後比較一律附 D* 基準 | `results/SEGMENT_SPLIT.md`、`SEGMENT_SPLIT_TABLES.md`、`segment_split.png` | 舊（研究歷程用） |
+| 4 | 2026-12-09 | 偵測器改用 YOLOv8n-Face 320（ST Edge AI 編譯估算） | 編譯器估算推論 27.4 ms（BlazeFace 3.2 ms），權重 2,959 KiB 放外部 flash | `results/stedgeai/README.md`、`yolo_face_sanity.md`、`results/stedgeai/reports/` | 主（偵測器選擇的依據） |
+| 5 | 2026-12-09–10 | ESL 投稿實驗：YOLO、留出折、10 種方法、34 px 與 16 px 兩種門檻 | 16 px 定為主門檻（300-VW 召回 ≥ 0.9 的最小框寬）；34 px 當補充 | `results/esl_w16/ESL_RESULTS.md`（主）、`results/esl/ESL_RESULTS.md`（34 px，補） | 主／補 |
+| 6 | 2026-12-11 | 改投 IoT-J；實驗計畫 P1–P12 | 定案：16 px、只用 AMI＋300-VW、R = 30、閘門用純量 C、功率用 INA226＋ESP32-S3 | `docs/N6_EXPERIMENT_PLAN.md` | 主 |
+| 7 | 2026-12-11 | P1–P5（PC）：結構性上限、事件層級、orb_ncc 運算量、閘門 C 程式、重播片段 | 結構上限全量檢查 0 違反；Theorem 1 成立；C 程式和 Python 逐位元相同 | `docs/acceptance/P1_P5.md`（P1 單獨：`docs/acceptance/P1.md`） | 主 |
+| 8 | 2026-12-11 | P6–P9（板上）：E0 正確性、E1 偵測器分段、E2 閘門單項、E4 重播、E3 時間預算 | NPU 推論 21.7 ms；census 每張臉 10–35 µs；16×16 差分 2.25 ms；orb_ncc 追蹤幀 26–27 ms | `docs/acceptance/P6_P9.md`、`results/n6/` | 主 |
+| 9 | 2026-12-12 | census A vs C+D* 評估 | 同樣的呼叫序列下 C+D* 只會多做事；AMI 每幀貴 21–29%，只換到典型的進場延遲 → 主方法改為 census A | `docs/censusA_vs_cdstar_eval.md` | 主 |
+| 10 | 2026-12-12 | census A 主方法的正文補充（計畫書 S1–S6） | 目標 ≥ 0.95 時 census A 每幀時間最低（相對 fixed 少 24–51%）；目標 0.90 時 fixed 較便宜 | `docs/acceptance/censusA_main.md`、`results/esl_w16/paper/` | 主 |
+
+---
+
+## 2. 論文主結果的資料（現行版本：16 px、R = 30、census A）
+
+### 2.1 資料集、偵測器、評估設定
+
+| 內容 | 檔案 | 說明 |
+|---|---|---|
+| 設定總覽（偵測器、前處理、分折、挑參數規則） | `results/esl_w16/ESL_RESULTS.md`「設定」 | |
+| 0a 偵測快取 | `ESL_RESULTS.md`「0a」；快取在 `cache/yolov8n_face_320/<ds>/<video>/` | 每幀偵測框 `dets.npz`、亮度 `y320.npy` 等 |
+| 0b 人工標註換算係數（偵測器 vs 標註） | `results/esl_w16/vw300/DETECTOR_VS_GT.md`（ChokePoint 版：`results/esl_w16/chokepoint/`） | |
+| 0c 召回率 vs 臉大小（16 px 門檻的來源） | `results/esl/0c_recall_vs_size.md/.csv/.png`、`0c_recall_vs_size_faces.csv.gz` | 和門檻無關，兩個版本共用 |
+| 0d 沒標到的臉（不評估區域） | `results/esl_w16/0d_unlabeled_faces.md/.csv` | |
+| letterbox 和量化校正流程逐位元相同 | `results/esl/logs/verify_letterbox.log` | |
+| 每支影片的靜止比例 | `results/esl_w16/step2/still_ratio_per_video.csv` | |
+| 每幀都跑時的 F1（參考上限） | `results/esl_w16/step2/every_frame.csv` | |
+
+### 2.2 主表、Pareto、消融（census A 為主，論文用）
+
+全部在 `results/esl_w16/paper/`，總表 `PAPER_TABLES.md`；由 `python -m gate_sim.esl.paper ... tables` 產生。
+
+| 內容 | 檔案 |
+|---|---|
+| 論文主表：6 個方法＋每幀都跑；呼叫率、F1、N6 每幀時間、相對 fixed | `paper_main.csv`；`PAPER_TABLES.md` 第 1 節 |
+| Pareto：左邊呼叫率、右邊每幀時間 | `paper_pareto_ami_det.png`、`paper_pareto_vw300_det.png`、`paper_pareto_vw300_gt.png`；資料 `paper_pareto.csv` |
+| 消融：census A vs fixed、vs 純定期（呼叫比、時間比、F1 差的 95% CI） | `paper_ablation_periodic.csv`；第 3 節 |
+| 消融：只開關差分（census A vs C+D*，固定 census 參數） | `paper_ablation_diff_toggle.csv`；第 4 節 |
+| 每幀時間 vs 空畫面比例 | `paper_empty_curve_ami.png/.csv`；第 5 節 |
+| census A vs C+D*：狀態比例、進場事件、差分命中率 | `censusA_vs_cdstar_summary.csv`、`censusA_vs_cdstar_events.csv`、`censusA_vs_cdstar_entry_paired.csv`；第 6 節 |
+| 成本模型 vs E4 板上實測 | `paper_e4_model_check.csv`；第 7 節 |
+| 板上單位成本（從 E2、E4 讀出） | `unit_costs.json` |
+| 論文設定的呼叫序列（逐影片） | `paper/calls/<ds>/<video>.npz` |
+
+### 2.3 完整的 ESL 表（含所有方法、補充版本）
+
+在 `results/esl_w16/`；人看的總表是 `ESL_RESULTS.md`。
+
+| 內容 | 檔案 | 狀態 |
+|---|---|---|
+| 留出折結果（所有方法、所有目標、加限制／不加限制） | `step2/heldout_all.csv`；`ESL_RESULTS.md` 步驟 2 | 主（加限制）／補（不加限制） |
+| 每個方法 × 目標挑出的設定 | `step2/selected_main.csv` | 主 |
+| Pareto（舊版：只有呼叫率，含 census B／v2 等） | `step2/pareto_*_det.png`、`pareto_*_gt.png`、`pareto_*.csv` | 補 |
+| 參數敏感度（C+D*） | `step2/sensitivity.csv`；`ESL_RESULTS.md`「參數敏感度」 | 補（C+D* 已是消融） |
+| 消融（C+D* vs D*、census B vs O+D*、census v2、C+D* vs 定期） | `step3/ablation.csv`；`ESL_RESULTS.md` 步驟 3 | 補 |
+| 事件層級指標、Theorem 1 | `event_level.md`；`events/event_level.csv`、`events/event_level_events.csv.gz`、`events/checks.json` | 主 |
+| 結構上限全量檢查 | `P1_struct_bounds.md/.csv` | 主 |
+| 新臉延遲（ChokePoint 真實進場） | `step4/latency_summary.csv`、`latency_events.csv`、`events.json`；`ESL_RESULTS.md` 步驟 4 | 補（ChokePoint 不放正文） |
+| 讀取量（公式） | `step5_read_volume.csv`；`ESL_RESULTS.md` 步驟 5 | 主（census 的公式可用；實測見 E2） |
+| orb_ncc 每幀運算量（含金字塔、梯度） | `orb_ops/orb_ops_summary.csv`、`orb_ops/<ds>/`；`ESL_RESULTS.md`「orb_ncc 每幀運算量」 | 主（限制討論用） |
+| census v2 的設定與結果 | `v2/<ds>_configs.csv`、`v2/<ds>/`、`v2/bases.json` | 補 |
+| 主掃描的逐影片原始結果 | `sweep/<ds>/<video>.{main,T,orb}.npz`、`sweep/configs.csv` | 原始 |
+| 當機重跑紀錄 | `ESL_RESULTS.md`「當機重跑紀錄」；`logs/` | |
+
+### 2.4 STM32N6 板上實測
+
+在 `results/n6/`；總報告 `docs/acceptance/P6_P9.md`（census A 補測見 `docs/acceptance/censusA_main.md` 第 6 節）。
+
+| 實驗 | 內容 | 人看的結果 | 原始資料 |
+|---|---|---|---|
+| E0 偵測器正確性 | `stedgeai validate` 板上 vs PC；解碼成框比對 | `E0_validate.md` | `E0/`（validate 報告、`real_frames_compare.csv`、`weights_sha256.txt`、`summary.json`）、`E0_run.log` |
+| E1 偵測器分段時間 | 前處理、NPU、後處理；CPU letterbox 參考 | `E1_detector_stages.md/.csv` | `E1/ami_frames.csv`、`E1/vw300_frames.csv`、`letterbox_cpu.csv`、`decode_check.json`、`E1_run_*.log` |
+| E2 閘門單項 | 每個閘門的時間、讀取量、常駐記憶體、反組譯檢查、LK 板上 vs PC | `E2_gates.md/.csv` | `E2/<ds>_c<k>.csv`（逐幀）、`disasm_check.txt`、`lk_check.json`、`resident.json`、`orb_cost_model.json`、`E2_run_*.log` |
+| E4 端到端重播 | 6 個方法 × 3 段片段 × 3 次；呼叫序列、F1、最長不呼叫 | `E4_replay.md` | `E4_summary.json`、`E4_logs/e4_<ds>_c<k>_<方法>.csv`（逐幀計時）與 `_boxes.npz`、`E4_run_*.log` |
+| E3 每幀時間預算 | 由 E4 紀錄產生（沒有另外上板） | `E4_replay.md` 的 E3 節、`E3_budget_cdf.png` | `E3_budget.csv` |
+| P4 閘門 C 程式 vs Python | census、差分、Statues、kalman、LK、FAST、呼叫策略 | `P4_gates_host.md` | `P4_*_check.csv`、`P4_gate_check.json/.log`；census A：`P4_policy_check_census_A.csv` |
+| P5 重播片段 | 自動挑片段、flash 映像、PC 參考序列 | `P5_clips.md`；census A 代表性：`P5_census_A.md` | `P5_clips.csv`、`P5_clips_summary.json`、`P5_reference/*.npz`、`P5_flash/*.json`（映像格式與 sha256） |
+| 測試紀錄 | | `P1_P5_tests.log`、`P6_P9_tests.log`、`censusA_tests.log` | |
+
+### 2.5 早期但寫研究歷程可能會用到的數據
+
+| 內容 | 檔案 | 狀態 |
+|---|---|---|
+| MCD-rPPG 主實驗（BlazeFace、609,120 列） | `results/runs.csv.gz`、`summary_by_config.csv`、`report_tables.md`、`report_key_numbers.json` | 舊 |
+| MCD 的上限（oracle）與 fixed_skip_E | `results/mcd_oracle/` | 舊 |
+| 長 N 消融（MCD、AMI） | `results/ablation/` | 舊 |
+| 各資料集逐影片特徵、census A 輸贏分析 | `results/<ds>/video_features.csv`、`results/<ds>/ANALYSIS.md` | 舊 |
+| 片段拆分逐列結果 | `results/<ds>/segment_split*.csv(.gz)` | 舊 |
+| 合成片段回歸測試（只有 34 px） | `results/esl/regression_synthetic.md/.csv` | 補（不進正文） |
+
+---
+
+## 3. 圖片清單
+
+| 圖 | 內容 | 狀態 |
+|---|---|---|
+| `results/esl_w16/paper/paper_pareto_ami_det.png` | AMI Pareto（呼叫率／每幀時間），census A 為主 | 主 |
+| `results/esl_w16/paper/paper_pareto_vw300_det.png` | 300-VW Pareto（偵測器為參考） | 主 |
+| `results/esl_w16/paper/paper_pareto_vw300_gt.png` | 300-VW Pareto（人工標註為參考） | 主 |
+| `results/esl_w16/paper/paper_empty_curve_ami.png` | 每幀時間 vs 空畫面比例 | 主 |
+| `results/n6/E3_budget_cdf.png` | 板上每幀處理時間累積分布（含 census A） | 主 |
+| `results/esl/0c_recall_vs_size.png` | YOLO 召回率 vs 臉大小（16 px 門檻來源） | 主 |
+| `results/esl_w16/step2/pareto_*.png` | 16 px 舊版 Pareto（只有呼叫率，含所有方法、ChokePoint） | 補 |
+| `results/esl/step2/pareto_*.png` | 34 px 版 Pareto | 補 |
+| `results/segment_split.png` | 有臉／沒臉片段拆分 | 舊 |
+| `results/dataset_comparison.png` | 4 個資料集比較（BlazeFace） | 舊 |
+| `results/pareto_iou_vs_callrate.png`、`latency_vs_callrate.png` | MCD 與合成片段 | 舊 |
+| `results/sanity_pan_fails.png` | 健全性檢查（平移測試） | 舊 |
+| `results/<ds>/pareto_iou*_vs_callrate.png`、`results/chokepoint/latency_vs_callrate.png` | 各資料集（BlazeFace） | 舊 |
+| `results/failures/`、`results/<ds>/failures/` | 失敗案例截圖（含人臉） | 不能公開，不在 git |
+
+---
+
+## 4. 原始資料、快取、模型（大多不在 git）
+
+| 類別 | 位置 | 內容 | 備註 |
+|---|---|---|---|
+| 資料集：300-VW | `data/300vw/300VW_Dataset_2015_12_14/`（原始壓縮檔 `data/300vw_raw/`） | 114 支、218,597 幀、68 點標註 | 使用者填表取得；不轉散布 |
+| 資料集：AMI 近拍 | `data/ami/<會議>/` | 40 支、600,000 幀 | CC BY 4.0 |
+| 資料集：ChokePoint | `data/chokepoint/frames/`、`groundtruth/`（原始 `data/chokepoint_raw/`） | 24 段、58,972 幀 | 不放論文（補） |
+| 資料集：MCD-rPPG | `C:/Users/miat/.cache/huggingface/hub/datasets--akramic--mcd_rppg/...`（不在專案裡） | 108 支 | 舊 |
+| 合成片段 | `data/synthetic/`（`scripts/make_synthetic.py` 產生） | 平移、進場、切入等 | 回歸測試用 |
+| AVA-ActiveSpeaker | `data/ava_raw/`、`data/ava_videos/` | 只下載部分、抽一支影片檢查過 | 候選，沒有採用（`docs/dataset_candidates.md`） |
+| YOLO 偵測快取 | `cache/yolov8n_face_320/<ds>/<video>/` | `dets.npz`（每幀框）、`y320.npy`（亮度）、`small16.npy`、`statues.npz`、`meta.json`；有人工標註的資料集（300-VW、ChokePoint）另有 `gt.npz`、`ignore_w16.npz`；`min_face.json` | 主；可用 `gate_sim.esl.cache` 重建 |
+| BlazeFace 偵測快取 | `cache/blazeface_front_128/` | 早期實驗 | 舊 |
+| 量化校正幀 | `cache/yolo_calib/` | 校正／保留集與清單 | |
+| ST Edge AI 編譯輸出 | `cache/stedgeai/`、`cache/n6_build/gen*`（部署版網路） | | |
+| 板上量測韌體建置 | `cache/n6_build/fw/`、`bench_logs/`、`flash_state.json`（目前 flash 裡是哪個資料集的片段） | | 目前 flash 裡是 AMI 片段 |
+| 重播片段 flash 映像 | `cache/n6_flash/ami_clips.bin`、`vw300_clips.bin` | 含人臉 | 不能公開，不在 git |
+| 模型 | `models/yolov8n_face_320/`（QDQ INT8 與 float ONNX）、`models/third_party/yolov8n-face-lindevs.pt`、`models/st_ref/`（ST 人體版 YOLOv8n 參考） | | 不轉散布，不在 git |
+
+---
+
+## 5. 程式與設定
+
+| 用途 | 位置 |
+|---|---|
+| 設定檔（依序合併） | `configs/base.yaml`（早期與共用）、`configs/esl.yaml`（ESL）、`configs/esl_w16.yaml`（16 px） |
+| ESL 主流程（快取、掃描、分析、報告） | `gate_sim/esl/`：`cache.py`、`sweep.py`、`engine.py`、`analyze.py`、`report.py`、`events.py`、`orb_ops.py`、`stage_c.py`；流程腳本 `scripts/esl/run_all.sh` |
+| 論文用表與圖、成本模型 | `gate_sim/esl/paper.py`、`gate_sim/esl/n6cost.py` |
+| 閘門 C 程式（板上與 PC 共用） | `n6/gates/`（說明 `n6/gates/README.md`）；PC 對照 DLL：`n6/host/build.sh` |
+| 板上量測韌體與主機端 | `n6/fw/`（說明 `n6/fw/README.md`）、`scripts/n6/n6_bench.py`、`n6_common.py` |
+| 各階段腳本 | `scripts/n6/p4_gate_check.py`、`p5_clips.py`、`p5_census_A.py`、`p6_e0_validate.py`、`p7_e1.py`、`p8_e2.py`、`p9_e4.py`、`p9_report.py` |
+| 偵測器匯出與編譯 | `scripts/export_yolov8n_face.py`、`scripts/stedgeai_bench.py`、`scripts/yolo_face_sanity.py`、`scripts/extract_calib_frames.py` |
+| 測試 | `tests/`（目前 49 個全過） |
+| 早期 PC 模擬（BlazeFace） | `gate_sim/run.py`、`gate_sim/report.py`、`gate_sim/segment_split.py` 等；說明見 `README.md` |
+
+各結果的重跑指令寫在各階段報告的「重跑」一節：`docs/acceptance/P6_P9.md`、`docs/acceptance/censusA_main.md` 第 11 節、`README.md`。
+
+---
+
+## 6. 不要當主結果引用、或不能公開的東西
+
+| 項目 | 原因 |
+|---|---|
+| `results/esl/_superseded_single_threshold/` | 單門檻掃描，已被「一次算兩種門檻」的版本取代 |
+| `results/esl*/_before_P1/`、`_before_P2/`、`_before_P3/` | P1–P3 重跑前的本機備份，不在 git；內容和重跑後相同或只少欄位 |
+| `results/esl*/_tmp_*` | 暫存資料夾 |
+| BlazeFace 時期的所有數字（第 1 節第 1–3 列） | 偵測器已換成 YOLOv8n-Face；數字不能和現在的表混用 |
+| `results/esl_w16/step2/pareto_*.png`、`step3/ablation.csv` 裡以 C+D* 為主的敘述 | 主方法已改為 census A；正文改用 `results/esl_w16/paper/` |
+| `results/failures/`、`cache/n6_flash/`、`data/`、`cache/` | 含人臉或資料集內容，不能公開、不轉散布 |
+
+---
+
+## 7. 還沒做（寫論文前要確認）
+
+| 項目 | 狀態 | 備註 |
+|---|---|---|
+| 功率與能量（計畫書 P10：E5–E7、閘門能量、每次偵測能量、待機功耗） | 缺 | 等 INA226＋ESP32-S3。前置見計畫書 7.0：從 flash 開機（要撥開機模式開關）、GPIO 標記、DMA 搬影格、硬體計時器每幀喚醒。報告方式照 Dat 2026 的整板慣例（主結果不扣底線與搬影格，另附拆解表），見計畫書 7.3 |
+| 每幀能量版的主表、Pareto、空畫面比例圖 | 缺 | 有功率數據後，用同一份成本模型換成能量 |
+| 電池壽命或工作週期推估 | 缺 | 依賴功率 |
+| 對齊分析（P11，選配） | 缺 | 框過期時 census 觸發的機率 vs 框還準時誤觸發的機率 |
+| IoT-J 版結果總表（P12） | 缺 | 計畫寫 `results/n6/N6_RESULTS.md`；目前最接近的是 `results/esl_w16/paper/PAPER_TABLES.md` |
+| 34 px 版本的 census A 論文表 | 沒做 | 34 px 是補充；`results/esl/ESL_RESULTS.md` 仍以舊的方法清單呈現 |
+| 16 px 的合成片段回歸測試 | 沒做 | 只有 34 px 版（`results/esl/regression_synthetic.md`），不進正文 |
+| 第二個偵測器（證明不綁定偵測器） | 沒做 | BlazeFace 128 只在早期 PC 實驗用過，沒有上板 |
+| 相機模組、DCMIPP 硬體前處理 | 不做（已決定） | 前處理改報 CPU letterbox 參考（E1） |
+| Statues、kalman 上板重播 | 不做（已決定） | 每幀時間用 E2 實測單位成本推 |
+| ChokePoint（遠處小臉） | 不放正文（已決定） | 結果在 `results/esl_w16/` 的 ChokePoint 部分（補）；論文要寫成限制 |
+| 讀取量實測版的總表 | 部分 | 閘門讀取量有 E2 實測；orb_ncc 追蹤幀的讀取量沒有實測 |
+
+---
+
+## 8. 外部參考與其他
+
+- 競爭論文：Dat, “Certifiable Worst-Case Detection Latency for Energy-Efficient Frame-Skipping at the Edge,” IEEE IoT-J 2026，DOI 10.1109/JIOT.2026.3740931（PDF 在 `C:\Users\miat\Downloads\`）。
+- 公開 repo：https://github.com/BCPH357/MicroGate（`main`）。`data/`、`cache/`、`failures/`、模型檔不在 repo 裡。
+- 實驗計畫與修改紀錄：`docs/N6_EXPERIMENT_PLAN.md`（第 9 節進度、第 11 節修改紀錄）。
+- 機器穩定性：這台電腦在高負載多行程 Python 下會隨機當機；所有掃描都用每支影片獨立行程＋自動重試，當機重跑都記在各階段的 log 和報告裡（`results/VERIFY_DETERMINISM.md`、`README.md`「注意：這台機器的穩定性」）。

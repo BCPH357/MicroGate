@@ -46,7 +46,7 @@ class PolicyCfg(C.Structure):
                 ("r", C.c_double), ("min_dist", C.c_float), ("pix", C.c_int), ("g", C.c_double)]
 
 
-KIND = {"every_frame": 0, "fixed_skip": 1, "fixed_skip_E": 2, "frame_diff_T": 3, "C+D*": 4}
+KIND = {"every_frame": 0, "fixed_skip": 1, "fixed_skip_E": 2, "frame_diff_T": 3, "C+D*": 4, "census_A": 5}
 
 
 def load_lib(mode):
@@ -65,7 +65,7 @@ def ptr(a, t=U8P):
 def policy_cfg(r, cfg) -> PolicyCfg:
     m = r.method
     p = PolicyCfg(kind=KIND[m], N=int(r.N) if r.N == r.N else 0, Ne=int(r.Ne) if r.Ne == r.Ne else 0)
-    if m == "C+D*":
+    if m in ("C+D*", "census_A"):
         p.K, p.band, p.d, p.r = int(r.K), int(r.band), int(r.d), float(r.r)
         p.min_dist = float(cfg["methods"]["census_gate"]["min_dist"])
     if m in ("C+D*", "frame_diff_T"):
@@ -187,16 +187,19 @@ def check_small_statues(lib_y8, lib_rgb, cfg, n_videos=3):
     return pd.DataFrame(rows)
 
 
-def check_policy(lib_y8, cfg, log):
+POLICY_METHODS = ["fixed_best", "frame_diff_T", "C+D*"]
+
+
+def check_policy(lib_y8, cfg, log, methods=POLICY_METHODS, with_every=True):
     rows = []
     for ds in PAPER_DATASETS:
         folds = assign_folds(cfg, ds)
         tab = all_rows(cfg, ds)
         sel = pd.read_csv(ROOT / cfg["paths"]["results_dir"] / "step2" / "selected_main.csv")
-        sel = sel[(sel.dataset == ds) & sel.method.isin(["fixed_best", "frame_diff_T", "C+D*"])]
+        sel = sel[(sel.dataset == ds) & sel.method.isin(methods)]
         for vname in sorted(folds):
             f = folds[vname]
-            ids = sorted({int(x) for x in sel[f"cfg_f{f}"].dropna()} | {0})
+            ids = sorted({int(x) for x in sel[f"cfg_f{f}"].dropna()} | ({0} if with_every else set()))
             cid, called_ref, _ = load_calls(cfg, ds, vname)
             v = load_video(cfg, ds, vname, need_gt=False)
             t0 = time.time()
@@ -329,6 +332,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("-c", "--config", action="append", required=True)
     ap.add_argument("--skip-policy", action="store_true")
+    ap.add_argument("--policy-only", nargs="+", metavar="METHOD",
+                    help="只跑呼叫策略比對、只比這些方法（例：census_A），結果寫到 P4_policy_check_<方法>.csv")
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -341,6 +346,14 @@ def main(argv=None):
 
     t0 = time.time()
     y8, rgb = load_lib("y8"), load_lib("rgb")
+    if args.policy_only:
+        tag = "_".join(m.replace("+", "p").replace("*", "s") for m in args.policy_only)
+        log(f"policy-only {args.policy_only}")
+        po = check_policy(y8, cfg, log, methods=args.policy_only, with_every=False)
+        po.to_csv(OUT / f"P4_policy_check_{tag}.csv", index=False)
+        log(f"policy-only {args.policy_only}: {len(po)} (video, config) pairs, mismatch frames {int(po.mismatch_frames.sum())}, "
+            f"scratch overflow {int(po.scratch_overflow.sum())} ({time.time() - t0:.0f}s)")
+        return
     LUT_RGB = make_lut_rgb()
     R = {}
     R["luma"] = check_luma(rgb)

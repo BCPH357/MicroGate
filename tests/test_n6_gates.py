@@ -100,6 +100,8 @@ def test_small16_statues_match_cache(env):
     dict(method="frame_diff_T", N=30, Ne=np.nan, g=0.02, pix=15),
     dict(method="C+D*", N=30, Ne=30, K=12, r=0.5, d=4, band=5, g=0.05, pix=30),
     dict(method="C+D*", N=20, Ne=10, K=32, r=0.3, d=2, band=10, g=0.01, pix=15),
+    dict(method="census_A", N=30, Ne=30, K=32, r=0.7, d=8, band=10),
+    dict(method="census_A", N=20, Ne=10, K=12, r=0.5, d=4, band=5),
 ])
 def test_policy_matches_engine(env, spec):
     P, y8, _, v, eng = env
@@ -111,6 +113,9 @@ def test_policy_matches_engine(env, spec):
         ref = eng.calls_of(eng.nxt_fixed_E(r.N, r.Ne))[0]
     elif m == "frame_diff_T":
         ref = eng.frame_diff_calls(r.g, float(r.pix), N=r.N)[0]
+    elif m == "census_A":
+        c = (eng.bands.index(r.band), eng.Ks.index(r.K), eng.rs.index(r.r), eng.ds.index(r.d))
+        ref = eng.calls_of(eng.nxt_gate(r.N, r.Ne, census=c))[0]
     else:
         c = (eng.bands.index(r.band), eng.Ks.index(r.K), eng.rs.index(r.r), eng.ds.index(r.d))
         dg = (eng.pixes.index(float(r.pix)), eng.gs.index(r.g))

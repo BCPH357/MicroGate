@@ -1,6 +1,6 @@
 """P9／E4 → E3：端到端重播（計畫書第 5、6 節）。
 
-板上：每個資料集 3 段片段 × 5 個方法（every_frame、fixed_best、frame_diff_T、orb_ncc、C+D*），每個方法重播 3 次，
+板上：每個資料集 3 段片段 × 6 個方法（every_frame、fixed_best、frame_diff_T、orb_ncc、C+D*、census_A），每個方法重播 3 次，
 依原生幀率排時間槽。參數 = P5 選的設定（片段所在折以外那一折挑的）；orb_ncc 的呼叫時機照 PC 序列。
 
 PC 端檢查：
@@ -10,7 +10,9 @@ PC 端檢查：
      另外列出和 P5 的 PC 參考序列（PC 偵測框）差幾幀。
   4. 最長不呼叫 ≤ 29（板上實測）。
   5. F1@0.5（相對板上 every_frame）；orb_ncc 的 F1 取自 PC 模擬（計畫書 6.4）。
-  .venv/Scripts/python.exe scripts/n6/p9_e4.py [--datasets ami vw300] [--analyze-only]
+  .venv/Scripts/python.exe scripts/n6/p9_e4.py [--datasets ami vw300] [--methods census_A]
+  --methods 只跑指定方法（every_frame 的框改從既有 E4 紀錄讀），E4_summary.json 只取代這些方法的列。
+  census_A 的參數與 PC 參考序列在 P5_reference/<ds>_census_A.npz（scripts/n6/p5_census_A.py）。
 → results/n6/E4_logs/、results/n6/E4_summary.json、results/n6/E3_frames.csv（E3 用）
 """
 from __future__ import annotations
@@ -34,7 +36,7 @@ from gate_sim.esl.evaluate import FIELDS, RefSpec, eval_outputs  # noqa: E402
 from gate_sim.esl.events import all_rows  # noqa: E402
 
 CFGS = ["configs/base.yaml", "configs/esl.yaml", "configs/esl_w16.yaml"]
-METHODS = ["every_frame", "fixed_best", "frame_diff_T", "orb_ncc", "C+D*"]
+METHODS = ["every_frame", "fixed_best", "frame_diff_T", "orb_ncc", "C+D*", "census_A"]
 NREP = 3
 LOGS = OUT / "E4_logs"
 REC = struct.Struct("<HBB7I3Ifi40f10f")
@@ -96,11 +98,20 @@ def parse(res, data):
     return pd.DataFrame(rows), boxes
 
 
-def run_dataset(cfg, ds):
+def load_ef_boxes(ds, c, T):
+    """既有 E4 紀錄裡 every_frame 第 0 次重播每幀的框。"""
+    z = np.load(LOGS / f"e4_{ds}_c{c}_every_frame_boxes.npz")
+    return [z[f"r0_t{t}"] for t in range(T)]
+
+
+def run_dataset(cfg, ds, methods=METHODS):
     from p4_gate_check import load_lib, run_policy
 
     B.flash_clips(ds)
-    ref = np.load(OUT / "P5_reference" / f"{ds}.npz")
+    ref = dict(np.load(OUT / "P5_reference" / f"{ds}.npz"))
+    pa = OUT / "P5_reference" / f"{ds}_census_A.npz"
+    if pa.exists():
+        ref.update({k: v for k, v in np.load(pa).items() if k != "n_clips"})
     tab = all_rows(cfg, ds)
     lib = load_lib("rgb")
     meta = flash_meta(ds)["clips"]
@@ -111,8 +122,8 @@ def run_dataset(cfg, ds):
         T = int(meta[c]["n_frames"])
         frames = clip_frames(ds, c)
         pc_ref = [ref[f"c{c}_ref_pad"][t][: ref[f"c{c}_ref_n"][t]] for t in range(T)]
-        ef_boxes = None
-        for m in METHODS:
+        ef_boxes = None if "every_frame" in methods else load_ef_boxes(ds, c, T)
+        for m in [x for x in METHODS if x in methods]:
             tag = f"e4_{ds}_c{c}_{m.replace('+', 'p').replace('*', 's')}"
             cid = int(ref[f"c{c}_{m}_cfg"])
             if m == "orb_ncc":
@@ -171,15 +182,16 @@ def run_dataset(cfg, ds):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--datasets", nargs="*", default=["ami", "vw300"])
+    ap.add_argument("--methods", nargs="*", default=METHODS)
     a = ap.parse_args(argv)
     cfg = load_config([str(ROOT / c) for c in CFGS])
     B.build()
     rows = []
     summ_p = OUT / "E4_summary.json"
     old = json.loads(summ_p.read_text(encoding="utf-8")) if summ_p.exists() else []
-    old = [r for r in old if r["dataset"] not in a.datasets]
+    old = [r for r in old if not (r["dataset"] in a.datasets and r["method"] in a.methods)]
     for ds in a.datasets:
-        rows += run_dataset(cfg, ds)
+        rows += run_dataset(cfg, ds, a.methods)
     allr = old + rows
     summ_p.write_text(json.dumps(allr, indent=1, ensure_ascii=False, default=float), encoding="utf-8")
 

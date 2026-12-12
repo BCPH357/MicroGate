@@ -1,10 +1,11 @@
-/* 呼叫策略（E4 重播用的 5 個方法中，有閘門的 4 個 + 每幀都跑）。每幀的決策和 gate_sim/esl/engine.py 逐幀相同：
+/* 呼叫策略（E4 重播用的方法：每幀都跑 + 有閘門的 5 個）。每幀的決策和 gate_sim/esl/engine.py 逐幀相同：
  *   every        每幀呼叫
  *   fixed        fixed_skip(N)：距上次呼叫滿 N 幀
  *   fixed_E      fixed_skip_E(N, Ne)：上次呼叫有臉用 N、沒臉用 Ne
  *   fdiff_T      frame_diff_T(g, pix, N)：滿 N 幀，或 16×16 差分（和上次呼叫那一幀比）比例 > g
  *   cdstar       C+D*(K, r, d, band, N, Ne, g, pix)：上次呼叫有臉 → 滿 N 幀或任一張臉 census 失效點 ≥ ceil(r·ke)；
  *                沒臉 → 滿 Ne 幀或 16×16 差分（和上次呼叫那一幀比）比例 > g
+ *   census_A     census A(K, r, d, band, N, Ne)：有臉和 cdstar 相同；沒臉 → 只在滿 Ne 幀時呼叫（不跑差分、不存參考縮圖）
  * 用法（每幀）：r = policy_step(p, img)；r != 0 → 跑偵測器 → policy_keyframe(p, img, boxes, n)。
  * 原因碼同 PC：1 INIT、2 VERIFY（census）、3 TIMEOUT、4 EMPTY（fixed_E 沒臉逾時）、5 DIFF。
  */
@@ -16,7 +17,7 @@
 
 #define POL_MAXFACE 16
 
-enum { POL_EVERY = 0, POL_FIXED, POL_FIXED_E, POL_FDIFF_T, POL_CDSTAR };
+enum { POL_EVERY = 0, POL_FIXED, POL_FIXED_E, POL_FDIFF_T, POL_CDSTAR, POL_CENSUS_A };
 enum { R_NONE = 0, R_INIT = 1, R_VERIFY = 2, R_TIMEOUT = 3, R_EMPTY = 4, R_DIFF = 5 };
 
 typedef struct {

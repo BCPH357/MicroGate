@@ -1,5 +1,5 @@
 /* E4：端到端重播（計畫書第 6 節）。一次跑一段片段、一個方法，重播 n_rep 次。
- *   args[0] 片段序號；args[1] 方法：0–4 = policy kind（every／fixed／fixed_E／fdiff_T／C+D*），9 = orb_ncc；
+ *   args[0] 片段序號；args[1] 方法：0–5 = policy kind（every／fixed／fixed_E／fdiff_T／C+D*／census A），9 = orb_ncc；
  *   args[2] 重播次數；args[3] 1 = 依原生幀率排時間槽（處理完 WFI；SysTick 1 kHz 喚醒）；args[4] 每段最多幾幀（0 = 全部）
  *   payload：policy_cfg_t（48 B）；orb_ncc 另接每幀 PC 呼叫序列 called[T]、reason[T]（u8）
  * 每幀紀錄：原因、時間槽延遲、搬影格、閘門、NPU 三階段、關鍵幀處理，以及呼叫幀的偵測框。 */

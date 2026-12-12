@@ -1,5 +1,7 @@
 # census gate：用少數點驗證跳過人臉偵測（PC 離線模擬）
 
+**研究資料索引（做過哪些實驗、資料在哪裡、還缺什麼）：`RESEARCH_INDEX.md`。**
+
 規格見 `pc_feasibility_experiment.md`，結論見 `results/REPORT.md`（MCD）與 `results/DATASET_ITERATION_SUMMARY.md`（300-VW、AMI、ChokePoint）。
 
 ## 版本庫裡沒有的東西

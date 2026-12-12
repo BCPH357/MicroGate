@@ -41,6 +41,7 @@ int policy_step(policy_t *p, const uint8_t *img)
             return R_TIMEOUT;
         return diff_fires(p, img) ? R_DIFF : R_NONE;
     case POL_CDSTAR:
+    case POL_CENSUS_A:
         if (p->nface > 0) {
             if (gap >= c->N)
                 return R_TIMEOUT;
@@ -57,6 +58,8 @@ int policy_step(policy_t *p, const uint8_t *img)
             }
             return R_NONE;
         }
+        if (c->kind == POL_CENSUS_A)                 /* census A：沒臉時只靠 Ne 定期呼叫，不跑差分 */
+            return gap >= c->Ne ? R_EMPTY : R_NONE;
         if (gap >= c->Ne)
             return R_TIMEOUT;
         return diff_fires(p, img) ? R_DIFF : R_NONE;
@@ -76,7 +79,7 @@ void policy_keyframe(policy_t *p, const uint8_t *img, const gate_box_t *boxes, i
         memcpy(p->small_ref, p->small_cur, sizeof(p->small_ref));
     }
     p->small_cur_t = -1;
-    if (c->kind == POL_CDSTAR) {
+    if (c->kind == POL_CDSTAR || c->kind == POL_CENSUS_A) {
         int nf = n < POL_MAXFACE ? n : POL_MAXFACE;
         for (int f = 0; f < nf; f++) {
             int got = census_select(img, &boxes[f], c->K, c->band, c->min_dist, p->scratch, &p->face[f]);

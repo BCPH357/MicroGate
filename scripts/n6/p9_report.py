@@ -17,8 +17,9 @@ from n6_common import OUT  # noqa: E402
 
 DS = {"ami": "AMI", "vw300": "300-VW"}
 ML = {"every_frame": "每幀都跑", "fixed_best": "fixed（定期）", "frame_diff_T": "frame_diff＋逾時", "orb_ncc": "orb_ncc",
-      "C+D*": "C+D*（census）"}
-COLOR = {"every_frame": "#8a8984", "fixed_best": "#52514e", "frame_diff_T": "#eb6834", "orb_ncc": "#eda100", "C+D*": "#6250d6"}
+      "census_A": "census A（主方法）", "C+D*": "C+D*（census A＋沒臉差分，消融）"}
+COLOR = {"every_frame": "#8a8984", "fixed_best": "#52514e", "frame_diff_T": "#eb6834", "orb_ncc": "#eda100", "census_A": "#2a78d6",
+         "C+D*": "#6250d6"}
 KS = [8, 12, 20, 32]
 
 
@@ -195,7 +196,7 @@ def e3(d):
                          npu_busy=(g.t_b.sum() / g.cpu_hz.iloc[0]) / (len(g) * g.budget_ms.mean() / 1e3)))
     t = pd.DataFrame(rows)
     t.to_csv(OUT / "E3_budget.csv", index=False)
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.4), sharey=True)
     for ax, ds in zip(axes, ["ami", "vw300"]):
         g0 = d[d.dataset == ds]
         if not len(g0):
@@ -205,7 +206,7 @@ def e3(d):
             if not len(x):
                 continue
             y = np.arange(1, len(x) + 1) / len(x)
-            ax.step(x, y, where="post", color=COLOR[m], lw=2, label=ML[m], ls="--" if m == "every_frame" else "-")
+            ax.step(x, y, where="post", color=COLOR[m], lw=2, label=ML[m], ls="--" if m in ("every_frame", "C+D*") else "-")
         bs = sorted(g0.budget_ms.round(2).unique())
         for b in bs:
             ax.axvline(b, color="#0b0b0b", lw=0.8, ls=":")
@@ -219,8 +220,9 @@ def e3(d):
         ax.set_xlabel("每幀處理時間（ms，對數；不含搬影格）")
         ax.grid(True, color="#e6e5e0", lw=0.6)
     axes[0].set_ylabel("累積比例")
-    axes[1].legend(loc="center left", bbox_to_anchor=(0.1, 0.45), fontsize=7, frameon=False)
-    fig.tight_layout()
+    h1, l1 = axes[0].get_legend_handles_labels()
+    fig.legend(h1, l1, loc="lower center", ncol=3, fontsize=7, frameon=False, bbox_to_anchor=(0.5, -0.01))
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
     fig.savefig(OUT / "E3_budget_cdf.png", dpi=200)
     plt.close(fig)
     return t
@@ -264,8 +266,9 @@ def cost_model(e2d, e4d):
 def e4_md(t, cm, g):
     s = pd.DataFrame(json.loads((OUT / "E4_summary.json").read_text(encoding="utf-8")))
     txt = ["# E4：端到端重播（板上，CPU 800 MHz／NPU 1 GHz）", "",
-           "每個資料集 3 段片段 × 5 個方法 × 重播 3 次，依原生幀率排時間槽（AMI 25 fps、300-VW 這 3 段都是 29.97 fps）。",
-           "參數 = P5 選的設定（16 px、加限制、偵測器 F1 ≥ 0.95，片段所在折以外那一折挑的）。", "",
+           "每個資料集 3 段片段 × 6 個方法 × 重播 3 次，依原生幀率排時間槽（AMI 25 fps、300-VW 這 3 段都是 29.97 fps）。",
+           "參數 = P5 選的設定（16 px、加限制、偵測器 F1 ≥ 0.95，片段所在折以外那一折挑的）；census A（主方法）的設定與 PC 參考序列",
+           "見 P5_census_A.md（同樣的挑法，片段不變）。", "",
            "## 檢查", ""]
     chk = []
     for ds, x in s.groupby("dataset"):
