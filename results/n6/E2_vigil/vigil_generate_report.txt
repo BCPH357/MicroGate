@@ -1,0 +1,97 @@
+ST Edge AI Core v4.1.0-20732 33a7f37f5
+Created date          : 2026-12-14 16:50:53
+Parameters            : generate -m C:\n6_face\cache\n6_build\gen_vigil\adapt_ami_f0_s42_b1.onnx --target stm32n6 --st-neural-art vigil_deploy@C:/n6_face/n6/fw/mpool/user_neuralart_vigil.json --c-api st-ai --inputs-ch-position chlast --input-data-type uint8 --no-inputs-allocation --name vigil -o C:\n6_face\cache\n6_build\gen_vigil\out -w C:\n6_face\cache\n6_build\gen_vigil\ws
+
+Model name - adapt_ami_f0_s42_b1
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+m_id   layer (original)                                 oshape                 param/size             macc                  connected to 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+0      x ()                                             [b:1,h:80,w:80,c:6]                                                              
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+7      x_QuantizeLinear_Output (QuantizeLinear)         [b:1,h:80,w:80,c:6]                         76,800                             x 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+8      x_DequantizeLinear_Output (DequantizeLinear)     [b:1,h:80,w:80,c:6]                         76,800       x_QuantizeLinear_Output 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+9      r0 (Conv)                                        [b:1,h:40,w:40,c:16]   880/3,520         1,382,416     x_DequantizeLinear_Output 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+10     r0_QuantizeLinear_Output (QuantizeLinear)        [b:1,h:40,w:40,c:16]                        51,200                            r0 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+11     r0_DequantizeLinear_Output (DequantizeLinear)    [b:1,h:40,w:40,c:16]                        51,200      r0_QuantizeLinear_Output 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+12     r1 (Conv)                                        [b:1,h:20,w:20,c:32]   4,640/18,560      1,843,232    r0_DequantizeLinear_Output 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+13     r1_QuantizeLinear_Output (QuantizeLinear)        [b:1,h:20,w:20,c:32]                        25,600                            r1 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+14     r1_DequantizeLinear_Output (DequantizeLinear)    [b:1,h:20,w:20,c:32]                        25,600      r1_QuantizeLinear_Output 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+15     r2 (Conv)                                        [b:1,h:10,w:10,c:64]   18,496/73,984     1,843,264    r1_DequantizeLinear_Output 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+16     r2_QuantizeLinear_Output (QuantizeLinear)        [b:1,h:10,w:10,c:64]                        12,800                            r2 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+17     r2_DequantizeLinear_Output (DequantizeLinear)    [b:1,h:10,w:10,c:64]                        12,800      r2_QuantizeLinear_Output 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+18     gap (GlobalAveragePool)                          [b:1,h:1,w:1,c:64]                           6,400    r2_DequantizeLinear_Output 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+19     gap_QuantizeLinear_Output (QuantizeLinear)       [b:1,h:1,w:1,c:64]                             128                           gap 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+20     gap_DequantizeLinear_Output (DequantizeLinear)   [b:1,h:1,w:1,c:64]                             128     gap_QuantizeLinear_Output 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+21     feat_QuantizeLinear_Input (Flatten)              [b:1,c:64]                                           gap_DequantizeLinear_Output 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+22     feat_QuantizeLinear_Output (QuantizeLinear)      [b:1,c:64]                                     128     feat_QuantizeLinear_Input 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+23     feat (DequantizeLinear)                          [b:1,c:64]                                     128    feat_QuantizeLinear_Output 
+       stai_output_0 (None)                                                                                                         feat 
+------ ------------------------------------------------ ---------------------- --------------- ----------- ----------------------------- 
+model: macc=5,408,624 weights=96,064 activations=-- io=--
+
+
+
+
+
+Compilation details
+------------------------------------------------------------------------------------
+Compiler version: 1.1.5-11
+Compiler arguments:  -i C:\n6_face\cache\n6_build\gen_vigil\out\adapt_ami_f0_s42_b1_OE_3_4_0.onnx --json-quant-file C:\n6_face\cache\n6_build\gen_vigil\out\adapt_ami_f0_s42_b1_OE_3_4_0_Q.json -g vigil.c --load-mdesc C:\ST\STEdgeAI\4.1\Utilities\configs\stm32n6.mdesc --load-mpool C:\n6_face\n6\fw\mpool\stm32n6_vigil.mpool --load-cdesc C:\ST\STEdgeAI\4.1\Utilities\configs\cortex-m55.cdesc --save-mpool-file C:\n6_face\cache\n6_build\gen_vigil\ws\neural_art__vigil\stm32n6_vigil.mpool --out-dir-prefix C:\n6_face\cache\n6_build\gen_vigil\ws\neural_art__vigil/ --network-name vigil --enable-epoch-controller -O3 --all-buffers-info --cache-maintenance --Oauto-sched --native-float --enable-virtual-mem-pools --Omax-ca-pipe 4 --Ocache-opt --Os --output-info-file c_info.json --generate-stai
+====================================================================================
+
+Memory usage information  (output buffers are included in activations)
+------------------------------------------------------------------------------------
+	flexMEM    [0x34000000 - 0x34000000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	cpuRAM1    [0x34064000 - 0x34064000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	cpuRAM2    [0x34100000 - 0x34100000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM3    [0x34200000 - 0x34270000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM4    [0x34270000 - 0x342E0000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM5    [0x342E0000 - 0x34350000]:     62.500 kB /    448.000 kB  ( 13.95 % used) -- weights:          0  B (  0.00 % used)  activations:     62.500 kB ( 13.95 % used)
+	npuRAM6    [0x34350000 - 0x343C0000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	octoFlash  [0x77C00000 - 0x77D00000]:     23.344 kB /      1.000 MB  (  2.28 % used) -- weights:     23.344 kB (  2.28 % used)  activations:          0  B (  0.00 % used)
+	hyperRAM   [0x90000000 - 0x92000000]:          0  B /     32.000 MB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+---
+Total:                                            85.844 kB                                  -- weights:     23.344 kB                  activations:     62.500 kB                   
+====================================================================================
+
+Memory to be allocated by the user: inputs (37.500 kB)
+	Input [0]:     37.500 kB
+====================================================================================
+
+
+Used memory ranges
+------------------------------------------------------------------------------------
+	npuRAM5    [0x342E0000 - 0x34350000]: 0x342E0000-0x342EFA00
+	octoFlash  [0x77C00000 - 0x77D00000]: 0x77C00000-0x77C05D60
+====================================================================================
+
+Epochs details
+------------------------------------------------------------------------------------
+Total number of epochs                               4
+>> pure software (SW) epochs                         0
+>> hybrid epochs (using both software and hardware)  0
+>> pure hardware (HW or EC) epochs                   4  (implemented in 1 epoch controller blobs/meta epochs)
+---
++------------------+------+---------+
+| epoch ID         | Type | Details |
++------------------+------+---------+
+| epochs    2 -> 5 |  EC  |         |
++------------------+------+---------+
+==================================================================================== 
+

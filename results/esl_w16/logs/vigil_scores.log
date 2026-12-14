@@ -1,0 +1,521 @@
+scores: 153 videos
+  scores 1/153 ami/ES2008c.Closeup2: 155s (elapsed 157s)
+  scores 2/153 ami/ES2008c.Closeup4: 153s (elapsed 158s)
+  scores 3/153 ami/ES2002a.Closeup1: 158s (elapsed 159s)
+  scores 4/153 ami/ES2008c.Closeup3: 158s (elapsed 160s)
+  scores 5/153 ami/ES2011d.Closeup1: 153s (elapsed 160s)
+  scores 6/153 ami/ES2011d.Closeup2: 153s (elapsed 160s)
+  scores 7/153 ami/ES2011d.Closeup3: 155s (elapsed 161s)
+  scores 8/153 ami/ES2008c.Closeup1: 161s (elapsed 162s)
+  scores 9/153 ami/ES2011d.Closeup4: 151s (elapsed 313s)
+  scores 10/153 ami/IS1001a.Closeup1: 157s (elapsed 318s)
+  scores 11/153 ami/IS1001a.Closeup2: 155s (elapsed 318s)
+  scores 12/153 ami/IS1001a.Closeup3: 155s (elapsed 318s)
+  scores 13/153 ami/IS1004b.Closeup1: 151s (elapsed 318s)
+  scores 14/153 ami/IS1001a.Closeup4: 156s (elapsed 319s)
+  scores 15/153 ami/IS1004b.Closeup2: 157s (elapsed 331s)
+  scores 16/153 ami/IS1004b.Closeup3: 153s (elapsed 333s)
+  scores 17/153 ami/IS1008c.Closeup1: 150s (elapsed 472s)
+  scores 18/153 ami/IS1004b.Closeup4: 153s (elapsed 473s)
+  scores 19/153 ami/IS1008c.Closeup4: 151s (elapsed 476s)
+  scores 20/153 ami/IS1008c.Closeup2: 154s (elapsed 477s)
+  scores 21/153 ami/IS1008c.Closeup3: 154s (elapsed 478s)
+  scores 22/153 ami/TS3003a.Closeup1: 152s (elapsed 487s)
+  scores 23/153 ami/TS3003a.Closeup2: 154s (elapsed 498s)
+  scores 24/153 ami/TS3003a.Closeup3: 152s (elapsed 498s)
+  scores 25/153 ami/TS3003a.Closeup4: 153s (elapsed 633s)
+  scores 26/153 ami/TS3006b.Closeup1: 154s (elapsed 633s)
+  scores 27/153 ami/TS3006b.Closeup3: 149s (elapsed 635s)
+  scores 28/153 ami/TS3006b.Closeup2: 157s (elapsed 640s)
+  scores 29/153 ami/TS3006b.Closeup4: 151s (elapsed 640s)
+  scores 30/153 ami/TS3009c.Closeup1: 149s (elapsed 649s)
+  scores 31/153 ami/TS3009c.Closeup2: 150s (elapsed 659s)
+  scores 32/153 ami/TS3009c.Closeup3: 155s (elapsed 662s)
+  scores 33/153 ami/TS3009c.Closeup4: 149s (elapsed 791s)
+  scores 34/153 ami/ES2002a.Closeup2: 148s (elapsed 792s)
+  scores 35/153 ami/ES2005b.Closeup1: 152s (elapsed 793s)
+  scores 36/153 ami/ES2002a.Closeup4: 148s (elapsed 803s)
+  scores 37/153 ami/ES2002a.Closeup3: 148s (elapsed 804s)
+  scores 38/153 ami/ES2005b.Closeup3: 153s (elapsed 818s)
+  scores 39/153 ami/ES2005b.Closeup2: 150s (elapsed 826s)
+  scores 40/153 vw300/508: 27s (elapsed 827s)
+  scores 41/153 ami/ES2005b.Closeup4: 150s (elapsed 828s)
+  scores 42/153 vw300/046: 29s (elapsed 831s)
+  scores 43/153 vw300/529: 24s (elapsed 831s)
+  scores 44/153 vw300/158: 26s (elapsed 845s)
+  scores 45/153 vw300/114: 26s (elapsed 845s)
+  scores 46/153 vw300/160: 25s (elapsed 855s)
+  scores 47/153 vw300/115: 24s (elapsed 857s)
+  scores 48/153 vw300/113: 26s (elapsed 858s)
+  scores 49/153 vw300/124: 25s (elapsed 862s)
+  scores 50/153 vw300/120: 22s (elapsed 867s)
+  scores 51/153 vw300/119: 24s (elapsed 871s)
+  scores 52/153 vw300/125: 22s (elapsed 880s)
+  scores 53/153 vw300/123: 24s (elapsed 883s)
+  scores 54/153 vw300/143: 24s (elapsed 887s)
+  scores 55/153 vw300/150: 23s (elapsed 887s)
+  scores 56/153 vw300/526: 23s (elapsed 890s)
+  scores 57/153 vw300/406: 22s (elapsed 899s)
+  scores 58/153 vw300/405: 23s (elapsed 903s)
+  scores 59/153 vw300/524: 22s (elapsed 905s)
+  scores 60/153 vw300/049: 20s (elapsed 910s)
+  scores 61/153 vw300/408: 20s (elapsed 912s)
+  scores 62/153 vw300/510: 20s (elapsed 917s)
+  scores 63/153 vw300/409: 19s (elapsed 918s)
+  scores 64/153 vw300/507: 19s (elapsed 924s)
+  scores 65/153 vw300/530: 23s (elapsed 935s)
+  scores 66/153 vw300/525: 21s (elapsed 935s)
+  scores 67/153 vw300/517: 22s (elapsed 938s)
+  scores 68/153 vw300/511: 19s (elapsed 938s)
+  scores 69/153 vw300/522: 18s (elapsed 938s)
+  scores 70/153 vw300/528: 17s (elapsed 945s)
+  scores 71/153 vw300/518: 17s (elapsed 945s)
+  scores 72/153 vw300/537: 17s (elapsed 956s)
+  scores 73/153 vw300/138: 19s (elapsed 960s)
+  scores 74/153 vw300/538: 18s (elapsed 960s)
+  scores 75/153 vw300/558: 18s (elapsed 964s)
+  scores 76/153 vw300/048: 18s (elapsed 965s)
+  scores 77/153 vw300/016: 18s (elapsed 967s)
+  scores 78/153 vw300/057: 17s (elapsed 974s)
+  scores 79/153 vw300/047: 17s (elapsed 976s)
+  scores 80/153 vw300/031: 17s (elapsed 983s)
+  scores 81/153 vw300/559: 17s (elapsed 983s)
+  scores 82/153 vw300/112: 17s (elapsed 985s)
+  scores 83/153 vw300/546: 15s (elapsed 986s)
+  scores 84/153 vw300/002: 16s (elapsed 992s)
+  scores 85/153 vw300/412: 15s (elapsed 993s)
+  scores 86/153 vw300/027: 13s (elapsed 997s)
+  scores 87/153 vw300/509: 15s (elapsed 1000s)
+  scores 88/153 vw300/407: 15s (elapsed 1004s)
+  scores 89/153 vw300/531: 17s (elapsed 1006s)
+  scores 90/153 vw300/010: 15s (elapsed 1009s)
+  scores 91/153 vw300/402: 14s (elapsed 1011s)
+  scores 92/153 vw300/003: 14s (elapsed 1016s)
+  scores 93/153 vw300/007: 13s (elapsed 1018s)
+  scores 94/153 vw300/034: 14s (elapsed 1019s)
+  scores 95/153 vw300/009: 14s (elapsed 1025s)
+  scores 96/153 vw300/041: 14s (elapsed 1025s)
+  scores 97/153 vw300/019: 15s (elapsed 1030s)
+  scores 98/153 vw300/506: 15s (elapsed 1034s)
+  scores 99/153 vw300/205: 13s (elapsed 1034s)
+  scores 100/153 vw300/208: 14s (elapsed 1039s)
+  scores 101/153 vw300/213: 14s (elapsed 1041s)
+  scores 102/153 vw300/223: 13s (elapsed 1043s)
+  scores 103/153 vw300/401: 13s (elapsed 1048s)
+  scores 104/153 vw300/224: 15s (elapsed 1049s)
+  scores 105/153 vw300/017: 14s (elapsed 1055s)
+  scores 106/153 vw300/018: 15s (elapsed 1058s)
+  scores 107/153 vw300/035: 16s (elapsed 1058s)
+  scores 108/153 vw300/557: 14s (elapsed 1061s)
+  scores 109/153 vw300/029: 13s (elapsed 1063s)
+  scores 110/153 vw300/015: 13s (elapsed 1065s)
+  scores 111/153 vw300/515: 14s (elapsed 1072s)
+  scores 112/153 vw300/519: 14s (elapsed 1074s)
+  scores 113/153 vw300/059: 14s (elapsed 1078s)
+  scores 114/153 vw300/039: 12s (elapsed 1078s)
+  scores 115/153 vw300/553: 15s (elapsed 1080s)
+  scores 116/153 vw300/001: 13s (elapsed 1083s)
+  scores 117/153 vw300/025: 13s (elapsed 1089s)
+  scores 118/153 vw300/550: 12s (elapsed 1089s)
+  scores 119/153 vw300/033: 12s (elapsed 1094s)
+  scores 120/153 vw300/037: 13s (elapsed 1095s)
+  scores 121/153 vw300/204: 11s (elapsed 1096s)
+  scores 122/153 vw300/548: 12s (elapsed 1099s)
+  scores 123/153 vw300/533: 11s (elapsed 1102s)
+  scores 124/153 vw300/044: 11s (elapsed 1104s)
+  scores 125/153 vw300/028: 11s (elapsed 1107s)
+  scores 126/153 vw300/214: 12s (elapsed 1107s)
+  scores 127/153 vw300/022: 11s (elapsed 1111s)
+  scores 128/153 vw300/514: 10s (elapsed 1112s)
+  scores 129/153 vw300/411: 10s (elapsed 1112s)
+  scores 130/153 vw300/203: 10s (elapsed 1118s)
+  scores 131/153 vw300/211: 10s (elapsed 1121s)
+  scores 132/153 vw300/011: 12s (elapsed 1125s)
+  scores 133/153 vw300/562: 11s (elapsed 1125s)
+  scores 134/153 vw300/505: 12s (elapsed 1126s)
+  scores 135/153 vw300/403: 10s (elapsed 1130s)
+  scores 136/153 vw300/547: 12s (elapsed 1132s)
+  scores 137/153 vw300/126: 10s (elapsed 1132s)
+  scores 138/153 vw300/410: 10s (elapsed 1137s)
+  scores 139/153 vw300/516: 10s (elapsed 1137s)
+  scores 140/153 vw300/020: 10s (elapsed 1143s)
+  scores 141/153 vw300/218: 10s (elapsed 1143s)
+  scores 142/153 vw300/053: 12s (elapsed 1145s)
+  scores 143/153 vw300/013: 10s (elapsed 1148s)
+  scores 144/153 vw300/043: 9s (elapsed 1148s)
+  scores 145/153 vw300/541: 10s (elapsed 1152s)
+  scores 146/153 vw300/551: 10s (elapsed 1154s)
+  scores 147/153 vw300/404: 9s (elapsed 1154s)
+  scores 148/153 vw300/540: 8s (elapsed 1158s)
+  scores 149/153 vw300/004: 7s (elapsed 1158s)
+  scores 150/153 vw300/212: 8s (elapsed 1160s)
+  scores 151/153 vw300/225: 6s (elapsed 1160s)
+  scores 152/153 vw300/521: 6s (elapsed 1160s)
+  scores 153/153 vw300/144: 4s (elapsed 1161s)
+done
+===== rerun 2026-12-14 17:55 (Âä†ÂÖ• adaptv È©óË≠âÈõÜÊ†°Ê≠£ÁâàÊú¨) =====
+scores: 154 videos
+Process SpawnProcess-1:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2002a.Closeup2.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2002a.Closeup2.npz'
+Process SpawnProcess-3:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2008c.Closeup1.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2008c.Closeup1.npz'
+Process SpawnProcess-7:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2011d.Closeup1.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2011d.Closeup1.npz'
+Process SpawnProcess-8:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2011d.Closeup2.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2011d.Closeup2.npz'
+  !! job ami/ES2002a.Closeup2 exited with code 1; retry 1/5
+Process SpawnProcess-4:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2008c.Closeup2.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2008c.Closeup2.npz'
+  !! job ami/ES2008c.Closeup1 exited with code 1; retry 1/5
+Process SpawnProcess-5:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2008c.Closeup3.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2008c.Closeup3.npz'
+Process SpawnProcess-2:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2002a.Closeup1.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2002a.Closeup1.npz'
+  !! job ami/ES2008c.Closeup3 exited with code 1; retry 1/5
+Process SpawnProcess-6:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2008c.Closeup4.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2008c.Closeup4.npz'
+  !! job ami/ES2008c.Closeup4 exited with code 1; retry 1/5
+  !! job ami/ES2011d.Closeup1 exited with code 1; retry 1/5
+  !! job ami/ES2011d.Closeup2 exited with code 1; retry 1/5
+  !! job ami/ES2002a.Closeup1 exited with code 1; retry 1/5
+  !! job ami/ES2008c.Closeup2 exited with code 1; retry 1/5
+Process SpawnProcess-11:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\IS1001a.Closeup1.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\IS1001a.Closeup1.npz'
+Process SpawnProcess-9:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2011d.Closeup3.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2011d.Closeup3.npz'
+Process SpawnProcess-10:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2011d.Closeup4.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\ES2011d.Closeup4.npz'
+Process SpawnProcess-12:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\IS1001a.Closeup2.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\IS1001a.Closeup2.npz'
+  !! job ami/ES2011d.Closeup3 exited with code 1; retry 1/5
+  !! job ami/ES2011d.Closeup4 exited with code 1; retry 1/5
+  !! job ami/IS1001a.Closeup1 exited with code 1; retry 1/5
+  !! job ami/IS1001a.Closeup2 exited with code 1; retry 1/5
+Process SpawnProcess-14:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\IS1001a.Closeup4.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\IS1001a.Closeup4.npz'
+Process SpawnProcess-13:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\IS1001a.Closeup3.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\IS1001a.Closeup3.npz'
+  !! job ami/IS1001a.Closeup3 exited with code 1; retry 1/5
+  !! job ami/IS1001a.Closeup4 exited with code 1; retry 1/5
+Process SpawnProcess-15:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\IS1004b.Closeup1.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\IS1004b.Closeup1.npz'
+Process SpawnProcess-16:
+Traceback (most recent call last):
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\miat\AppData\Roaming\uv\python\cpython-3.12.16-windows-x86_64-none\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\n6_face\gate_sim\run.py", line 161, in _isolated_entry
+    res = fn(job)
+          ^^^^^^^
+  File "C:\n6_face\gate_sim\esl\vigil.py", line 488, in job_scores
+    os.replace(tmp, out)
+PermissionError: [WinError 5] ¶s®˙≥Q©⁄°C: 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\IS1004b.Closeup2.npz.tmp.npz' -> 'C:\\n6_face\\results\\esl_w16\\vigil\\scores\\ami\\IS1004b.Closeup2.npz'
+  !! job ami/IS1004b.Closeup1 exited with code 1; retry 1/5
+  !! job ami/IS1004b.Closeup2 exited with code 1; retry 1/5
+===== ‰øÆÊ≠£ÔºöÂ¢ûÈáèÁÆóÂàÜÊï∏ÊôÇËàäÊ™îÊ≤íÈóúÔºàPermissionErrorÔºâÔºåÈáçË∑ë 18:12 =====
+scores: 153 videos
+  scores 1/153 ami/ES2008c.Closeup4: 51s (elapsed 54s)
+  scores 2/153 ami/ES2002a.Closeup1: 53s (elapsed 55s)
+  scores 3/153 ami/ES2008c.Closeup2: 53s (elapsed 55s)
+  scores 4/153 ami/ES2008c.Closeup3: 53s (elapsed 55s)
+  scores 5/153 ami/ES2011d.Closeup1: 54s (elapsed 55s)
+  scores 6/153 ami/ES2011d.Closeup2: 54s (elapsed 56s)
+  scores 7/153 ami/ES2011d.Closeup3: 54s (elapsed 56s)
+  scores 8/153 ami/ES2008c.Closeup1: 56s (elapsed 58s)
+  scores 9/153 ami/ES2011d.Closeup4: 49s (elapsed 107s)
+  scores 10/153 ami/IS1001a.Closeup2: 51s (elapsed 109s)
+  scores 11/153 ami/IS1001a.Closeup3: 52s (elapsed 109s)
+  scores 12/153 ami/IS1001a.Closeup1: 53s (elapsed 110s)
+  scores 13/153 ami/IS1001a.Closeup4: 53s (elapsed 110s)
+  scores 14/153 ami/IS1004b.Closeup2: 50s (elapsed 112s)
+  scores 15/153 ami/IS1004b.Closeup1: 53s (elapsed 114s)
+  scores 16/153 ami/IS1004b.Closeup3: 52s (elapsed 119s)
+  scores 17/153 ami/IS1008c.Closeup2: 47s (elapsed 159s)
+  scores 18/153 ami/IS1008c.Closeup1: 47s (elapsed 161s)
+  scores 19/153 ami/IS1004b.Closeup4: 50s (elapsed 162s)
+  scores 20/153 ami/IS1008c.Closeup3: 49s (elapsed 164s)
+  scores 21/153 ami/IS1008c.Closeup4: 49s (elapsed 165s)
+  scores 22/153 ami/TS3003a.Closeup1: 48s (elapsed 169s)
+  scores 23/153 ami/TS3003a.Closeup2: 49s (elapsed 170s)
+  scores 24/153 ami/TS3003a.Closeup3: 46s (elapsed 175s)
+  scores 25/153 ami/TS3003a.Closeup4: 46s (elapsed 211s)
+  scores 26/153 ami/TS3006b.Closeup1: 47s (elapsed 213s)
+  scores 27/153 ami/TS3006b.Closeup2: 47s (elapsed 216s)
+  scores 28/153 ami/TS3006b.Closeup3: 47s (elapsed 218s)
+  scores 29/153 ami/TS3006b.Closeup4: 47s (elapsed 219s)
+  scores 30/153 ami/TS3009c.Closeup1: 46s (elapsed 224s)
+  scores 31/153 ami/TS3009c.Closeup2: 48s (elapsed 228s)
+  scores 32/153 ami/TS3009c.Closeup3: 45s (elapsed 234s)
+  scores 33/153 ami/TS3009c.Closeup4: 47s (elapsed 265s)
+  scores 34/153 ami/ES2005b.Closeup1: 47s (elapsed 267s)
+  scores 35/153 ami/ES2002a.Closeup2: 47s (elapsed 270s)
+  scores 36/153 ami/ES2002a.Closeup3: 48s (elapsed 272s)
+  scores 37/153 ami/ES2002a.Closeup4: 48s (elapsed 273s)
+  scores 38/153 ami/ES2005b.Closeup3: 47s (elapsed 282s)
+  scores 39/153 vw300/046: 10s (elapsed 282s)
+  scores 40/153 vw300/508: 8s (elapsed 282s)
+  scores 41/153 vw300/529: 8s (elapsed 284s)
+  scores 42/153 ami/ES2005b.Closeup2: 47s (elapsed 285s)
+  scores 43/153 vw300/158: 7s (elapsed 287s)
+  scores 44/153 ami/ES2005b.Closeup4: 44s (elapsed 289s)
+  scores 45/153 vw300/114: 7s (elapsed 291s)
+  scores 46/153 vw300/115: 7s (elapsed 292s)
+  scores 47/153 vw300/160: 7s (elapsed 294s)
+  scores 48/153 vw300/113: 8s (elapsed 294s)
+  scores 49/153 vw300/124: 6s (elapsed 295s)
+  scores 50/153 vw300/120: 6s (elapsed 297s)
+  scores 51/153 vw300/119: 7s (elapsed 301s)
+  scores 52/153 vw300/123: 7s (elapsed 301s)
+  scores 53/153 vw300/125: 7s (elapsed 302s)
+  scores 54/153 vw300/143: 7s (elapsed 304s)
+  scores 55/153 vw300/150: 7s (elapsed 305s)
+  scores 56/153 vw300/526: 6s (elapsed 305s)
+  scores 57/153 vw300/406: 6s (elapsed 307s)
+  scores 58/153 vw300/405: 5s (elapsed 308s)
+  scores 59/153 vw300/049: 6s (elapsed 310s)
+  scores 60/153 vw300/524: 6s (elapsed 312s)
+  scores 61/153 vw300/408: 6s (elapsed 313s)
+  scores 62/153 vw300/510: 6s (elapsed 313s)
+  scores 63/153 vw300/507: 6s (elapsed 315s)
+  scores 64/153 vw300/409: 6s (elapsed 316s)
+  scores 65/153 vw300/530: 5s (elapsed 316s)
+  scores 66/153 vw300/525: 6s (elapsed 320s)
+  scores 67/153 vw300/517: 5s (elapsed 320s)
+  scores 68/153 vw300/511: 5s (elapsed 321s)
+  scores 69/153 vw300/522: 5s (elapsed 323s)
+  scores 70/153 vw300/528: 5s (elapsed 323s)
+  scores 71/153 vw300/518: 5s (elapsed 325s)
+  scores 72/153 vw300/537: 5s (elapsed 326s)
+  scores 73/153 vw300/138: 5s (elapsed 326s)
+  scores 74/153 vw300/048: 5s (elapsed 328s)
+  scores 75/153 vw300/538: 5s (elapsed 329s)
+  scores 76/153 vw300/016: 4s (elapsed 331s)
+  scores 77/153 vw300/558: 5s (elapsed 331s)
+  scores 78/153 vw300/057: 5s (elapsed 331s)
+  scores 79/153 vw300/047: 5s (elapsed 334s)
+  scores 80/153 vw300/031: 4s (elapsed 334s)
+  scores 81/153 vw300/559: 5s (elapsed 334s)
+  scores 82/153 vw300/112: 4s (elapsed 338s)
+  scores 83/153 vw300/546: 4s (elapsed 338s)
+  scores 84/153 vw300/002: 5s (elapsed 339s)
+  scores 85/153 vw300/412: 5s (elapsed 339s)
+  scores 86/153 vw300/027: 4s (elapsed 339s)
+  scores 87/153 vw300/509: 4s (elapsed 342s)
+  scores 88/153 vw300/531: 5s (elapsed 342s)
+  scores 89/153 vw300/407: 4s (elapsed 343s)
+  scores 90/153 vw300/010: 4s (elapsed 346s)
+  scores 91/153 vw300/402: 5s (elapsed 346s)
+  scores 92/153 vw300/003: 5s (elapsed 348s)
+  scores 93/153 vw300/007: 5s (elapsed 348s)
+  scores 94/153 vw300/034: 4s (elapsed 348s)
+  scores 95/153 vw300/009: 4s (elapsed 351s)
+  scores 96/153 vw300/041: 4s (elapsed 351s)
+  scores 97/153 vw300/019: 5s (elapsed 351s)
+  scores 98/153 vw300/506: 4s (elapsed 354s)
+  scores 99/153 vw300/205: 4s (elapsed 354s)
+  scores 100/153 vw300/213: 4s (elapsed 356s)
+  scores 101/153 vw300/223: 4s (elapsed 356s)
+  scores 102/153 vw300/208: 4s (elapsed 357s)
+  scores 103/153 vw300/224: 4s (elapsed 359s)
+  scores 104/153 vw300/401: 4s (elapsed 359s)
+  scores 105/153 vw300/017: 4s (elapsed 359s)
+  scores 106/153 vw300/018: 4s (elapsed 362s)
+  scores 107/153 vw300/035: 4s (elapsed 362s)
+  scores 108/153 vw300/557: 4s (elapsed 363s)
+  scores 109/153 vw300/029: 4s (elapsed 364s)
+  scores 110/153 vw300/015: 4s (elapsed 365s)
+  scores 111/153 vw300/515: 4s (elapsed 366s)
+  scores 112/153 vw300/519: 4s (elapsed 366s)
+  scores 113/153 vw300/059: 4s (elapsed 367s)
+  scores 114/153 vw300/039: 3s (elapsed 370s)
+  scores 115/153 vw300/553: 3s (elapsed 370s)
+  scores 116/153 vw300/001: 3s (elapsed 371s)
+  scores 117/153 vw300/025: 4s (elapsed 371s)
+  scores 118/153 vw300/550: 3s (elapsed 372s)
+  scores 119/153 vw300/033: 3s (elapsed 373s)
+  scores 120/153 vw300/037: 3s (elapsed 373s)
+  scores 121/153 vw300/548: 3s (elapsed 374s)
+  scores 122/153 vw300/204: 3s (elapsed 376s)
+  scores 123/153 vw300/533: 3s (elapsed 376s)
+  scores 124/153 vw300/028: 3s (elapsed 377s)
+  scores 125/153 vw300/044: 3s (elapsed 379s)
+  scores 126/153 vw300/214: 3s (elapsed 379s)
+  scores 127/153 vw300/022: 3s (elapsed 380s)
+  scores 128/153 vw300/514: 3s (elapsed 380s)
+  scores 129/153 vw300/411: 3s (elapsed 382s)
+  scores 130/153 vw300/203: 2s (elapsed 382s)
+  scores 131/153 vw300/211: 3s (elapsed 383s)
+  scores 132/153 vw300/011: 2s (elapsed 383s)
+  scores 133/153 vw300/562: 3s (elapsed 384s)
+  scores 134/153 vw300/505: 3s (elapsed 384s)
+  scores 135/153 vw300/547: 3s (elapsed 386s)
+  scores 136/153 vw300/403: 3s (elapsed 386s)
+  scores 137/153 vw300/126: 3s (elapsed 387s)
+  scores 138/153 vw300/410: 3s (elapsed 388s)
+  scores 139/153 vw300/516: 3s (elapsed 389s)
+  scores 140/153 vw300/020: 3s (elapsed 389s)
+  scores 141/153 vw300/053: 3s (elapsed 391s)
+  scores 142/153 vw300/218: 2s (elapsed 391s)
+  scores 143/153 vw300/013: 2s (elapsed 392s)
+  scores 144/153 vw300/541: 2s (elapsed 392s)
+  scores 145/153 vw300/043: 2s (elapsed 393s)
+  scores 146/153 vw300/551: 2s (elapsed 393s)
+  scores 147/153 vw300/404: 2s (elapsed 395s)
+  scores 148/153 vw300/540: 2s (elapsed 395s)
+  scores 149/153 vw300/212: 1s (elapsed 395s)
+  scores 150/153 vw300/004: 2s (elapsed 396s)
+  scores 151/153 vw300/225: 1s (elapsed 396s)
+  scores 152/153 vw300/521: 1s (elapsed 397s)
+  scores 153/153 vw300/144: 1s (elapsed 397s)
+done

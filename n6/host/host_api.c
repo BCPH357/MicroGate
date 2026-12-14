@@ -12,6 +12,7 @@
 #include "../gates/orb_kernels.h"
 #include "../gates/policy.h"
 #include "../gates/statues.h"
+#include "../gates/vigil_gate.h"
 
 #ifdef _WIN32
 #define API __declspec(dllexport)
@@ -174,3 +175,7 @@ API int host_fast(const uint8_t *img, int w, int h, int thr, int16_t *xy, int ma
 }
 
 API int host_policy_cfg_size(void) { return (int)sizeof(policy_cfg_t); }
+
+/* VIGIL 閘門的 CPU 部分（tests/test_vigil.py） */
+API void host_vigil_down80(const uint8_t *img, uint8_t *out80) { vigil_down80(img, out80); }
+API void host_vigil_pack(const uint8_t *cur80, const uint8_t *prev80, uint8_t *in) { vigil_pack(cur80, prev80, in); }

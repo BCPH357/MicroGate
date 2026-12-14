@@ -13,7 +13,13 @@
   statues_T                               每幀一次 Statues（不提早結束 = 上限）
   kalman                                  有臉狀態每幀每張臉一次（預測＋更新）
   orb_ncc                                 有臉狀態、非呼叫的幀 = 追蹤幀（E4 實測平均）；有臉的關鍵幀 = E4 實測平均
+  vigil                                   每幀一次 80×80 縮圖（下一幀的差要用，呼叫幀也要做）；閘門（組輸入＋同步＋NPU＋線性層）
+                                          在第 1 幀起、非 A_max 強制呼叫的幀（results/n6/E2_vigil.csv，AMI 片段實測；
+                                          工作量和內容無關，300-VW 用同一組數字）
   census A 沒臉狀態、fixed                 0
+
+「硬體免費縮圖」情境（unit_costs(ds, free_downscale=True)，敏感度分析）：相機前處理硬體另外輸出閘門要的縮圖，CPU 不用讀整張畫面。
+  16×16 差分 = 只做比對（E2_vigil 實測）；Statues = E2 紀錄中去掉 160×160 縮圖的部分；VIGIL 縮圖 = 0；census 不變（本來就只讀框邊）。
 狀態：第 t 幀的狀態看 t 之前最後一次呼叫那一幀的偵測框數（每幀都跑的偵測器輸出，不限大小，最多 10 = 板上上限）。
 """
 from __future__ import annotations
@@ -30,14 +36,15 @@ from ..config import PROJECT_ROOT
 
 MAXDET = 10
 N6 = PROJECT_ROOT / "results" / "n6"
-COMPONENTS = ("det", "census_verify", "census_select", "diff", "diff_ref", "statues", "kalman", "orb_track", "orb_key")
+COMPONENTS = ("det", "census_verify", "census_select", "diff", "diff_ref", "statues", "kalman", "orb_track", "orb_key", "vigil_down",
+              "vigil_gate")
 CENSUS = ("census_A", "C+D*")
 DIFF_EMPTY = ("C+D*", "D*")
 
 
 @lru_cache(maxsize=None)
-def unit_costs(ds: str) -> dict:
-    """{名稱: µs}；census_ver/census_sel 是 {K: µs}。"""
+def unit_costs(ds: str, free_downscale: bool = False) -> dict:
+    """{名稱: µs}；census_ver/census_sel 是 {K: µs}。free_downscale = 「硬體免費縮圖」情境（見模組說明）。"""
     e = pd.read_csv(N6 / "E2_gates.csv", encoding="utf-8")
     e = e[e.dataset == ds]
 
@@ -70,6 +77,25 @@ def unit_costs(ds: str) -> dict:
                 trk.append((nc.t_gate / hz * 1e6).to_numpy())
                 k = g[(g.called == 1) & (g.n > 0)]
                 key.append((k.t_key / hz * 1e6).to_numpy())
+    vf = N6 / "E2_vigil.csv"
+    if vf.exists():
+        v = pd.read_csv(vf, encoding="utf-8")
+        v = v[v.dataset == "ami"].set_index("col").mean_us
+        U["vigil_down"] = float(v["down_cyc"])
+        U["vigil_gate"] = float(v["pack_cyc"] + v["sa_cyc"] + v["npu_cyc"] + v["head_cyc"])
+        U["d16_cmp"] = float(v["d16cmp_cyc"])
+    if free_downscale:
+        if "d16_cmp" not in U:
+            raise FileNotFoundError("free_downscale 需要 results/n6/E2_vigil.csv")
+        sr = e[e.item.str.contains(r"^Statues", regex=True)].iloc[0]
+        hz_us = float(sr.mean_cyc) / float(sr.mean_us)                       # 每 µs 的週期數（E2 同一份換算）
+        st = []
+        for f in sorted(glob.glob(str(N6 / "E2" / f"{ds}_c*.csv"))):
+            x = pd.read_csv(f)
+            st.append(((x.st_cyc - x.st_y160_cyc) / hz_us).to_numpy())
+        U["statues"] = float(np.concatenate(st).mean())
+        U["diff"] = U["d16_cmp"]
+        U["vigil_down"] = 0.0
     U["det"] = float(np.concatenate(det).mean())
     U["orb_track"] = float(np.concatenate(trk).mean())
     U["orb_key"] = float(np.concatenate(key).mean())
@@ -140,6 +166,13 @@ def trace(method: str, called: np.ndarray, dn: np.ndarray, row, U: dict) -> dict
     elif method == "kalman":
         reason[called & valid] = "kalman"
         comp["kalman"][face] = sn[face] * U["kalman"]
+    elif method == "vigil":
+        Amax = int(row["N"])
+        comp["vigil_down"][:] = U["vigil_down"]
+        ev = valid & (gap < Amax)                                  # 閘門有判斷的幀（A_max 強制呼叫的幀不跑閘門）
+        comp["vigil_gate"][ev] = U["vigil_gate"]
+        reason[called & ev] = "vigil"
+        reason[called & valid & ~ev] = "timeout"
     elif method == "orb_ncc":
         reason[called & valid] = "orb"
         tr = face & ~called

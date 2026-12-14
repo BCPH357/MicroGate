@@ -35,3 +35,6 @@ _before_P3/
 n6/host/build/*
 !n6/host/build/xcheck.txt
 !n6/host/build/host_compiler.txt
+
+# 競品與參考論文的 PDF：IEEE/ACM 版權，不轉散布（清單在 references/README.md）
+references/**/*.pdf

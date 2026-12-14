@@ -1,0 +1,5 @@
+{
+ "model": "adapt_ami_f0_s42",
+ "onnx": "results/esl_w16/vigil/models/adapt_ami_f0_s42/backbone_int8.onnx",
+ "generated": "2026-12-14 16:50:57"
+}

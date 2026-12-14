@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p build
-SRC="../gates/census.c ../gates/diff16.c ../gates/statues.c ../gates/kalman.c ../gates/lk.c ../gates/orb_kernels.c ../gates/policy.c host_api.c"
+SRC="../gates/census.c ../gates/diff16.c ../gates/statues.c ../gates/kalman.c ../gates/lk.c ../gates/orb_kernels.c ../gates/policy.c ../gates/vigil_gate.c host_api.c"
 CF="-O2 -std=c11 -Wall -Wextra -Wno-unused-parameter -ffp-contract=off -fno-fast-math -shared"
 gcc $CF -DGATE_Y8 -o build/gates_y8.dll $SRC -lm
 gcc $CF -o build/gates_rgb.dll $SRC -lm
@@ -15,7 +15,7 @@ if [ -n "$ARM" ]; then
   XCF="-O2 -std=c11 -mcpu=cortex-m55+nomve+nodsp -mthumb -mfloat-abi=hard -ffp-contract=off -fno-fast-math -Wall -Wextra -Wno-unused-parameter"
   : > build/xcheck.txt
   "$ARM/arm-none-eabi-gcc" --version | head -1 >> build/xcheck.txt
-  for f in census diff16 statues kalman lk orb_kernels policy; do
+  for f in census diff16 statues kalman lk orb_kernels policy vigil_gate; do
     "$ARM/arm-none-eabi-gcc" $XCF -c ../gates/$f.c -o build/$f.arm.o
   done
   "$ARM/arm-none-eabi-objdump" -d build/*.arm.o > build/gates_arm.dis

@@ -31,12 +31,36 @@ from .folds import assign_folds
 DATASETS = ("ami", "vw300")
 PAPER = ["fixed_best", "frame_diff_T", "statues_T", "kalman", "orb_ncc", "census_A"]
 LB = {"every_frame": "每幀都跑", "fixed_best": "fixed（定期）", "fixed_skip": "fixed_skip（純定期）", "frame_diff_T": "frame_diff＋逾時",
-      "statues_T": "Statues＋逾時", "kalman": "kalman", "orb_ncc": "orb_ncc", "census_A": "census A", "C+D*": "C+D*（census A＋沒臉差分）"}
+      "statues_T": "Statues＋逾時", "kalman": "kalman", "orb_ncc": "orb_ncc", "census_A": "census A", "C+D*": "C+D*（census A＋沒臉差分）",
+      "vigil_adapt": "VIGIL-Adapted（驗證集挑 θ）", "vigil_orig": "VIGIL-Original（原文設定）"}
+VIGIL = ["vigil_adapt", "vigil_orig"]          # 有 <results>/vigil/vigil_summary.csv 才加（gate_sim/esl/vigil.py）
 DSN = {"ami": "AMI", "vw300": "300-VW"}
 COLOR = {"census_A": "#2a78d6", "frame_diff_T": "#eb6834", "statues_T": "#1baf7a", "orb_ncc": "#eda100", "kalman": "#e87ba4",
-         "fixed_best": "#52514e", "every_frame": "#8a8984", "C+D*": "#6250d6"}
+         "fixed_best": "#52514e", "every_frame": "#8a8984", "C+D*": "#6250d6", "vigil_adapt": "#c03b6e", "vigil_orig": "#c03b6e"}
 MARK = {"census_A": "o", "frame_diff_T": "s", "statues_T": "^", "orb_ncc": "D", "kalman": "v", "fixed_best": "P", "every_frame": "*",
-        "C+D*": "o"}
+        "C+D*": "o", "vigil_adapt": "X", "vigil_orig": "x"}
+
+
+def vigil_summary(cfg):
+    """VIGIL 對照方法（3 個 seed 平均）；沒有跑過就回傳 None。"""
+    p = esl_out(cfg) / "vigil" / "vigil_summary.csv"
+    if not p.exists():
+        return None
+    v = pd.read_csv(p)
+    v["method"] = np.where(v.version == "adapt", "vigil_adapt", "vigil_orig")
+    # 正文：VIGIL-Adapted 用驗證集挑 θ（在閘門自己的訓練影片上挑會偏樂觀，留出 F1 低於目標；見 vigil/VIGIL.md）；VIGIL-Original 用原文規則
+    return v[((v.version == "adapt") & (v.rule == "val")) | ((v.version == "orig") & (v.rule == "paper"))]
+
+
+def vigil_pareto(cfg):
+    p = esl_out(cfg) / "vigil" / "vigil_heldout.csv"
+    if not p.exists():
+        return None
+    r = pd.read_csv(p)
+    r = r[(r.version == "adapt") & (r.rule == "val") & r.reached]
+    g = r.groupby(["dataset", "ref", "set", "target_kind", "target"]).agg(call_rate=("call_rate", "mean"), f1=("f1", "mean"), ms=("ms", "mean"),
+                                                                           n=("seed", "size")).reset_index()
+    return g[g.n == len(set(r.seed))]
 R = STRUCT_MAX_GAP + 1
 
 
@@ -273,6 +297,20 @@ def main_table(cfg, h, D):
                                struct_bound=int(max(sb)), max_gap=int(r.ho_max_gap), cfg_f0=ids[0], cfg_f1=ids[1],
                                desc_f0=r.desc_f0, desc_f1=r.desc_f1)
                 rows.append(row)
+            vs = vigil_summary(cfg)
+            if vs is not None:
+                for m in VIGIL:
+                    q = vs[(vs.dataset == ds) & (vs.ref == ref) & ((vs.target - tgt).abs() < 1e-9) & (vs.method == m)]
+                    if not len(q):
+                        continue
+                    r = q.iloc[0]
+                    row = dict(dataset=ds, ref=ref, target_kind=kind, target=tgt, method=m, reached=bool(r.reached == r.seeds),
+                               seeds=f"{int(r.reached)}/{int(r.seeds)}")
+                    if r.reached:
+                        row.update(call_rate=float(r.call_rate), f1=float(r.f1), ms=float(r.ms), gate_ms=float(r.ms - r.det_ms), det_ms=float(r.det_ms),
+                                   struct_bound=29 if m == "vigil_adapt" else 3, max_gap=int(r.max_gap), call_rate_sd=float(r.call_rate_sd),
+                                   f1_sd=float(r.f1_sd), ms_sd=float(r.ms_sd))
+                    rows.append(row)
     T = pd.DataFrame(rows)
     # 相對 fixed 的每幀時間
     for (ds, ref, tgt), g in T.groupby(["dataset", "ref", "target"]):
@@ -289,11 +327,16 @@ def main_md(T):
         out.append("")
         rows = []
         for r in g.itertuples():
+            sv = getattr(r, "seeds", None)
+            sv = sv if isinstance(sv, str) else None
             if not r.reached:
-                rows.append({"方法": LB[r.method], "達標": "✗"})
+                rows.append({"方法": LB[r.method], "達標": "✗" + (f"（seed {sv}）" if sv else "")})
                 continue
-            rows.append({"方法": LB[r.method], "達標": "✓", "呼叫率": pct(r.call_rate, 2), "F1（留出）": fmt(r.f1, 3),
-                         "每幀時間（ms）": fmt(r.ms, 3), "其中閘門（ms）": fmt(r.gate_ms, 3),
+            sd = (lambda c, f: f" ± {f(getattr(r, c + '_sd'))}") if sv else (lambda c, f: "")   # noqa: E731
+            rows.append({"方法": LB[r.method], "達標": "✓" + (f"（seed {sv}）" if sv else ""),
+                         "呼叫率": pct(r.call_rate, 2) + sd("call_rate", lambda x: f"{100 * x:.2f}"),
+                         "F1（留出）": fmt(r.f1, 3) + sd("f1", lambda x: f"{x:.3f}"),
+                         "每幀時間（ms）": fmt(r.ms, 3) + sd("ms", lambda x: f"{x:.3f}"), "其中閘門（ms）": fmt(r.gate_ms, 3),
                          "相對 fixed": "—" if r.method == "fixed_best" else f"{100 * r.ms_vs_fixed:+.0f}%",
                          "結構上限（幀）": int(r.struct_bound)})
         out.append(md_table(rows, ["方法", "達標", "呼叫率", "F1（留出）", "每幀時間（ms）", "其中閘門（ms）", "相對 fixed", "結構上限（幀）"]))
@@ -311,6 +354,12 @@ def pareto(cfg, h, D, T):
             ids = {0: int(r.cfg_f0), 1: int(r.cfg_f1)}
             rows.append(dict(dataset=ds, ref=r.ref, set=r.set, target_kind=r.target_kind, target=r.target, method=r.method,
                              cfg_f0=ids[0], cfg_f1=ids[1], call_rate=float(r.ho_call_rate), f1=float(r.ho_f1), ms=d.ms(ids)))
+        vp = vigil_pareto(cfg)
+        if vp is not None:
+            for r in vp[vp.dataset == ds].itertuples():
+                k = int(round(r.target * 1000))
+                rows.append(dict(dataset=ds, ref=r.ref, set=r.set, target_kind=r.target_kind, target=r.target, method="vigil_adapt",
+                                 cfg_f0=-k, cfg_f1=-k, call_rate=float(r.call_rate), f1=float(r.f1), ms=float(r.ms)))
         for ref in sorted(set(x.ref)):
             e = ef[(ef.dataset == ds) & (ef.ref == ref)].iloc[0]
             rows.append(dict(dataset=ds, ref=ref, set="ref", target_kind="", target=np.nan, method="every_frame", cfg_f0=0, cfg_f1=0,
@@ -326,7 +375,7 @@ def pareto(cfg, h, D, T):
     style()
     for (ds, ref), g in P.groupby(["dataset", "ref"]):
         fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.3), sharey=True)
-        for m in ["every_frame"] + PAPER:
+        for m in ["every_frame"] + PAPER + ["vigil_adapt"]:
             q = g[g.method == m].drop_duplicates(["cfg_f0", "cfg_f1"])
             if not len(q):
                 continue
@@ -500,6 +549,13 @@ def empty_curve(cfg, h, D, ds="ami", target=None):
         rows.append(dict(method=m, cfg_f0=ids[0], cfg_f1=ids[1], c_face_ms=fc / ff / 1e3, c_empty_ms=ec / efr / 1e3,
                          p_actual=efr / fr if m != "every_frame" else np.nan, ms_actual=tot / fr / 1e3,
                          face_frames=int(ff), empty_frames=int(efr)))
+    vs = vigil_summary(cfg)
+    if vs is not None:
+        q = vs[(vs.dataset == ds) & (vs.ref == "det") & ((vs.target - target).abs() < 1e-9) & (vs.method == "vigil_adapt")]
+        if len(q) and q.iloc[0].reached == q.iloc[0].seeds:
+            r = q.iloc[0]
+            rows.append(dict(method="vigil_adapt", cfg_f0=-1, cfg_f1=-1, c_face_ms=float(r.c_face_ms), c_empty_ms=float(r.c_empty_ms),
+                             p_actual=float(r.p_empty), ms_actual=float(r.ms), face_frames=np.nan, empty_frames=np.nan))
     C = pd.DataFrame(rows)
     C.to_csv(pdir(cfg) / f"paper_empty_curve_{ds}.csv", index=False)
     import matplotlib
@@ -658,6 +714,8 @@ def write_md(cfg, T, P, A1, A2, C, S, Pp, E, M, chk):
          "由 `python -m gate_sim.esl.paper -c configs/base.yaml -c configs/esl.yaml -c configs/esl_w16.yaml tables` 產生。",
          "設定 = 主掃描在訓練折挑出的（`step2/heldout_all.csv`，加限制），呼叫率與 F1 是留出折；每幀時間 = N6 板上成本模型（`gate_sim/esl/n6cost.py`，"
          "單位成本讀 `results/n6/E2_gates.csv` 與 `results/n6/E4_logs/`，見 `unit_costs.json`）。", "",
+         "- VIGIL 兩列（2026-12-14 加入）來自 `results/esl_w16/vigil/`（`gate_sim/esl/vigil.py`）：3 個 seed 的平均 ± 標準差；"
+         "VIGIL-Adapted 的 θ 在驗證集挑（閘門只用訓練折一半訓練），VIGIL-Original 用原文規則；完整比較見 `vigil/VIGIL.md`。",
          f"- 呼叫序列：`paper/calls/` 重新模擬；和 P2 存的序列重疊的設定逐幀比對：" +
          "；".join(f"{DSN[k]} {v['configs_checked']} 組（影片×設定）不同 {v['mismatch_frames']} 幀" for k, v in chk.items()), ""]
     L += ["## 單位成本（板上實測）", "",

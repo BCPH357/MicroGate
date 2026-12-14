@@ -1,7 +1,7 @@
 # 研究資料索引
 
 > 用途：寫論文時查「做過哪些實驗、結論是什麼、資料在哪裡、哪些還沒做」。
-> 最後更新：2026-12-12（census A 改為主方法、正文補充步驟 1–6 完成之後）。
+> 最後更新：2026-12-14（加入 VIGIL 對照方法、跨資料集、「硬體免費縮圖」敏感度之後）。
 > 路徑都相對於專案根目錄 `C:\n6_face`。之後每做完一個階段，請在第 1、2、7 節補上。
 
 **狀態標記：**
@@ -17,7 +17,7 @@
 | 論文段落 | 先看的檔案 | 狀態 |
 |---|---|---|
 | 研究動機、最初的問題設定 | `pc_feasibility_experiment.md`（原始規格）、`results/REPORT.md` 結論摘要 | 舊（動機可用） |
-| 競爭論文、定位 | Dat, IEEE IoT-J 2026（PDF 在 `C:\Users\miat\Downloads\Certifiable_Worst-Case_Detection_Latency_for_Energy-Efficient_Frame-Skipping_at_the_Edge.pdf`）；我們的對照整理在 `docs/N6_EXPERIMENT_PLAN.md` 第 1 節、`docs/censusA_vs_cdstar_eval.md` | 主 |
+| 競爭論文、定位 | Dat, IEEE IoT-J 2026；VIGIL（IoT-J 2026，學習式閘門，設計最像）；其他競品與參考論文的 PDF 和一句話定位都在 `references/README.md`（`competitors/`、`related/`）；我們的對照整理在 `docs/N6_EXPERIMENT_PLAN.md` 第 1 節、`docs/censusA_vs_cdstar_eval.md` | 主 |
 | 方法：census A 的定義 | `gate_sim/esl/engine.py` 開頭說明（PC 版）；`n6/gates/census.c`、`n6/gates/policy.c`（板上 C 版）；參數格點在 `configs/esl.yaml` 的 `methods` | 主 |
 | 為什麼主方法是 census A 而不是 C+D* | `docs/censusA_vs_cdstar_eval.md` | 主 |
 | 偵測器選擇與部署 | `results/stedgeai/README.md`（換 YOLOv8n-Face 的理由與編譯數據）；`results/n6/E0_validate.md`（板上正確性）；`n6/fw/README.md`、`n6/fw/mpool/`（部署設定） | 主 |
@@ -33,6 +33,7 @@
 | 部署情境：空畫面比例的影響 | `results/esl_w16/paper/paper_empty_curve_ami.png`、`PAPER_TABLES.md` 第 5 節 | 主 |
 | 記憶體讀取量、常駐記憶體 | `results/n6/E2_gates.md`（實測讀取量）、`results/n6/E2/resident.json`、`results/esl_w16/step5_read_volume.csv`（公式） | 主 |
 | 限制與討論 | `docs/acceptance/censusA_main.md` 第 7 節；`docs/acceptance/P6_P9.md`「注意事項」；ChokePoint 小臉的結果（補） | 主／補 |
+| 學習式閘門對照（VIGIL）、跨資料集、「硬體免費縮圖」敏感度 | `docs/acceptance/vigil_baseline.md`（結論）；`results/esl_w16/vigil/VIGIL.md`（完整表）；板上 `results/n6/E2_vigil.md` | 主（敏感度放不放正文待定） |
 | 功率、能量、電池壽命 | 還沒量（第 7 節） | 缺 |
 
 ---
@@ -51,6 +52,7 @@
 | 8 | 2026-12-11 | P6–P9（板上）：E0 正確性、E1 偵測器分段、E2 閘門單項、E4 重播、E3 時間預算 | NPU 推論 21.7 ms；census 每張臉 10–35 µs；16×16 差分 2.25 ms；orb_ncc 追蹤幀 26–27 ms | `docs/acceptance/P6_P9.md`、`results/n6/` | 主 |
 | 9 | 2026-12-12 | census A vs C+D* 評估 | 同樣的呼叫序列下 C+D* 只會多做事；AMI 每幀貴 21–29%，只換到典型的進場延遲 → 主方法改為 census A | `docs/censusA_vs_cdstar_eval.md` | 主 |
 | 10 | 2026-12-12 | census A 主方法的正文補充（計畫書 S1–S6） | 目標 ≥ 0.95 時 census A 每幀時間最低（相對 fixed 少 24–51%）；目標 0.90 時 fixed 較便宜 | `docs/acceptance/censusA_main.md`、`results/esl_w16/paper/` | 主 |
+| 11 | 2026-12-14 | VIGIL 對照方法（計畫書 8.4、P13）：重現學習式閘門（兩個版本、3 個 seed）、跨資料集、硬體免費縮圖敏感度、板上單次成本 | 同品質下 VIGIL 呼叫率不比 census A 低（高目標時比 fixed 還高），每幀 3.6–10.7 ms（census A 1.0–1.8 ms）；板上閘門每幀 2.2 ms；跨資料集掉得比 census 多。免費縮圖情境下 frame_diff 追上 census（AMI 0.98 少 5%） | `docs/acceptance/vigil_baseline.md`、`results/esl_w16/vigil/`、`results/n6/E2_vigil.md` | 主 |
 
 ---
 
@@ -75,8 +77,8 @@
 
 | 內容 | 檔案 |
 |---|---|
-| 論文主表：6 個方法＋每幀都跑；呼叫率、F1、N6 每幀時間、相對 fixed | `paper_main.csv`；`PAPER_TABLES.md` 第 1 節 |
-| Pareto：左邊呼叫率、右邊每幀時間 | `paper_pareto_ami_det.png`、`paper_pareto_vw300_det.png`、`paper_pareto_vw300_gt.png`；資料 `paper_pareto.csv` |
+| 論文主表：6 個方法＋VIGIL 兩列（Adapted 驗證集 θ、Original 原文設定，3 個 seed 平均 ± 標準差）＋每幀都跑；呼叫率、F1、N6 每幀時間、相對 fixed | `paper_main.csv`；`PAPER_TABLES.md` 第 1 節 |
+| Pareto：左邊呼叫率、右邊每幀時間（含 VIGIL-Adapted） | `paper_pareto_ami_det.png`、`paper_pareto_vw300_det.png`、`paper_pareto_vw300_gt.png`；資料 `paper_pareto.csv` |
 | 消融：census A vs fixed、vs 純定期（呼叫比、時間比、F1 差的 95% CI） | `paper_ablation_periodic.csv`；第 3 節 |
 | 消融：只開關差分（census A vs C+D*，固定 census 參數） | `paper_ablation_diff_toggle.csv`；第 4 節 |
 | 每幀時間 vs 空畫面比例 | `paper_empty_curve_ami.png/.csv`；第 5 節 |
@@ -84,6 +86,22 @@
 | 成本模型 vs E4 板上實測 | `paper_e4_model_check.csv`；第 7 節 |
 | 板上單位成本（從 E2、E4 讀出） | `unit_costs.json` |
 | 論文設定的呼叫序列（逐影片） | `paper/calls/<ds>/<video>.npz` |
+
+### 2.2b VIGIL 對照方法（2026-12-14）
+
+全部在 `results/esl_w16/vigil/`；由 `bash scripts/esl/run_vigil.sh` 產生（`gate_sim/esl/vigil.py`），結論 `docs/acceptance/vigil_baseline.md`。
+
+| 內容 | 檔案 | 狀態 |
+|---|---|---|
+| 完整結果（主表兩種 θ 挑法、跨資料集、免費縮圖敏感度、量化與板上一致性） | `VIGIL.md` | 主 |
+| 留出折逐 seed／平均 | `vigil_heldout.csv`、`vigil_summary.csv` | 主 |
+| 跨資料集（VIGIL、census A、fixed、frame_diff＋逾時） | `vigil_crossdomain.csv` | 主 |
+| 「硬體免費縮圖」敏感度（所有主表方法） | `free_downscale.csv` | 待定（放不放正文由使用者決定） |
+| int8 vs float、板上 vs PC 決策一致性 | `quant_agreement.csv`、`board_agreement.csv` | 主 |
+| 42 個閘門（權重、ONNX float／int8、訓練紀錄） | `models/<model>/` | 原始 |
+| 訓練樣本（幀索引與標籤）、每幀分數、每個設定的計數與呼叫序列 | `examples/`、`scores/`、`sweep/`、`configs.csv` | 原始 |
+| 閘門輸入快取 80×80 RGB | `cache/yolov8n_face_320/<ds>/<video>/rgb80.npy` | 原始（含人臉，不在 git） |
+| 紀錄 | `results/esl_w16/logs/vigil_*.log`（含當機重跑） | |
 
 ### 2.3 完整的 ESL 表（含所有方法、補充版本）
 
@@ -117,6 +135,7 @@
 | E4 端到端重播 | 6 個方法 × 3 段片段 × 3 次；呼叫序列、F1、最長不呼叫 | `E4_replay.md` | `E4_summary.json`、`E4_logs/e4_<ds>_c<k>_<方法>.csv`（逐幀計時）與 `_boxes.npz`、`E4_run_*.log` |
 | E3 每幀時間預算 | 由 E4 紀錄產生（沒有另外上板） | `E4_replay.md` 的 E3 節、`E3_budget_cdf.png` | `E3_budget.csv` |
 | P4 閘門 C 程式 vs Python | census、差分、Statues、kalman、LK、FAST、呼叫策略 | `P4_gates_host.md` | `P4_*_check.csv`、`P4_gate_check.json/.log`；census A：`P4_policy_check_census_A.csv` |
+| E2 補充：VIGIL 閘門 | 板上單次成本（縮圖、組輸入、NPU、線性層）、16×16 差分只比對、Statues 縮圖後；板上 vs PC 比對；反組譯 | `E2_vigil.md/.csv` | `E2_vigil/<ds>_c<k>.csv`（逐幀）、`_q.npy`（NPU 輸出）、`checks.csv`、`disasm_check.txt`、`vigil_generate_report.txt`、`model.json` |
 | P5 重播片段 | 自動挑片段、flash 映像、PC 參考序列 | `P5_clips.md`；census A 代表性：`P5_census_A.md` | `P5_clips.csv`、`P5_clips_summary.json`、`P5_reference/*.npz`、`P5_flash/*.json`（映像格式與 sha256） |
 | 測試紀錄 | | `P1_P5_tests.log`、`P6_P9_tests.log`、`censusA_tests.log` | |
 
@@ -140,7 +159,7 @@
 | `results/esl_w16/paper/paper_pareto_ami_det.png` | AMI Pareto（呼叫率／每幀時間），census A 為主 | 主 |
 | `results/esl_w16/paper/paper_pareto_vw300_det.png` | 300-VW Pareto（偵測器為參考） | 主 |
 | `results/esl_w16/paper/paper_pareto_vw300_gt.png` | 300-VW Pareto（人工標註為參考） | 主 |
-| `results/esl_w16/paper/paper_empty_curve_ami.png` | 每幀時間 vs 空畫面比例 | 主 |
+| `results/esl_w16/paper/paper_empty_curve_ami.png` | 每幀時間 vs 空畫面比例（含 VIGIL-Adapted） | 主 |
 | `results/n6/E3_budget_cdf.png` | 板上每幀處理時間累積分布（含 census A） | 主 |
 | `results/esl/0c_recall_vs_size.png` | YOLO 召回率 vs 臉大小（16 px 門檻來源） | 主 |
 | `results/esl_w16/step2/pareto_*.png` | 16 px 舊版 Pareto（只有呼叫率，含所有方法、ChokePoint） | 補 |
@@ -180,12 +199,13 @@
 |---|---|
 | 設定檔（依序合併） | `configs/base.yaml`（早期與共用）、`configs/esl.yaml`（ESL）、`configs/esl_w16.yaml`（16 px） |
 | ESL 主流程（快取、掃描、分析、報告） | `gate_sim/esl/`：`cache.py`、`sweep.py`、`engine.py`、`analyze.py`、`report.py`、`events.py`、`orb_ops.py`、`stage_c.py`；流程腳本 `scripts/esl/run_all.sh` |
-| 論文用表與圖、成本模型 | `gate_sim/esl/paper.py`、`gate_sim/esl/n6cost.py` |
+| 論文用表與圖、成本模型 | `gate_sim/esl/paper.py`、`gate_sim/esl/n6cost.py`（含 VIGIL 與「免費縮圖」單位成本） |
+| VIGIL 對照方法 | `gate_sim/esl/vigil.py`、`scripts/esl/run_vigil.sh`；板上 `n6/gates/vigil_gate.c`、`n6/fw_vigil/`、`scripts/n6/vigil_bench.py`、`n6/fw/mpool/*vigil*` |
 | 閘門 C 程式（板上與 PC 共用） | `n6/gates/`（說明 `n6/gates/README.md`）；PC 對照 DLL：`n6/host/build.sh` |
 | 板上量測韌體與主機端 | `n6/fw/`（說明 `n6/fw/README.md`）、`scripts/n6/n6_bench.py`、`n6_common.py` |
 | 各階段腳本 | `scripts/n6/p4_gate_check.py`、`p5_clips.py`、`p5_census_A.py`、`p6_e0_validate.py`、`p7_e1.py`、`p8_e2.py`、`p9_e4.py`、`p9_report.py` |
 | 偵測器匯出與編譯 | `scripts/export_yolov8n_face.py`、`scripts/stedgeai_bench.py`、`scripts/yolo_face_sanity.py`、`scripts/extract_calib_frames.py` |
-| 測試 | `tests/`（目前 49 個全過） |
+| 測試 | `tests/`（目前 54 個全過，含 `test_vigil.py`） |
 | 早期 PC 模擬（BlazeFace） | `gate_sim/run.py`、`gate_sim/report.py`、`gate_sim/segment_split.py` 等；說明見 `README.md` |
 
 各結果的重跑指令寫在各階段報告的「重跑」一節：`docs/acceptance/P6_P9.md`、`docs/acceptance/censusA_main.md` 第 11 節、`README.md`。
@@ -221,12 +241,15 @@
 | Statues、kalman 上板重播 | 不做（已決定） | 每幀時間用 E2 實測單位成本推 |
 | ChokePoint（遠處小臉） | 不放正文（已決定） | 結果在 `results/esl_w16/` 的 ChokePoint 部分（補）；論文要寫成限制 |
 | 讀取量實測版的總表 | 部分 | 閘門讀取量有 E2 實測；orb_ncc 追蹤幀的讀取量沒有實測 |
+| 和 VIGIL（IoT-J 2026）的比較 | 完成（2026-12-14） | `docs/acceptance/vigil_baseline.md`；沒做 VIGIL 的板上重播與功率（功率已列入 P10） |
+| 「硬體免費縮圖」敏感度放不放正文 | 待使用者決定 | 該情境下 frame_diff 和 census 差不多（AMI 0.98 少 5%）；結果 `results/esl_w16/vigil/free_downscale.csv` |
+| STM32MP2 跨平台 | 未來工作（範圍未定） | 計畫書第 12 節 |
 
 ---
 
 ## 8. 外部參考與其他
 
-- 競爭論文：Dat, “Certifiable Worst-Case Detection Latency for Energy-Efficient Frame-Skipping at the Edge,” IEEE IoT-J 2026，DOI 10.1109/JIOT.2026.3740931（PDF 在 `C:\Users\miat\Downloads\`）。
+- 競品與參考論文：`references/README.md`（PDF 在 `references/competitors/`、`references/related/`，不進 git）。主要對手 Dat, “Certifiable Worst-Case Detection Latency for Energy-Efficient Frame-Skipping at the Edge,” IEEE IoT-J 2026，DOI 10.1109/JIOT.2026.3740931。
 - 公開 repo：https://github.com/BCPH357/MicroGate（`main`）。`data/`、`cache/`、`failures/`、模型檔不在 repo 裡。
 - 實驗計畫與修改紀錄：`docs/N6_EXPERIMENT_PLAN.md`（第 9 節進度、第 11 節修改紀錄）。
 - 機器穩定性：這台電腦在高負載多行程 Python 下會隨機當機；所有掃描都用每支影片獨立行程＋自動重試，當機重跑都記在各階段的 log 和報告裡（`results/VERIFY_DETERMINISM.md`、`README.md`「注意：這台機器的穩定性」）。

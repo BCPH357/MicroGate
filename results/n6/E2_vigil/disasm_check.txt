@@ -1,0 +1,2 @@
+n6/gates/{diff16,statues,vigil_gate}.c 與 n6/fw_vigil/app/*.c（-O2 -mcpu=cortex-m55+nomve+nodsp）：1259 道指令，Helium／DSP 打包 SIMD 指令 0 道
+
