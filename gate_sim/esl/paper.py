@@ -33,12 +33,12 @@ PAPER = ["fixed_best", "frame_diff_T", "statues_T", "kalman", "orb_ncc", "census
 LB = {"every_frame": "每幀都跑", "fixed_best": "fixed（定期）", "fixed_skip": "fixed_skip（純定期）", "frame_diff_T": "frame_diff＋逾時",
       "statues_T": "Statues＋逾時", "kalman": "kalman", "orb_ncc": "orb_ncc", "census_A": "census A", "C+D*": "C+D*（census A＋沒臉差分）",
       "vigil_adapt": "VIGIL-Adapted（驗證集挑 θ）", "vigil_orig": "VIGIL-Original（原文設定）"}
-VIGIL = ["vigil_adapt", "vigil_orig"]          # 有 <results>/vigil/vigil_summary.csv 才加（gate_sim/esl/vigil.py）
+VIGIL = ["vigil_adapt"]        # 主表只放 VIGIL-Adapted（2026-12-14 使用者決定）；VIGIL-Original 只在 Pareto 圖畫一個點（vigil_orig_points）
 DSN = {"ami": "AMI", "vw300": "300-VW"}
 COLOR = {"census_A": "#2a78d6", "frame_diff_T": "#eb6834", "statues_T": "#1baf7a", "orb_ncc": "#eda100", "kalman": "#e87ba4",
          "fixed_best": "#52514e", "every_frame": "#8a8984", "C+D*": "#6250d6", "vigil_adapt": "#c03b6e", "vigil_orig": "#c03b6e"}
 MARK = {"census_A": "o", "frame_diff_T": "s", "statues_T": "^", "orb_ncc": "D", "kalman": "v", "fixed_best": "P", "every_frame": "*",
-        "C+D*": "o", "vigil_adapt": "X", "vigil_orig": "x"}
+        "C+D*": "o", "vigil_adapt": "X", "vigil_orig": "h"}
 
 
 def vigil_summary(cfg):
@@ -354,6 +354,14 @@ def pareto(cfg, h, D, T):
             ids = {0: int(r.cfg_f0), 1: int(r.cfg_f1)}
             rows.append(dict(dataset=ds, ref=r.ref, set=r.set, target_kind=r.target_kind, target=r.target, method=r.method,
                              cfg_f0=ids[0], cfg_f1=ids[1], call_rate=float(r.ho_call_rate), f1=float(r.ho_f1), ms=d.ms(ids)))
+        vs = vigil_summary(cfg)
+        if vs is not None:                       # VIGIL-Original：原文設定點（呼叫率固定約 25%，和目標無關），每張圖一個點
+            for ref in sorted(set(x.ref)):
+                q = vs[(vs.dataset == ds) & (vs.ref == ref) & (vs.method == "vigil_orig") & (vs.reached == vs.seeds)]
+                if len(q):
+                    r = q.iloc[0]
+                    rows.append(dict(dataset=ds, ref=ref, set="point", target_kind="", target=np.nan, method="vigil_orig", cfg_f0=-1, cfg_f1=-1,
+                                     call_rate=float(r.call_rate), f1=float(r.f1), ms=float(r.ms)))
         vp = vigil_pareto(cfg)
         if vp is not None:
             for r in vp[vp.dataset == ds].itertuples():
@@ -375,14 +383,15 @@ def pareto(cfg, h, D, T):
     style()
     for (ds, ref), g in P.groupby(["dataset", "ref"]):
         fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.3), sharey=True)
-        for m in ["every_frame"] + PAPER + ["vigil_adapt"]:
+        for m in ["every_frame"] + PAPER + ["vigil_adapt", "vigil_orig"]:
             q = g[g.method == m].drop_duplicates(["cfg_f0", "cfg_f1"])
             if not len(q):
                 continue
             for ax, xc, sc in ((axes[0], "call_rate", 100.0), (axes[1], "ms", 1.0)):
                 q2 = q.sort_values(xc)
-                ax.plot(q2[xc] * sc, q2.f1, color=COLOR[m], marker=MARK[m], ms=5 if m != "every_frame" else 9, lw=1.6 if m == "census_A" else 1.2,
-                        label=LB[m], ls="-", mec="white", mew=0.6, zorder=3 if m == "census_A" else 2)
+                ax.plot(q2[xc] * sc, q2.f1, color=COLOR[m], marker=MARK[m], ms=9 if m in ("every_frame", "vigil_orig") else 5,
+                        lw=1.6 if m == "census_A" else 1.2, label=LB[m], ls="none" if m == "vigil_orig" else "-", mec="white", mew=0.6,
+                        zorder=3 if m == "census_A" else 2)
         axes[0].set_xscale("log")
         axes[0].set_xlabel("呼叫率（%，對數）")
         axes[1].set_xscale("log")
@@ -393,7 +402,7 @@ def pareto(cfg, h, D, T):
         axes[0].set_ylabel("偵測器為參考的 F1（留出）" if ref == "det" else "人工標註為參考的 F1（留出）")
         fig.suptitle(f"{DSN[ds]}：Pareto（16 px、最長不呼叫上限 29 幀）", fontsize=9, color="#52514e")
         h1, l1 = axes[1].get_legend_handles_labels()
-        fig.legend(h1, l1, loc="lower center", ncol=4, fontsize=7, frameon=False, bbox_to_anchor=(0.5, -0.01))
+        fig.legend(h1, l1, loc="lower center", ncol=5, fontsize=7, frameon=False, bbox_to_anchor=(0.5, -0.01))
         fig.tight_layout(rect=(0, 0.1, 1, 0.95))
         fig.savefig(pdir(cfg) / f"paper_pareto_{ds}_{ref}.png", dpi=200)
         plt.close(fig)
@@ -714,8 +723,9 @@ def write_md(cfg, T, P, A1, A2, C, S, Pp, E, M, chk):
          "由 `python -m gate_sim.esl.paper -c configs/base.yaml -c configs/esl.yaml -c configs/esl_w16.yaml tables` 產生。",
          "設定 = 主掃描在訓練折挑出的（`step2/heldout_all.csv`，加限制），呼叫率與 F1 是留出折；每幀時間 = N6 板上成本模型（`gate_sim/esl/n6cost.py`，"
          "單位成本讀 `results/n6/E2_gates.csv` 與 `results/n6/E4_logs/`，見 `unit_costs.json`）。", "",
-         "- VIGIL 兩列（2026-12-14 加入）來自 `results/esl_w16/vigil/`（`gate_sim/esl/vigil.py`）：3 個 seed 的平均 ± 標準差；"
-         "VIGIL-Adapted 的 θ 在驗證集挑（閘門只用訓練折一半訓練），VIGIL-Original 用原文規則；完整比較見 `vigil/VIGIL.md`。",
+         "- VIGIL-Adapted（2026-12-14 加入）來自 `results/esl_w16/vigil/`（`gate_sim/esl/vigil.py`）：3 個 seed 的平均 ± 標準差，"
+         "θ 在驗證集挑（閘門只用訓練折一半訓練）。VIGIL-Original（原文設定，最多連跳 3 幀）不放主表，只在 Pareto 圖畫一個點："
+         "它的呼叫率固定約 25%、F1 0.994–0.997，遠高於目標，不是同品質的比較。完整比較見 `vigil/VIGIL.md`。",
          f"- 呼叫序列：`paper/calls/` 重新模擬；和 P2 存的序列重疊的設定逐幀比對：" +
          "；".join(f"{DSN[k]} {v['configs_checked']} 組（影片×設定）不同 {v['mismatch_frames']} 幀" for k, v in chk.items()), ""]
     L += ["## 單位成本（板上實測）", "",

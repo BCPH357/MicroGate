@@ -1,7 +1,7 @@
 # VIGIL 對照方法：結論（2026-12-14）
 
-> 計畫書 8.4、P13。完整表格：`results/esl_w16/vigil/VIGIL.md`；板上：`results/n6/E2_vigil.md`；
-> 論文主表、Pareto、空畫面比例圖已併入 VIGIL（`results/esl_w16/paper/PAPER_TABLES.md`）。
+> 計畫書 4.7.4、P13（v4.0 起的節號；v3.6 是 8.4）。完整表格：`results/esl_w16/vigil/VIGIL.md`；板上：`results/n6/E2_vigil.md`；
+> 論文主表、Pareto、空畫面比例圖已併入 VIGIL-Adapted；VIGIL-Original 只在 Pareto 圖畫一個點（`results/esl_w16/paper/PAPER_TABLES.md`）。
 > 所有數字都是留出折（θ 只在訓練折挑），每幀時間是 N6 板上成本模型；VIGIL 是 3 個 seed 的平均 ± 標準差。
 
 ## 結論
@@ -30,7 +30,7 @@
    - VIGIL-Adapted 在一個資料集訓練、直接用到另一個，目標 0.95 時 F1 只剩 0.924（兩個方向、3 個 seed 都沒達標）；目標 0.98 時只剩 0.939–0.945。
    - census A：AMI → 300-VW 兩個目標都達標（0.973、0.992）；300-VW → AMI 沒達標（0.943、0.967）。這點要照實寫，census 也不是完全不受影響。
    - fixed 和 frame_diff 各有一個方向沒達標。
-5. **「硬體免費縮圖」敏感度：VIGIL 仍是 census A 的 2–4 倍，但 frame_diff 會追上 census。** 這是對我們敘事最不利的結果，放不放正文請你決定（見「需要你決定的事」）。
+5. **「硬體免費縮圖」敏感度：VIGIL 仍是 census A 的 2–4 倍，但 frame_diff 會追上 census。** 這是對我們敘事最不利的結果；2026-12-14 決定不放正文（見「使用者的決定」）。
 
    | 資料集、目標 | census A | frame_diff＋逾時：原本 → 免費縮圖 | VIGIL-Adapted：原本 → 免費縮圖 |
    |---|---|---|---|
@@ -70,10 +70,11 @@
 4. **跨資料集是單一來源 → 單一目標**，而且只有偵測器為參考的目標。
 5. **沒有做 VIGIL 的板上重播（E4）和功率。** 功率已加進 P10 清單：VIGIL 閘門一次，NPU 部分另外標一個 GPIO 階段。
 
-## 需要你決定的事
+## 使用者的決定（2026-12-14）
 
-1. **「硬體免費縮圖」敏感度放不放正文？** 放的話要誠實寫：frame_diff 在那種情境下和 census 差不多（AMI 0.98 還少 5%），census 的優勢只剩「不需要相機的縮圖輸出」。不放的話，在限制段落寫「若硬體提供縮圖，全畫面閘門的成本可大幅降低」即可。
-2. **主表放 VIGIL 的哪幾列？** 目前放兩列：VIGIL-Adapted（驗證集 θ）與 VIGIL-Original（原文設定）。另一種挑法只放在 `VIGIL.md`。
+1. **「硬體免費縮圖」敏感度不放正文。** 結果保留在 `results/esl_w16/vigil/free_downscale.csv` 與 `VIGIL.md` 第 3 節。
+2. **主表（表 II）只放 VIGIL-Adapted（驗證集 θ）一列；VIGIL-Original 改成 Pareto 圖上的一個點**：它的呼叫率固定約 25%、F1 0.994–0.997，遠高於目標，不是同品質的比較。
+   VIGIL-Adapted 的另一種 θ 挑法（在訓練影片上挑）只放在 `VIGIL.md`。
 
 ## 自己修掉的小問題
 
@@ -99,7 +100,7 @@
 | `scripts/n6/vigil_bench.py` | 板上流程：gen → flash → build → run → report |
 | `results/n6/E2_vigil.md`、`E2_vigil.csv`、`E2_vigil/` | 板上單位成本、板上 vs PC 比對、編譯報告、反組譯檢查 |
 | `gate_sim/esl/n6cost.py` | 成本模型加 `vigil` 方法與 `unit_costs(ds, free_downscale=True)` |
-| `gate_sim/esl/paper.py` | 主表、Pareto、空畫面比例圖自動併入 VIGIL |
+| `gate_sim/esl/paper.py` | VIGIL-Adapted 自動併入主表、Pareto、空畫面比例圖；VIGIL-Original 只在 Pareto 圖畫一個點 |
 | `tests/test_vigil.py` | 5 個測試：決策模擬 vs 原文 Algorithm 2、縮圖與輸入、C 和 Python 逐位元、成本模型 |
 
 ## 重跑
