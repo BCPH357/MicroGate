@@ -24,7 +24,7 @@ ST_SRC := \
   $(MW)/AI/Misc/Src/syscalls.c \
   $(MW)/AI/Npu/Devices/STM32N6xx/npu_cache.c $(MW)/AI/Npu/Devices/STM32N6xx/mcu_cache.c \
   $(DRV)/CMSIS/Device/ST/STM32N6xx/Source/Templates/system_stm32n6xx_fsbl.c \
-  $(addprefix $(HAL)/Src/stm32n6xx_hal,.c _bsec.c _cacheaxi.c _cortex.c _gpio.c _i2c.c _i2c_ex.c _pwr.c _pwr_ex.c _rcc.c _rcc_ex.c _rif.c _uart.c _xspi.c) \
+  $(addprefix $(HAL)/Src/stm32n6xx_hal,.c _bsec.c _cacheaxi.c _cortex.c _dma.c _dma_ex.c _gpio.c _i2c.c _i2c_ex.c _pwr.c _pwr_ex.c _rcc.c _rcc_ex.c _rif.c _uart.c _xspi.c) \
   $(BSP)/STM32N6570-DK/stm32n6570_discovery.c $(BSP)/STM32N6570-DK/stm32n6570_discovery_xspi.c $(BSP)/STM32N6570-DK/stm32n6570_discovery_bus.c \
   $(BSP)/Components/aps256xx/aps256xx.c $(BSP)/Components/mx66uw1g45g/mx66uw1g45g.c \
   $(addprefix $(ATON)/,ll_aton.c ll_aton_cipher.c ll_aton_dbgtrc.c ll_aton_debug.c ll_aton_lib.c ll_aton_lib_sw_operators.c \
@@ -60,7 +60,7 @@ ASM_OBJ  := $(foreach s,$(ASM_SRC),$(call obj,asm,$(s)))
 all: $(BUILD)/bench.elf $(BUILD)/gates_fw.dis
 
 define rule
-$(call obj,$(1),$(2)): $(2) $(wildcard app/*.h) Makefile
+$(call obj,$(1),$(2)): $(2) $(wildcard app/*.h) $(wildcard $(NET)/*.h) Makefile
 	@mkdir -p $$(dir $$@)
 	$(CC) -c $(3) $$< -o $$@
 endef

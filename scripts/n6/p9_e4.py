@@ -39,7 +39,7 @@ CFGS = ["configs/base.yaml", "configs/esl.yaml", "configs/esl_w16.yaml"]
 METHODS = ["every_frame", "fixed_best", "frame_diff_T", "orb_ncc", "C+D*", "census_A"]
 NREP = 3
 LOGS = OUT / "E4_logs"
-REC = struct.Struct("<HBB7I3Ifi40f10f")
+REC = struct.Struct("<HBB7I3Ifi40f10f2I")   # 最後兩欄 tim_late、tim_load 是 P10 路徑才有（2026-12-21 加），這裡不用
 
 
 def det_f1(acc):

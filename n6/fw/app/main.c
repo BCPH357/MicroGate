@@ -10,6 +10,7 @@
 #include "main.h"
 #include "misc_toolbox.h"
 #include "bench.h"
+#include "pwr.h"
 
 volatile uint32_t g_stage;      /* 除錯用：目前階段 */
 
@@ -46,6 +47,9 @@ int main(void)
 {
     system_setup();
     prof_init();
+    pwr_gpio_init();                      /* P10 前置：階段標記、TIM2、DMA（舊的 E1／E2／E4 路徑不會用到） */
+    tim_init();
+    int dma_rc = dma_init();
     g_stage = 1;
     bench_wait();                         /* 主機在這裡寫入命令 */
 
@@ -70,10 +74,12 @@ int main(void)
             case MODE_E2: run_e2(&cmd, res, out); break;
             case MODE_E4: run_e4(&cmd, res, out); break;
             case MODE_PING: res->status = 1; break;
+            case MODE_PWRTEST: run_pwrtest(&cmd, res, out); break;
             default: res->status = 0xBAD2; break;
             }
         }
     }
+    res->info[23] = (uint32_t)dma_rc;
     g_stage = 3;
     SCB_CleanDCache();
     bench_done();

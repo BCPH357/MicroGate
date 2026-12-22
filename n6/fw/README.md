@@ -49,5 +49,16 @@ make -C n6/fw          # → cache/n6_build/fw/bench.elf、gates_fw.dis（反組
 | `app/e2.c` | E2 閘門單項測試 |
 | `app/e4.c` | E4 端到端重播 |
 | `app/orbroi.c` | orb_ncc 的板上 ROI 實作 |
+| `app/pwr.c`、`app/pwr.h` | P10 前置（2026-12-21）：GPIO 階段標記、TIM2 每幀喚醒、HPDMA 搬影格、分段標記 `pwr_mark()`、自我測試（mode 10） |
 
 執行與分析：`scripts/n6/p7_e1.py`、`p8_e2.py`、`p9_e4.py`、`p9_report.py`。結果在 `results/n6/`。
+
+## 3. P10 功率前置（計畫書 4.6.0）
+
+- **GPIO 階段標記：** PE9／PE10／PE13（ARDUINO D3／D5／D6，CN11 pin 4／6／7），一次寫 BSRR。碼的定義見 `app/pwr.h`。
+- **TIM2：** 10 MHz、軟體延伸成 64 位元。時間槽用比較中斷喚醒 WFI，取代 SysTick 1 kHz；量測迴圈期間暫停 SysTick。跨 WFI 的時間一律用 TIM2 量：除錯器下 DWT 在 WFI 時仍在數（自我測試實測），脫離除錯器後不保證。
+- **HPDMA1 channel 12（2D）：** 一列一個 block，重複 act_h 次。傳完中斷喚醒，接著 clean+invalidate 影格區域，快取狀態和 CPU 複製版相同。
+- **E4 的 P10 路徑：** `args[5]` bit0 = 1（DMA＋TIM2＋暫停 SysTick＋階段標記）。0 是 P6–P9 原本的路徑，程式不變；每幀紀錄多了 `tim_late`、`tim_load` 兩欄（原本的路徑為 0）。
+- **檢查：** `scripts/n6/p10_prereq.py pwrtest`（自我測試）、`p10_prereq.py a4`（P10 路徑重跑 E4，和 P9 紀錄逐幀比），結果在 `results/n6/P10_prereq/`。
+- **ESP32-S3 讀取程式：** `n6/esp32/n6pwr_logger/`（Arduino，ESP32 core 2.0.14 編譯通過）。PC 端錄製用 `scripts/n6/p10_logger.py`，分析用 `gate_sim/esl/power.py`、`scripts/n6/p10_power.py`。
+- **還沒做：** 從 flash 開機（要撥開機開關 SW1／SW2，UM3300 Table 7），以及脫離除錯器後自動跑完整個量測流程的排程。
