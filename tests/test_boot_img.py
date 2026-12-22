@@ -33,3 +33,23 @@ def test_payload_offsets(monkeypatch):
     assert off1 == base and img[off1:off1 + 48] == b"\x01" * 48
     assert off3 == base + 48 and img[off3:off3 + 50] == b"\x02" * 50
     assert struct.unpack_from("<I", img, 16 + 144 + 4)[0] == 0
+
+
+def test_identical_payloads_are_stored_once(monkeypatch):
+    pl = b"\x07" * 40
+    ents = [(1, (PB.MODE_GATELOOP, [1, 5, 0], pl), "a"), (2, (PB.MODE_GATELOOP, [3, 5, 0], b""), "b"),
+            (3, (PB.MODE_GATELOOP, [5, 5, 0], pl), "c")]
+    monkeypatch.setattr(PB, "preset", lambda name, sec: ents)
+    img, _ = PB.sched_image("x", 1)
+    base = 16 + 3 * 144
+    off1 = struct.unpack_from("<I", img, 16 + 4)[0]
+    off3 = struct.unpack_from("<I", img, 16 + 2 * 144 + 4)[0]
+    assert off1 == off3 == base and len(img) == base + len(pl)
+    assert struct.unpack_from("<I", img, 16 + 2 * 144 + 4 * 7)[0] == len(pl)   # 第 3 段的 payload_bytes 還是 40
+
+
+def test_gateloop_args_match_gl_c():
+    p = dict(clip=2, K=32, band=10, d=8, min_dist_milli=10000, d16_pix=45, st_pix=45, rekey=30, payload=b"\x01" * 8)
+    mode, args, pl = PB.gateloop(6, 300, p)
+    assert mode == 13 and args[:5] == [6, 300, 2, 20000, 20000] and args[5:12] == [32, 10, 8, 10000, 45, 45, 30] and pl == p["payload"]
+    assert PB.gateloop(3, 300, p)[2] == b""          # 16×16 差分不需要框

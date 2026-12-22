@@ -207,3 +207,36 @@ def test_range_check_counts_saturation():
     p = pd.DataFrame(dict(t_us=np.arange(10) * 588.0, shunt_raw=[100] * 7 + [32767, 32767, -32768]))
     p["I_A"] = p.shunt_raw * pw.SHUNT_LSB_V / R
     assert pw.range_check(p, R)["n_saturated"] == 3
+
+
+def gateloop_events(n_cyc=60, burst=20_000, idle=20_000):
+    """閘門長迴圈的一段（gl.c）：每週期 準備 0.3 ms（碼 5）→ DMA 0.8 ms（碼 1）→ 準備 0.1 ms → WFI → 閘門段。"""
+    ev, t = mark_edges(2000.0, 1)
+    t_seg = t
+    for _ in range(n_cyc):
+        ev += [(t, pw.PH["AUX"]), (t + 300, pw.PH["DMA"]), (t + 1_100, pw.PH["AUX"]), (t + 1_200, pw.PH["IDLE"]),
+               (t + 1_200 + idle, pw.PH["GATE"])]
+        t += 1_200 + idle + burst
+    ev.append((t, pw.PH["IDLE"]))
+    e2, t = mark_edges(t + 1_000, pw.MARK_END)
+    return ev + e2, t + 10_000, t_seg
+
+
+def test_gateloop_stats_unit_and_fixed_calls():
+    ev, t_end, _ = gateloop_events()
+    raw, _ = synth(ev, t_end, {0: 1.00, 1: 1.10, 2: 1.30, 5: 1.05, 7: 1.0}, mode=5)
+    tr = pw.build_trace(raw, R, VSH, VBUS, ina_mode=5, v_rail_V=V)
+    s = tr.segs.iloc[0]
+    g = pw.gateloop_stats(tr, s.t0, s.t1, unit_us=35.0)
+    assert g["dP_W"] == pytest.approx(0.30, abs=2e-4)
+    assert g["n_bursts"] == 60 and g["burst_mean_us"] == pytest.approx(20_000)
+    assert g["E_call_J"] == pytest.approx(0.30 * 35e-6, rel=2e-3)
+    v = pw.gateloop_stats(tr, s.t0, s.t1, calls_per_burst=8)        # VIGIL 式：整段時間 ÷ 次數
+    assert v["t_call_us"] == pytest.approx(2_500) and v["E_call_J"] == pytest.approx(0.30 * 2.5e-3, rel=2e-3)
+
+
+def test_cold_correct():
+    # 閘門段 40% 時間在做冷快取準備（功率差 0.20 W），閘門本身 0.35 W → 混合 0.29 W
+    assert pw.cold_correct(0.4 * 0.20 + 0.6 * 0.35, 0.20, 0.4) == pytest.approx(0.35)
+    with pytest.raises(ValueError):
+        pw.cold_correct(0.3, 0.2, 1.0)

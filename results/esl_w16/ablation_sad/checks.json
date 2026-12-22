@@ -1,0 +1,62 @@
+{
+ "ami": {
+  "census_cfgs": 5,
+  "videos": 40,
+  "max_abs_diff": 0.0,
+  "max_rel_diff": 0.0,
+  "fixed30_vs_sad_tau255": {
+   "n_compared": 9,
+   "max_abs_diff": 0.0
+  },
+  "f090_vs_timeout": [
+   {
+    "test_fold": 0,
+    "r": 0.3,
+    "tau": 192,
+    "videos": 20,
+    "frames_differ": 0,
+    "calls_selected": 10000,
+    "calls_timeout_only": 10000
+   },
+   {
+    "test_fold": 1,
+    "r": 0.3,
+    "tau": 192,
+    "videos": 20,
+    "frames_differ": 0,
+    "calls_selected": 10000,
+    "calls_timeout_only": 10000
+   }
+  ]
+ },
+ "vw300": {
+  "census_cfgs": 4,
+  "videos": 114,
+  "max_abs_diff": 0.0,
+  "max_rel_diff": 0.0,
+  "fixed30_vs_sad_tau255": {
+   "n_compared": 6,
+   "max_abs_diff": 0.0
+  },
+  "f090_vs_timeout": [
+   {
+    "test_fold": 0,
+    "r": 0.5,
+    "tau": 96,
+    "videos": 58,
+    "frames_differ": 250,
+    "calls_selected": 3711,
+    "calls_timeout_only": 3699
+   },
+   {
+    "test_fold": 1,
+    "r": 0.5,
+    "tau": 192,
+    "videos": 56,
+    "frames_differ": 0,
+    "calls_selected": 3629,
+    "calls_timeout_only": 3629
+   }
+  ]
+ }
+}

@@ -119,6 +119,7 @@ static int ncc_box(const float *box, float *out, orb_work_t *w)
 }
 
 size_t orbroi_mem_bytes(void) { return lk_pyr_bytes(ROI_MAX, ROI_MAX, NLEV, WIN, 1); }
+int orbroi_nface(void) { return S.nface; }
 
 void orbroi_keyframe(const uint8_t *img, const gate_box_t *boxes, int n, orb_work_t *w)
 {

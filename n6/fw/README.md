@@ -61,6 +61,7 @@ make -C n6/fw          # → cache/n6_build/fw/bench.elf、gates_fw.dis（反組
 - **E4 的 P10 路徑：** `args[5]` bit0 = 1（DMA＋TIM2＋暫停 SysTick＋階段標記）。0 是 P6–P9 原本的路徑，程式不變；每幀紀錄多了 `tim_late`、`tim_load` 兩欄（原本的路徑為 0）。
 - **檢查：** `scripts/n6/p10_prereq.py pwrtest`（自我測試）、`p10_prereq.py a4`（P10 路徑重跑 E4，和 P9 紀錄逐幀比），結果在 `results/n6/P10_prereq/`。
 - **持續負載（MODE_PWRHOLD = 11，2026-12-22）：** `p10_prereq.py hold --kind 0|1|2`：0 = 閒置 WFI、整段固定階段碼（碼 7 用來量標記線電壓）；1 = 偵測器連續跑（量程檢查）；2 = 每幀都跑（依片段幀率，DMA＋偵測器）。給量程檢查、和電表比用，除錯器連著也能跑。結果 `results/n6/P10_bench/hold_<tag>.json`。
+- **閘門長迴圈（MODE_GATELOOP = 13，2026-12-22，`app/gl.c`；計畫書 4.6.4）：** 每週期：準備（碼 5；census 比對的模板、差分和 Statues 的參考用還在緩衝裡的上一幀算）→ DMA 搬這一幀（碼 1）→ 關鍵幀等準備（碼 5）→ WFI 20 ms（碼 0）→ 閘門段 20 ms（碼 2；每次呼叫前 `dcache_cold()`，和 E2 相同）。閘門 0 = 只做冷快取準備（驗證準備和閘門功率差不多）、1 census 比對、2 census 取點、3 16×16 差分、4 Statues、5 kalman、6 orb_ncc 追蹤幀。orb_ncc 追蹤一次約 26 ms，每週期只追一幀（和 E4 一樣逐幀往下，關鍵幀每 30 幀、在準備階段做，不算閘門段）。參數和 payload 和 E2 同一套（`p10_boot.py gl_clip_params`）。info 記閘門段總時間（TIM2）和冷快取／閘門兩部分的 DWT 週期數，冷快取的時間比例從除錯器功能測試讀。PC 端 `power.gateloop_stats`、`cold_correct`。
 - **ESP32-S3 讀取程式：** `n6/esp32/n6pwr_logger/`（Arduino，ESP32 core 2.0.14 編譯通過）。PC 端錄製用 `scripts/n6/p10_logger.py`，分析用 `gate_sim/esl/power.py`、`scripts/n6/p10_power.py`。
 - **從 flash 開機（A5，2026-12-22，`docs/acceptance/P10_bench.md`）：**
   - 流程：開機 ROM → FSBL（`boot/fsbl.c`、`boot/fsbl.ld`；載入到 0x34180400）→ 初始化 NOR → 把量測韌體映像複製到 0x34000000、檢查 CRC → 在 BENCH_IN 寫入 MODE_SCHED → 跳過去 → 量測韌體照平常初始化，照排程跑（`app/sched.c`）。
@@ -69,5 +70,5 @@ make -C n6/fw          # → cache/n6_build/fw/bench.elf、gates_fw.dis（反組
   - 上板前的驗證：`p10_boot.py devtest`（除錯器下直接 MODE_SCHED）、`ramtest`（gdb 把 FSBL 放進 RAM 跑；除了開機 ROM 讀標頭以外整條路都驗到）。
   - FSBL 一定要做的兩件事（2026-12-22 板上試出來的）：自己打開 XSPIM 時脈（ST 的 BSP 只在 PSRAM 那一路打開）；XSPI2 核心時脈用 IC3（PLL1 分頻），用 HCLK 時命令一直忙碌、逾時。FSBL 不碰 OTP 熔絲。
   - FSBL 的標記線：執行中碼 6；失敗時碼 6 和錯誤碼交替（1 NOR 初始化、2 記憶體映射、3 映像表頭、4 CRC）。
-  - 排程：每段前後各 20 ms 碼 0 和 `pwr_mark(id)`（段的內容是碼 7 時，不留碼 0 標記會解不出來），最後 `pwr_mark(255)`；每段的結果表頭在 BENCH_IN + 0xC000（最多 128 段）（`p10_boot.py readlog` 用 CubeProgrammer 熱插拔讀，還沒上板試過）。目前只有檢查用排程 `check`，正式量測排程還沒做。
+  - 排程：每段前後各 20 ms 碼 0 和 `pwr_mark(id)`（段的內容是碼 7 時，不留碼 0 標記會解不出來），最後 `pwr_mark(255)`；每段的結果表頭在 BENCH_IN + 0xC000（最多 128 段）（`p10_boot.py readlog` 用 CubeProgrammer 熱插拔讀，還沒上板試過）。排程：`check`（檢查用）、`e57_<ds>`／`e57test_<ds>`（E5–E7）、`gl_<ds>`／`gltest_<ds>`（閘門長迴圈）；相同的 payload 只存一份（2026-12-22 起）。
   - 開機開關（UM3300 Table 7）：SW1 = BOOT1、SW2 = BOOT0；兩個都在 0（ST 範本寫的 1-2 位置）是 flash 開機，SW1 在 1-3 是除錯器用的 development boot。

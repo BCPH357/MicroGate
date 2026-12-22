@@ -308,6 +308,36 @@ def det_direct(tr: Trace, t0: float, t1: float) -> dict:
                 n_det=d["n_code"], n_idle=d["n_ref"])
 
 
+def gateloop_stats(tr: Trace, t0: float, t1: float, unit_us: float | None = None, calls_per_burst: int | None = None,
+                   pure: float = 0.99) -> dict:
+    """閘門長迴圈的一段（計畫書 4.6.4；韌體 n6/fw/app/gl.c）：閘門段（碼 2）和 WFI（碼 0）交錯。
+    功率差 dP = 碼 2 純樣本平均 − 同段碼 0 純樣本平均（inseg_delta）。每次能量兩種算法：
+      unit_us（E2 的單次時間，µs）給定時：E = dP × unit_us（census、差分、Statues、kalman、orb_ncc；冷快取準備算在閘門段裡，
+        假設準備和閘門功率差不多，見 cold_correct）；
+      calls_per_burst 給定時（每段閘門固定呼叫次數，VIGIL 用）：E = dP × 閘門段總時間 ÷ (段數 × calls_per_burst)。"""
+    d = inseg_delta(tr, t0, t1, PH["GATE"], PH["IDLE"], pure)
+    runs = phase_runs(tr, PH["GATE"], t0, t1)
+    out = dict(dP_W=d["delta"], dP_se=d["se"], n_gate=d["n_code"], n_idle=d["n_ref"], n_bursts=int(len(runs)),
+               burst_s=float(runs.sum()) / 1e6, burst_mean_us=float(runs.mean()) if len(runs) else np.nan)
+    if unit_us is not None:
+        out["E_call_J"] = d["delta"] * unit_us * 1e-6
+        out["E_call_se"] = d["se"] * unit_us * 1e-6
+    if calls_per_burst:
+        n = len(runs) * calls_per_burst
+        out["t_call_us"] = out["burst_s"] * 1e6 / n if n else np.nan
+        out["E_call_J"] = d["delta"] * out["burst_s"] / n if n else np.nan
+        out["E_call_se"] = d["se"] * out["burst_s"] / n if n else np.nan
+    return out
+
+
+def cold_correct(dP_mix: float, dP_cold: float, f_cold: float) -> float:
+    """閘門段 = 冷快取準備（時間比例 f_cold，功率差 dP_cold，由「只做冷快取準備」那段量）＋閘門 → 只算閘門部分的功率差。
+    f_cold 用除錯器功能測試的 DWT 週期數（gl.c info 的冷快取／閘門部分週期數）。"""
+    if not 0 <= f_cold < 1:
+        raise ValueError(f_cold)
+    return (dP_mix - f_cold * dP_cold) / (1 - f_cold)
+
+
 # ---------------------------------------------------------------- 重複量測與 Monte Carlo
 def aggregate(stats: pd.DataFrame, key: str = "mode") -> pd.DataFrame:
     """同一模式的多次（不同段）→ 平均、次數、次數間標準差、標準誤、自由度。"""

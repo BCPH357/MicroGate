@@ -32,7 +32,8 @@ DATASETS = ("ami", "vw300")
 PAPER = ["fixed_best", "frame_diff_T", "statues_T", "kalman", "orb_ncc", "census_A"]
 LB = {"every_frame": "每幀都跑", "fixed_best": "fixed（定期）", "fixed_skip": "fixed_skip（純定期）", "frame_diff_T": "frame_diff＋逾時",
       "statues_T": "Statues＋逾時", "kalman": "kalman", "orb_ncc": "orb_ncc", "census_A": "census A", "C+D*": "C+D*（census A＋沒臉差分）",
-      "vigil_adapt": "VIGIL-Adapted（驗證集挑 θ）", "vigil_orig": "VIGIL-Original（原文設定）"}
+      "vigil_adapt": "VIGIL-Adapted（驗證集挑 θ）", "vigil_orig": "VIGIL-Original（原文設定）",
+      "sad_same_points": "SAD（同樣取樣點）"}
 VIGIL = ["vigil_adapt"]        # 主表只放 VIGIL-Adapted（2026-12-14 使用者決定）；VIGIL-Original 只在 Pareto 圖畫一個點（vigil_orig_points）
 DSN = {"ami": "AMI", "vw300": "300-VW"}
 COLOR = {"census_A": "#2a78d6", "frame_diff_T": "#eb6834", "statues_T": "#1baf7a", "orb_ncc": "#eda100", "kalman": "#e87ba4",
@@ -445,17 +446,115 @@ def ablation_periodic(cfg, D, n_boot):
     return A
 
 
-def ablation_periodic_md(A):
+def ablation_periodic_md(A, B=None):
+    """B（選配）：census A vs SAD 的列，接在同一個目標的 fixed 兩列後面；SAD 不報每幀時間。"""
     rows = []
-    for r in A.itertuples():
+    key = lambda r: (r.dataset, r.ref, r.target_kind, round(float(r.target), 9))  # noqa: E731
+    extra = {key(b): b for b in B.itertuples()} if B is not None and len(B) else {}
+    recs = list(A.itertuples())
+    for i, r in enumerate(recs):
         rows.append({"資料集": DSN[r.dataset], "目標": tgt_name(r.ref, r.target_kind, r.target), "比較": f"census A vs {LB[r.baseline]}",
                      "呼叫率 A / 基準": f"{pct(r.call_rate_a, 2)} / {pct(r.call_rate_b, 2)}",
                      "呼叫比 [95% CI]": f"{r.call_ratio:.2f} [{r.call_ratio_lo:.2f}, {r.call_ratio_hi:.2f}]",
                      "每幀時間 A / 基準（ms）": f"{r.ms_a:.3f} / {r.ms_b:.3f}",
                      "時間比 [95% CI]": f"{r.time_ratio:.2f} [{r.time_ratio_lo:.2f}, {r.time_ratio_hi:.2f}]",
                      "F1 差 A − 基準 [95% CI]": f"{r.f1_diff:+.3f} [{r.f1_diff_lo:+.3f}, {r.f1_diff_hi:+.3f}]"})
+        b = extra.get(key(r))
+        if b is not None and (i + 1 == len(recs) or key(recs[i + 1]) != key(r)):
+            rows.append({"資料集": DSN[b.dataset], "目標": tgt_name(b.ref, b.target_kind, b.target), "比較": f"census A vs {LB[b.baseline]}",
+                         "呼叫率 A / 基準": f"{pct(b.call_rate_a, 2)} / {pct(b.call_rate_b, 2)}",
+                         "呼叫比 [95% CI]": f"{b.call_ratio:.2f} [{b.call_ratio_lo:.2f}, {b.call_ratio_hi:.2f}]",
+                         "每幀時間 A / 基準（ms）": f"{b.ms_a:.3f} / —", "時間比 [95% CI]": "—",
+                         "F1 差 A − 基準 [95% CI]": f"{b.f1_diff:+.3f} [{b.f1_diff_lo:+.3f}, {b.f1_diff_hi:+.3f}]"})
     return md_table(rows, ["資料集", "目標", "比較", "呼叫率 A / 基準", "呼叫比 [95% CI]", "每幀時間 A / 基準（ms）", "時間比 [95% CI]",
                            "F1 差 A − 基準 [95% CI]"])
+
+
+# ---------------------------------------------------------------- 消融 1b：同樣取樣點，census 比對換成 SAD（2026-12-23 使用者決定放進表）
+SAD_DIR = "ablation_sad"          # scripts/esl/ablation_sad.py 的輸出（<results>/ablation_sad/）
+
+
+def ablation_sad(cfg, n_boot, A1):
+    """census A vs SAD（同樣取樣點、K、N、Ne、band；SAD 的 r、τ 在訓練折挑）。只列偵測器 F1 ≥ 0.95 與人工標註目標；
+    F1 0.90 不列（SAD 的最佳設定等於關掉閘門，見 checks.json 的 f090_vs_timeout）。SAD 的 N6 單位成本沒實測，不報每幀時間。
+    CI 和 analyze.ablation 同一套（依影片重抽、兩邊同一組重抽），亂數另用 default_rng(4)，不影響其他消融的 CI。"""
+    sd = esl_out(cfg) / SAD_DIR
+    pj = json.loads((sd / "plan.json").read_text(encoding="utf-8"))
+    S = pd.read_csv(sd / "ablation_sad.csv")
+    taus, rs = pj["taus"], [float(x) for x in cfg["methods"]["census_gate"]["r"]]
+    rng = np.random.default_rng(4)
+    rows = []
+    for ds in DATASETS:
+        d = Data(cfg, ds)
+        bases = [tuple(b) for b in pj["plans"][ds]["bases"]]
+        Msad, keys = [], None
+        for v in d.videos:
+            with np.load(sd / "per_video" / ds / f"{v}.npz") as z:
+                assert [str(c) for c in z["cols"]] == d.cols, (ds, v)
+                Msad.append(z["M_sad"])
+                keys = keys or [tuple(int(x) for x in k) for k in z["sad_keys"]]
+        Msad = np.stack(Msad)                                                     # [V, combos, cols]
+        kidx = {k: i for i, k in enumerate(keys)}
+        ic = d.cols.index("n_calls")
+        for r in S[S.dataset == ds].itertuples():
+            if (r.ref == "det" and r.target < 0.95 - 1e-9) or not r.sad_reached:
+                continue
+            sel_c, sel_s = {}, {}
+            for f in (0, 1):
+                pr = [x for x in pj["plans"][ds]["rows"] if x["ref"] == r.ref and x["kind"] == r.target_kind
+                      and abs(x["val"] - r.target) < 1e-9 and x["test_fold"] == f][0]
+                sel_c[f] = int(pr["cfg_id"])
+                sel_s[f] = kidx[(int(pr["base"]), rs.index(float(getattr(r, f"r_f{f}"))), taus.index(float(getattr(r, f"tau_f{f}"))))]
+            # census A 的兩折設定要和表裡 census A vs fixed 那列相同
+            a1 = A1[(A1.dataset == ds) & (A1.ref == r.ref) & (A1.target_kind == r.target_kind) & (np.isclose(A1.target, r.target))]
+            assert len(a1) and (a1.cfg_a == f"{sel_c[0]}/{sel_c[1]}").all(), (ds, r.ref, r.target)
+            P = d.per_video([sel_c[0], sel_c[1]])                                 # [V, 2, cols]
+            fa = np.where(d.fold[:, None] == 0, P[:, 0], P[:, 1])
+            fb = np.where(d.fold[:, None] == 0, Msad[:, sel_s[0]], Msad[:, sel_s[1]])
+            V = len(d.videos)
+            idx = rng.integers(0, V, (n_boot, V))
+
+            def stats(ix):
+                A, B = fa[ix].sum(-2), fb[ix].sum(-2)
+                ma, mb = metrics(A, d.cols, r.ref), metrics(B, d.cols, r.ref)
+                return A[..., ic] / B[..., ic], ma["f1"], mb["f1"], ma["f1"] - mb["f1"], ma["call_rate"], mb["call_rate"]
+            full, boot = stats(np.arange(V)), stats(idx)
+            row = dict(dataset=ds, ref=r.ref, target_kind=r.target_kind, target=r.target, method="census_A", baseline="sad_same_points",
+                       cfg_a=f"{sel_c[0]}/{sel_c[1]}", cfg_b=f"{r.sad_desc_f0} / {r.sad_desc_f1}",
+                       ms_a=float(a1.ms_a.iloc[0]), ms_b=np.nan, time_ratio=np.nan, time_ratio_lo=np.nan, time_ratio_hi=np.nan)
+            for nm, x, bx in zip(["call_ratio", "f1_a", "f1_b", "f1_diff", "call_rate_a", "call_rate_b"], full, boot):
+                row[nm] = float(x)
+                row[nm + "_lo"], row[nm + "_hi"] = (float(v) for v in np.nanpercentile(bx, [2.5, 97.5]))
+            # 和 ablation_sad.csv 的留出數字一致
+            assert np.isclose(row["call_rate_b"], r.sad_call_rate) and np.isclose(row["f1_b"], r.sad_f1), (ds, r.ref, r.target)
+            assert np.isclose(row["call_rate_a"], r.census_call_rate) and np.isclose(row["f1_a"], r.census_f1), (ds, r.ref, r.target)
+            rows.append(row)
+    A = pd.DataFrame(rows)
+    A.to_csv(pdir(cfg) / "paper_ablation_sad.csv", index=False)
+    return A
+
+
+def ablation_sad_note(cfg, A1) -> str:
+    sd = esl_out(cfg) / SAD_DIR
+    S = pd.read_csv(sd / "ablation_sad.csv")
+    chk = json.loads((sd / "checks.json").read_text(encoding="utf-8"))
+    s90 = S[(S.ref == "det") & np.isclose(S.target, 0.90)]
+    fx = A1[(A1.ref == "det") & np.isclose(A1.target, 0.90) & (A1.baseline == "fixed_skip")]
+    taus = sorted({float(t) for t in pd.concat([s90.tau_f0, s90.tau_f1])})
+    same = "、".join(f"{DSN[ds]} 測試折 {c['test_fold']}（τ = {c['tau']:g}）"
+                     for ds in DATASETS for c in chk[ds].get("f090_vs_timeout", []) if c["frames_differ"] == 0)
+    diff = "；".join(f"{DSN[ds]} 測試折 {c['test_fold']}（τ = {c['tau']:g}）呼叫 {c['calls_selected']} 次，只剩逾時是 {c['calls_timeout_only']} 次"
+                     for ds in DATASETS for c in chk[ds].get("f090_vs_timeout", []) if c["frames_differ"] != 0)
+    return ("「SAD（同樣取樣點）」列：取樣點、K、N、Ne、band 都用 census A 在該訓練折挑出的值，只把每點 5×5 census 碼的漢明距離換成"
+            "每點 5×5 區塊的 SAD（失效：SAD > 25·τ）；SAD 的 r、τ 在訓練折上掃（`scripts/esl/ablation_sad.py`，結果 `ablation_sad/`）。"
+            "SAD 在 N6 上的單位成本沒有實測，所以不報每幀時間。\n\n"
+            "內文用（偵測器 F1 0.90 不列入表）：F1 0.90 時 SAD 在訓練折挑到的 τ 是 " + "、".join(f"{t:g}" for t in taus) +
+            "（每個像素平均差這麼多灰階才算失效），等於把閘門關掉，只剩逾時，和 fixed 1/30 相同："
+            + "、".join(f"{DSN[x.dataset]} SAD 呼叫率 {pct(x.sad_call_rate, 2)}、fixed_skip（純定期）{pct(fx[fx.dataset == x.dataset].call_rate_b.iloc[0], 2)}"
+                       for x in s90.itertuples()) +
+            f"；逐幀和只剩逾時相同的：{same}" + (f"；{diff}" if diff else "") + "（`ablation_sad/checks.json`）。"
+            "census 的 d 最大是 8（漢明距離最大 24），網格裡沒有關掉閘門的選項。\n\n"
+            "內文用（可能原因，沒有驗證）：census 碼只看每個鄰點和中心的大小關係，不受整體亮度、增益變化影響；SAD 直接比灰階值，會受影響。")
 
 
 # ---------------------------------------------------------------- 消融 2：只開關差分
@@ -710,14 +809,15 @@ def cmd_tables(cfg):
     T = main_table(cfg, h, D)
     P = pareto(cfg, h, D, T)
     A1 = ablation_periodic(cfg, D, n_boot)
+    A1s = ablation_sad(cfg, n_boot, A1)
     A2 = ablation_toggle(cfg, h, D, n_boot)
     C = empty_curve(cfg, h, D)
     S, Pp, E = censusA_vs_cdstar(cfg, h, D)
     M = e4_check(cfg, D)
-    write_md(cfg, T, P, A1, A2, C, S, Pp, E, M, chk)
+    write_md(cfg, T, P, A1, A2, C, S, Pp, E, M, chk, A1s)
 
 
-def write_md(cfg, T, P, A1, A2, C, S, Pp, E, M, chk):
+def write_md(cfg, T, P, A1, A2, C, S, Pp, E, M, chk, A1s=None):
     U = {ds: n6cost.unit_costs(ds) for ds in DATASETS}
     L = ["# 論文正文用的表和圖（census A 為主方法；16 px、結構上限 ≤ 29）", "",
          "由 `python -m gate_sim.esl.paper -c configs/base.yaml -c configs/esl.yaml -c configs/esl_w16.yaml tables` 產生。",
@@ -739,7 +839,9 @@ def write_md(cfg, T, P, A1, A2, C, S, Pp, E, M, chk):
     L += ["## 1. 主表", "", main_md(T)]
     L += ["## 2. Pareto", "", "圖：" + "、".join(f"`paper_pareto_{ds}_{ref}.png`" for ds, ref in sorted(set(zip(P.dataset, P.ref)))) +
           "（左：呼叫率；右：每幀時間）。資料：`paper_pareto.csv`。", ""]
-    L += ["## 3. 消融：census A vs 定期呼叫（依影片重抽 1000 次的 95% CI）", "", ablation_periodic_md(A1), ""]
+    L += ["## 3. 消融：census A vs 定期呼叫（依影片重抽 1000 次的 95% CI）", "", ablation_periodic_md(A1, A1s), ""]
+    if A1s is not None and len(A1s):
+        L += [ablation_sad_note(cfg, A1), ""]
     L += ["## 4. 消融：只開關差分（census 參數 = census A 挑出的；差分 g、pix = 同目標、同折 C+D* 挑出的）", "",
           ablation_toggle_md(A2), "",
           "進場延遲只算 ≥ 30 幀的進場事件（前 30 幀偵測器完全沒有框；兩者都抓到的事件），CI 依影片重抽。"

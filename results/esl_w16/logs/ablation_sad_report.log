@@ -1,0 +1,72 @@
+{
+ "ami": {
+  "census_cfgs": 5,
+  "videos": 40,
+  "max_abs_diff": 0.0,
+  "max_rel_diff": 0.0,
+  "fixed30_vs_sad_tau255": {
+   "n_compared": 9,
+   "max_abs_diff": 0.0
+  },
+  "f090_vs_timeout": [
+   {
+    "test_fold": 0,
+    "r": 0.3,
+    "tau": 192,
+    "videos": 20,
+    "frames_differ": 0,
+    "calls_selected": 10000,
+    "calls_timeout_only": 10000
+   },
+   {
+    "test_fold": 1,
+    "r": 0.3,
+    "tau": 192,
+    "videos": 20,
+    "frames_differ": 0,
+    "calls_selected": 10000,
+    "calls_timeout_only": 10000
+   }
+  ]
+ },
+ "vw300": {
+  "census_cfgs": 4,
+  "videos": 114,
+  "max_abs_diff": 0.0,
+  "max_rel_diff": 0.0,
+  "fixed30_vs_sad_tau255": {
+   "n_compared": 6,
+   "max_abs_diff": 0.0
+  },
+  "f090_vs_timeout": [
+   {
+    "test_fold": 0,
+    "r": 0.5,
+    "tau": 96,
+    "videos": 58,
+    "frames_differ": 250,
+    "calls_selected": 3711,
+    "calls_timeout_only": 3699
+   },
+   {
+    "test_fold": 1,
+    "r": 0.5,
+    "tau": 192,
+    "videos": 56,
+    "frames_differ": 0,
+    "calls_selected": 3629,
+    "calls_timeout_only": 3629
+   }
+  ]
+ }
+}
+dataset ref  target  census_call_rate  census_f1  census_ms  sad_call_rate   sad_f1  sad_ms_est  tau_f0  r_f0  tau_f1  r_f1 tau_extended_f0 tau_extended_f1
+    ami det    0.90          0.039088   0.943014   0.952827       0.033333 0.906001    0.815388     192   0.3     192   0.3              hi              hi
+    ami det    0.95          0.042767   0.953030   1.008868       0.051327 0.957215    1.206305      20   0.7      64   0.3                              hi
+    ami det    0.98          0.062720   0.981501   1.517132       0.085228 0.985993    2.052384      24   0.5      24   0.5                                
+  vw300 det    0.90          0.044228   0.960040   1.105394       0.033578 0.909003    0.847675      96   0.5     192   0.5              hi              hi
+  vw300 det    0.95          0.044228   0.960040   1.105394       0.058917 0.955322    1.460335      24   0.7      20   0.7                                
+  vw300 det    0.98          0.064054   0.981791   1.584986       0.089338 0.983641    2.196299      32   0.5      24   0.5              hi                
+  vw300  gt    0.01          0.072032   0.991555   1.778652       0.106209 0.991437    2.606010      32   0.3      24   0.5              hi                
+  vw300  gt    0.02          0.064054   0.982171   1.584986       0.089338 0.983718    2.196299      32   0.5      24   0.5              hi                
+  vw300  gt    0.05          0.044228   0.958881   1.105394       0.058917 0.954998    1.460335      24   0.7      20   0.7                                

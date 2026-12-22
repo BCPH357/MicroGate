@@ -71,4 +71,7 @@ void run_pwrtest(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out);
  *   info：kind、秒數、碼、偵測次數、幀數、時間槽最大／平均延遲（TIM2 tick）、實際時長（tick）、TIM2 頻率、DMA 錯誤、NPU 錯誤、幀率×1000 */
 void run_pwrhold(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out);
 
+/* MODE_GATELOOP（13）：閘門長迴圈（計畫書 4.6.4），說明見 gl.c。 */
+void run_gateloop(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out);
+
 #endif

@@ -54,6 +54,7 @@ void run_sched(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out)
         switch (e.mode) {
         case MODE_PWRHOLD: run_pwrhold(c, r, out); break;
         case MODE_E4: run_e4(c, r, out); break;
+        case MODE_GATELOOP: run_gateloop(c, r, out); break;
         default: r->status = 0xBAD2; break;
         }
         if (r->status == 1u)

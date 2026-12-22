@@ -78,6 +78,7 @@ int main(void)
             case MODE_PWRTEST: run_pwrtest(&cmd, res, out); break;
             case MODE_PWRHOLD: run_pwrhold(&cmd, res, out); break;
             case MODE_SCHED: run_sched(&cmd, res, out); break;   /* 從 flash 開機時 FSBL 寫入這個命令 */
+            case MODE_GATELOOP: run_gateloop(&cmd, res, out); break;
             default: res->status = 0xBAD2; break;
             }
         }

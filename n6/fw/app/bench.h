@@ -36,7 +36,7 @@
 #define CMD_MAGIC 0x43364E42u   /* "BN6C" */
 #define RES_MAGIC 0x52364E42u   /* "BN6R" */
 
-enum { MODE_E1 = 1, MODE_E2 = 2, MODE_E4 = 4, MODE_PING = 9, MODE_PWRTEST = 10, MODE_PWRHOLD = 11, MODE_SCHED = 12 };
+enum { MODE_E1 = 1, MODE_E2 = 2, MODE_E4 = 4, MODE_PING = 9, MODE_PWRTEST = 10, MODE_PWRHOLD = 11, MODE_SCHED = 12, MODE_GATELOOP = 13 };
 
 typedef struct {
     uint32_t magic, mode, n_args, payload_bytes;

@@ -19,6 +19,7 @@ typedef struct {
 extern orb_capture_t *g_orb_cap;
 
 size_t orbroi_mem_bytes(void);
+int orbroi_nface(void);                                  /* 目前關鍵幀的臉數（0 = 追蹤幀不做事） */
 void orbroi_keyframe(const uint8_t *img, const gate_box_t *boxes, int n, orb_work_t *w);
 float orbroi_track(const uint8_t *img, orb_work_t *w);   /* 回傳各臉 NCC 的最小值（-1 = 追蹤失敗） */
 
