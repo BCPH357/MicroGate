@@ -1,0 +1,27 @@
+{
+ "n_samples": 1170324,
+ "n_edges": 5577,
+ "bad_bytes": 0,
+ "stalls": 0,
+ "ina_mode": 5,
+ "k_cal": 1.094,
+ "v_rail_V": 5.0,
+ "tx_dropped_final": 0,
+ "saturated_final": 1,
+ "spurious_alert_final": 33221,
+ "stale_final": 0,
+ "reinit_final": 0,
+ "missed_final": 0,
+ "dropped_final": 0,
+ "seq_gaps": 0,
+ "n": 1170324,
+ "fs_A": 0.89617745,
+ "n_saturated": 1,
+ "I_mean_A": 0.48452785141477916,
+ "I_max_A": 0.89617745,
+ "I_p999_A": 0.6641674000000002,
+ "I_max_mov_A": 0.5727401248332479,
+ "window_s": 1.0,
+ "cycle_us": 513.0
+}
+滿刻度 896 mA；峰值 896 mA；99.9% 664 mA → 有 1 筆頂到滿刻度（開機或接線的突波可以忽略；正常運作中頂到才要換 0.05 Ω）；持續電流（1 秒平均最大）573 mA ≤ 656 mA，0.1 Ω 可用

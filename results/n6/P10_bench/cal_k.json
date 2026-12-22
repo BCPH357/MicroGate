@@ -1,0 +1,61 @@
+{
+ "decided": "2026-12-22 使用者決定用 k = 1.094（不再做同時錄的確認）",
+ "k": 1.094,
+ "k_fit_through_origin": 1.094,
+ "residual_mV": [
+  -0.001,
+  0.065,
+  0.024,
+  -0.105
+ ],
+ "effective_shunt_mOhm": 91.41,
+ "method": "DM-3200 200 mV 檔，探棒在分流電阻本體兩端的金屬端頭（使用者手按，沒有鱷魚夾）；板子從 flash 開機、ST-LINK 拔掉，check 排程（a5_cal1）。那次錄製時 INA226 被重置成出廠設定，沒有同時的 INA226 資料（a5_cal1、a5_meter_b4b 0 筆樣本）；INA226 數值改用同一排程另一次（a5_flashboot_check2）的同一段，以及 a5_meter_b4 排程結束後的閒置。",
+ "points": [
+  {
+   "load": "碼 7 閒置（check 第 1 段）",
+   "meter_mV": 47.4,
+   "ina_mV": 43.327,
+   "ina_src": "a5_flashboot_check2 第 1 段",
+   "ratio": 1.094
+  },
+  {
+   "load": "偵測器連續（check 第 3 段）",
+   "meter_mV": 57.2,
+   "ina_mV": 52.225,
+   "ina_src": "a5_flashboot_check2 第 3 段",
+   "ratio": 1.0953
+  },
+  {
+   "load": "每幀都跑（check 第 4 段）",
+   "meter_mV": 54.0,
+   "ina_mV": 49.337,
+   "ina_src": "a5_flashboot_check2 第 4 段",
+   "ratio": 1.0945
+  },
+  {
+   "load": "排程結束後閒置",
+   "meter_mV": 47.5,
+   "ina_mV": 43.514,
+   "ina_src": "a5_meter_b4 結束後閒置 422 s",
+   "ratio": 1.0916
+  }
+ ],
+ "cross_checks": {
+  "supply_panel": "閒置 0.46–0.47 A；435.1 mA × 1.094 = 476 mA，在面板約 ±0.02 A 內",
+  "boot_rom_state": "開電後開機 ROM 狀態：INA226 387 mA（mode 7 平均）、面板 0.41–0.42 A，比值 0.92–0.94"
+ },
+ "uncertainty": {
+  "meter": "DM-3200 200 mV 檔精度查不到官方規格；同類 2000 count 電表約 ±(0.5% + 2–5 位數)，在約 50 mV 是 ±0.9–1.6%（假設，未查證）",
+  "shunt_tolerance": "模組分流電阻公差沒標，通常 1%（假設）",
+  "not_simultaneous": "排程各段平均的重複性約 0.1–0.3%（a5_devtest2／a5_ramtest3／a5_flashboot_check2）",
+  "reading": "電表解析度 0.1 mV，約 0.2%",
+  "combined": "約 1.5–2%（取上面幾項合成的粗估）"
+ },
+ "linearity": "433–522 mA 四點比值 1.0916–1.0953，過原點擬合殘差 ≤ 0.11 mV（電表解析度內）",
+ "range_check_after_cal": "排程四段（不碰板子）1 秒平均最大 523.5 mA × 1.094 = 573 mA；INA226 讀數 52.35 mV，低於 60 mV 的門檻（0.1 Ω 可用）",
+ "v_rail_5V": {
+  "value_V": 5.01,
+  "meter": "20 V 檔（最常出現的值；讀數在 4.9x–5.0x 跳）",
+  "where": "CN8 pin 5 對 GND"
+ }
+}

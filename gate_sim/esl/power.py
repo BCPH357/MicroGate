@@ -2,9 +2,15 @@
 能量模型與論文用的能量表。
 
 資料來源：n6/esp32/n6pwr_logger（INA226 原始分流／匯流排電壓＋N6 的 3 條 GPIO 階段標記，12 位元組紀錄）。
-  功率 = 負載端匯流排電壓 × 分流電流（不用 INA226 的功率暫存器）。分流電阻值由呼叫端給（量測當天實際用的那顆）。
-  每筆樣本的分流量測時間窗 = [t − 週期, t − 週期 × VBUSCT／(VSHCT + VBUSCT)]（INA226 先量分流再量匯流排，
-  t = 轉換完成的 ALERT 時間；週期用實際 ALERT 間隔的中位數估，INA226 內部振盪器有誤差）。
+  供電走 ARDUINO VIN（2026-12-22 決定）：分流電阻串在 VIN（實驗室電源 7.2 V），板上 LDO 再降成 5 V。
+  論文的絕對值一律報 5 V 等效：功率 = 分流電流 × 5 V 軌實測電壓（電表量 CN8 pin 5 一次，v_rail_V），
+  LDO 的壓降損耗不算進去；LDO 的靜態電流會算進去（常數，落在底線）。方法之間的比例不受影響。
+  沒給 v_rail_V 時退回「負載端匯流排電壓 × 電流」（舊的 USB 供電做法，需要檢查模式的匯流排電壓）。
+  不用 INA226 的電流、功率暫存器。分流電阻值由呼叫端給（量測當天實際用的那顆）。
+  INA226 兩種模式（ESP32 的 'M5'／'M7'；標頭的 ina_mode）：
+    5 = 只轉換分流、連續（量測用）：時間窗 = [t − 週期, t]，一筆接一筆；
+    7 = 分流＋匯流排輪流（檢查用）：時間窗 = [t − 週期, t − 週期 × VBUSCT／(VSHCT + VBUSCT)]（先分流後匯流排）。
+  t = 轉換完成的 ALERT 時間；週期用實際 ALERT 間隔的中位數估（INA226 的轉換時間 588 µs 是典型值，上限 646 µs）。
   樣本屬於哪個階段：用階段標記的時間軸算每個時間窗在各個碼的佔比（occupancy）。
 
 報法（計畫書 1.4、4.6.3，2026-12-21 定案）：
@@ -24,9 +30,14 @@ import pandas as pd
 
 REC_DTYPE = np.dtype([("sync", "u1"), ("type", "u1"), ("a", "<u2"), ("t", "<u4"), ("b", "<i2"), ("c", "<u2")])
 SYNC = 0xA5
-T_SAMPLE, T_EDGE, T_STATUS, T_STALL = 1, 2, 3, 4
+T_SAMPLE, T_EDGE, T_STATUS, T_STALL, T_STATUS2, T_STATUS3 = 1, 2, 3, 4, 5, 6
 SHUNT_LSB_V = 2.5e-6
+SHUNT_FS_RAW = 32767           # 滿刻度 81.9175 mV（INA226 SBOS547C）
+# 校正係數（2026-12-22 使用者決定）：真實電流 = CAL_K × INA226 分流電壓 / 0.1 Ω。DM-3200 200 mV 檔量分流電阻本體兩端，
+# 四個電流（433–522 mA）比值 1.0916–1.0953，過原點擬合 1.094；等於有效電阻約 91.4 mΩ。來源 results/n6/P10_bench/cal_k.json
+CAL_K = 1.094
 BUS_LSB_V = 1.25e-3
+BUS_NONE = 0xFFFF              # 量測模式（只分流）沒量匯流排
 PH = dict(IDLE=0, DMA=1, GATE=2, DET=3, VIGIL_NPU=4, AUX=5, RSV=6, SYNC=7)
 # 分段標記（韌體 pwr_mark()，n6/fw/app/pwr.h）
 MARK_SYNC_US, MARK_BIT_US, MARK_NBITS, MARK_BIT0, MARK_BIT1 = 10_000, 2_000, 8, 4, 5
@@ -40,7 +51,7 @@ def parse_stream(raw: bytes) -> dict:
     buf = np.frombuffer(raw, np.uint8)
     n = len(buf)
     starts, bad, i = [], 0, 0
-    ok_type = {T_SAMPLE, T_EDGE, T_STATUS, T_STALL}
+    ok_type = {T_SAMPLE, T_EDGE, T_STATUS, T_STALL, T_STATUS2, T_STATUS3}
     while i + REC_DTYPE.itemsize <= n:
         if buf[i] == SYNC and int(buf[i + 1]) in ok_type:
             # 快速路徑：從這裡起連續對齊的紀錄一次收下
@@ -67,11 +78,15 @@ def parse_stream(raw: bytes) -> dict:
     s = df[df.type == T_SAMPLE]
     e = df[df.type == T_EDGE]
     st = df[df.type == T_STATUS]
+    s2 = df[df.type == T_STATUS2]
+    s3 = df[df.type == T_STATUS3]
     return dict(
         samples=pd.DataFrame(dict(t_us=s.t_us.to_numpy(), seq=s.a.to_numpy().astype(np.int64), shunt_raw=s.b.to_numpy().astype(np.int64),
                                   bus_raw=s.c.to_numpy().astype(np.int64))),
         edges=pd.DataFrame(dict(t_us=e.t_us.to_numpy(), code=e.a.to_numpy().astype(np.int64) & 7)),
         status=pd.DataFrame(dict(t_us=st.t_us.to_numpy(), code=st.a.to_numpy() & 7, missed=st.b.to_numpy(), dropped=st.c.to_numpy())),
+        status2=pd.DataFrame(dict(t_us=s2.t_us.to_numpy(), tx_dropped=s2.a.to_numpy(), saturated=s2.b.to_numpy(), ina_cfg=s2.c.to_numpy())),
+        status3=pd.DataFrame(dict(t_us=s3.t_us.to_numpy(), spurious=s3.a.to_numpy(), stale=s3.b.to_numpy(), reinit=s3.c.to_numpy())),
         stalls=int((df.type == T_STALL).sum()),
         bad_bytes=int(bad),
     )
@@ -89,26 +104,46 @@ def unwrap_us(t32: np.ndarray) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- 功率與時間窗
-def to_power(samples: pd.DataFrame, r_shunt_ohm: float) -> pd.DataFrame:
+def to_power(samples: pd.DataFrame, r_shunt_ohm: float, v_rail_V: float | None = None, k_cal: float = 1.0) -> pd.DataFrame:
+    """I_A = 分流電流 × k_cal（校正後）；I_ina_A = 沒校正的；V_V = INA226 量到的匯流排電壓（沒量時 NaN）；
+    P_W = I_A × v_rail_V（5 V 等效），沒給時 I_A × V_V。"""
     out = samples.copy()
-    out["I_A"] = out.shunt_raw * SHUNT_LSB_V / r_shunt_ohm
-    out["V_V"] = out.bus_raw * BUS_LSB_V
-    out["P_W"] = out.I_A * out.V_V
+    out["I_ina_A"] = out.shunt_raw * SHUNT_LSB_V / r_shunt_ohm
+    out["I_A"] = out.I_ina_A * k_cal
+    out["V_V"] = np.where(out.bus_raw.to_numpy() == BUS_NONE, np.nan, out.bus_raw * BUS_LSB_V)
+    out["P_W"] = out.I_A * (v_rail_V if v_rail_V is not None else out.V_V)
     return out
 
 
-def sample_windows(samples: pd.DataFrame, vshct_us: float, vbusct_us: float) -> tuple[np.ndarray, np.ndarray, float]:
-    """每筆樣本分流量測的時間窗 [a, b]（µs），以及估出來的轉換週期。"""
+def sample_windows(samples: pd.DataFrame, vshct_us: float, vbusct_us: float, ina_mode: int = 5) -> tuple[np.ndarray, np.ndarray, float]:
+    """每筆樣本分流量測的時間窗 [a, b]（µs），以及估出來的轉換週期。ina_mode 5 = 只分流、7 = 分流＋匯流排輪流。"""
+    assert ina_mode in (5, 7), ina_mode
     t = samples.t_us.to_numpy(np.float64)
     seq = samples.seq.to_numpy()
     d = np.diff(t)
     consec = (np.diff(seq) % 65536) == 1
-    nominal = vshct_us + vbusct_us
+    nominal = vshct_us + (vbusct_us if ina_mode == 7 else 0.0)
     good = consec & (d > 0.5 * nominal) & (d < 1.5 * nominal)
     cycle = float(np.median(d[good])) if good.any() else float(nominal)
     a = t - cycle
-    b = t - cycle * vbusct_us / nominal
+    b = t - cycle * vbusct_us / nominal if ina_mode == 7 else t.copy()
     return a, b, cycle
+
+
+def range_check(power: pd.DataFrame, r_shunt_ohm: float, window_s: float = 1.0, k_cal: float = 1.0) -> dict:
+    """量程檢查（B2，2026-12-22）：INA226 自己看有沒有頂到滿刻度，以及持續電流（window_s 秒移動平均的最大值）。
+    持續電流超過約 600 mA 就換 0.05 Ω（使用者定的門檻；0.1 Ω 的滿刻度約 819 mA）。"""
+    raw = power.shunt_raw.to_numpy()
+    I = power.I_A.to_numpy()
+    t = power.t_us.to_numpy(np.float64)
+    if len(I) == 0:
+        return {}
+    cyc = float(np.median(np.diff(t))) if len(t) > 1 else np.nan
+    k = max(1, int(round(window_s * 1e6 / cyc))) if np.isfinite(cyc) else 1
+    mov = np.convolve(I, np.ones(k) / k, mode="valid") if len(I) >= k else np.array([I.mean()])
+    return dict(n=len(I), fs_A=SHUNT_FS_RAW * SHUNT_LSB_V / r_shunt_ohm * k_cal, k_cal=k_cal, n_saturated=int((np.abs(raw) >= SHUNT_FS_RAW).sum()),
+                I_mean_A=float(I.mean()), I_max_A=float(I.max()), I_p999_A=float(np.percentile(I, 99.9)),
+                I_max_mov_A=float(mov.max()), window_s=window_s, cycle_us=cyc)
 
 
 def code_timeline(edges: pd.DataFrame, t_start: float | None = None, code0: int = 0) -> tuple[np.ndarray, np.ndarray]:
@@ -196,10 +231,11 @@ class Trace:
     info: dict
 
 
-def build_trace(raw: bytes, r_shunt_ohm: float, vshct_us: float = 588.0, vbusct_us: float = 140.0) -> Trace:
+def build_trace(raw: bytes, r_shunt_ohm: float, vshct_us: float = 588.0, vbusct_us: float = 140.0, ina_mode: int = 5,
+                v_rail_V: float | None = None, k_cal: float = 1.0) -> Trace:
     s = parse_stream(raw)
-    p = to_power(s["samples"], r_shunt_ohm)
-    a, b, cyc = sample_windows(p, vshct_us, vbusct_us)
+    p = to_power(s["samples"], r_shunt_ohm, v_rail_V, k_cal)
+    a, b, cyc = sample_windows(p, vshct_us, vbusct_us, ina_mode)
     p["a_us"], p["b_us"] = a, b
     te, c = code_timeline(s["edges"])
     occ = occupancy(te, c, a, b)
@@ -207,7 +243,13 @@ def build_trace(raw: bytes, r_shunt_ohm: float, vshct_us: float = 588.0, vbusct_
     t_end = float(p.t_us.max()) if len(p) else 0.0
     segs = segments(marks, t_end)
     st = s["status"]
-    info = dict(n_samples=len(p), n_edges=len(s["edges"]), bad_bytes=s["bad_bytes"], stalls=s["stalls"],
+    s2 = s["status2"]
+    s3 = s["status3"]
+    info = dict(n_samples=len(p), n_edges=len(s["edges"]), bad_bytes=s["bad_bytes"], stalls=s["stalls"], ina_mode=ina_mode, k_cal=k_cal,
+                v_rail_V=v_rail_V, tx_dropped_final=int(s2.tx_dropped.iloc[-1]) if len(s2) else 0,
+                saturated_final=int(s2.saturated.iloc[-1]) if len(s2) else 0,
+                spurious_alert_final=int(s3.spurious.iloc[-1]) if len(s3) else 0, stale_final=int(s3.stale.iloc[-1]) if len(s3) else 0,
+                reinit_final=int(s3.reinit.iloc[-1]) if len(s3) else 0,
                 missed_final=int(st.missed.iloc[-1]) if len(st) else 0, dropped_final=int(st.dropped.iloc[-1]) if len(st) else 0,
                 seq_gaps=int(((np.diff(p.seq.to_numpy()) % 65536) != 1).sum()) if len(p) > 1 else 0)
     return Trace(p, occ, te, c, marks, segs, cyc, info)

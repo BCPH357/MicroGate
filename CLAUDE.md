@@ -29,6 +29,8 @@
   - 所有方法沿用舊框，框不動、信心值不衰減。
 - 當機重跑要留紀錄（log 和報告都要寫）。
 - 新增或重跑實驗後，要更新 `RESEARCH_INDEX.md`（第 1、2、3、7 節）和計畫書第 0 節。
+  - 板上量測這類分很多次跑的，每跑完（或開跑）一次就更新，不等整個階段做完；使用者寫論文時靠這個檔找實驗材料。
+  - 只放在 `cache/` 的關鍵資料（排程表、錄製設定的 json 等）要複製到 `results/`，索引裡寫 `results/` 的路徑。
 
 ## 資料與隱私
 - repo 是公開的（github.com/BCPH357/MicroGate）。以下不進 git：
@@ -40,7 +42,7 @@
 ## 環境與常用指令（Windows；Git Bash 與 PowerShell 都可用）
 - Python：`.venv/Scripts/python.exe`（3.12）。PyTorch 是 CUDA 版（GPU 是 RTX 5070 Ti）；另有 onnxruntime、onnx、OpenCV。
 - 設定檔依序疊加：`-c configs/base.yaml -c configs/esl.yaml -c configs/esl_w16.yaml`（下面用 `$C` 代表）。
-- 測試：`.venv/Scripts/python.exe -m pytest -q tests`（目前 65 個）。
+- 測試：`.venv/Scripts/python.exe -m pytest -q tests`（目前 70 個）。
   - C 閘門對照用的 DLL 要先編：`PATH="/c/msys64/mingw64/bin:$PATH" bash n6/host/build.sh`；這個腳本也會交叉編譯並檢查 SIMD。
 - 論文表格與圖：`.venv/Scripts/python.exe -m gate_sim.esl.paper $C tables` → `results/esl_w16/paper/PAPER_TABLES.md`。
 - VIGIL 對照方法全流程：`bash scripts/esl/run_vigil.sh`；閘門清單改了要加 `VIGIL_RESWEEP=1`。

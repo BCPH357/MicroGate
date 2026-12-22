@@ -1,0 +1,42 @@
+{
+ "name": "b2_range_det60",
+ "port": "COM15",
+ "header": {
+  "board": "esp32s3-devkitm1",
+  "usb": "native",
+  "ina_addr": "0x44",
+  "ina_cfg": "0x401D",
+  "ina_mode": "5",
+  "ina_mask": "0x0408",
+  "mfr": "0x5449",
+  "die": "0x2260",
+  "i2c_hz": "400000",
+  "vshct_us": "588",
+  "vbusct_us": "140",
+  "avg": "1",
+  "pins_sda": "8",
+  "scl": "9",
+  "alert": "10",
+  "ph": "4,5,6",
+  "code_now": "0",
+  "line": "#N6PWR v3 board=esp32s3-devkitm1 usb=native ina_addr=0x44 ina_cfg=0x401D ina_mode=5 ina_mask=0x0408 mfr=0x5449 die=0x2260 i2c_hz=400000 vshct_us=588 vbusct_us=140 avg=1 pins_sda=8 scl=9 alert=10 ph=4,5,6 code_now=0"
+ },
+ "r_shunt_ohm": 0.1,
+ "v_rail_V": null,
+ "seconds": 110.0,
+ "bytes": 2579088,
+ "start_unix": 1797934451.865325,
+ "note": "B2 量程檢查：偵測器連續 60 s（hold kind 1），ST-LINK 接著",
+ "stream": {
+  "n_samples": 214591,
+  "n_edges": 3,
+  "bad_bytes": 0,
+  "stalls": 0,
+  "missed": 0,
+  "edge_dropped": 0,
+  "tx_dropped": 0,
+  "saturated": 0,
+  "spurious_alert": 5617,
+  "stale": 0
+ }
+}

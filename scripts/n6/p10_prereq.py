@@ -11,9 +11,15 @@
     - 和既有 E4 紀錄（results/n6/E4_logs/）比：呼叫序列逐幀、呼叫幀的框逐位元、3 次重播決策相同；
       閘門、NPU 時間和既有 E4（及 E1、E2）對照；搬影格時間、時間槽延遲另報
 
+  hold：持續負載（MODE_PWRHOLD，2026-12-22 加）：量程檢查（B2）、和電表比（B4）、量標記線電壓
+    - kind 0 = 閒置 WFI，整段固定階段碼（--code 7 = 三條線都高，用電表量 CN11 pin 4/6/7 對 GND）
+    - kind 1 = 偵測器連續跑（最重的持續負載）；kind 2 = 每幀都跑（依片段幀率，DMA＋偵測器）
+    - 同時用 scripts/n6/p10_logger.py record 錄 INA226，再用 p10_power.py range 看
+
   .venv/Scripts/python.exe scripts/n6/p10_prereq.py pwrtest
   .venv/Scripts/python.exe scripts/n6/p10_prereq.py a4 [--datasets ami vw300] [--methods ...]
-→ results/n6/P10_prereq/
+  .venv/Scripts/python.exe scripts/n6/p10_prereq.py hold --kind 1 --seconds 60 [--clip 0] [--code 0] [--tag range_det]
+→ results/n6/P10_prereq/（hold → results/n6/P10_bench/hold_<tag>.json）
 """
 from __future__ import annotations
 
@@ -38,6 +44,7 @@ from gate_sim.esl.events import all_rows  # noqa: E402
 DST = OUT / "P10_prereq"
 LOGS = DST / "E4p_logs"
 MODE_PWRTEST = 10
+MODE_PWRHOLD = 11
 P10_FLAG = 1
 HDR = struct.Struct("<8I8I8I")          # pwrtest_hdr_t：24 個 u32
 DREC = struct.Struct("<HH4Ii")          # dmatest_rec_t
@@ -199,16 +206,44 @@ def compare(ds, c, m, T, res, df, boxes, old, old_boxes) -> dict:
     )
 
 
+def hold(kind: int, seconds: int, code: int, clip: int, tag: str, build: bool = True) -> dict:
+    dst = OUT / "P10_bench"
+    dst.mkdir(parents=True, exist_ok=True)
+    if build:
+        B.build()
+    res, _ = B.run(MODE_PWRHOLD, [kind, seconds, code, clip], tag="p10_hold", timeout=seconds + 600)
+    assert res["status"] == 1, res
+    i = res["info"]
+    thz = i[8]
+    out = dict(kind=kind, kind_name=["idle_wfi", "det_continuous", "every_frame", "e5_dma_only"][kind], seconds=seconds, code=code, clip=clip,
+               ds=current_flash_ds() if kind else None, n_det=i[3], n_frames=i[4], late_max_us=i[5] / thz * 1e6,
+               late_mean_us=i[6] / thz * 1e6, dur_s=i[7] / thz, tim_hz=thz, dma_err=i[9], npu_err=i[10], fps=i[11] / 1000,
+               det_per_s=i[3] / (i[7] / thz), err=res["err"], elf_sha256=hashlib.sha256(B.ELF.read_bytes()).hexdigest())
+    (dst / f"hold_{tag}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps(out, ensure_ascii=False))
+    return out
+
+
 def main(argv=None):
+    sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("pwrtest")
+    p = sub.add_parser("hold")
+    p.add_argument("--kind", type=int, required=True, choices=[0, 1, 2])
+    p.add_argument("--seconds", type=int, default=60)
+    p.add_argument("--code", type=int, default=0)
+    p.add_argument("--clip", type=int, default=0)
+    p.add_argument("--tag", default="test")
+    p.add_argument("--no-build", action="store_true")
     p = sub.add_parser("a4")
     p.add_argument("--datasets", nargs="*", default=["ami", "vw300"])
     p.add_argument("--methods", nargs="*", default=P9.METHODS)
     a = ap.parse_args(argv)
     if a.cmd == "pwrtest":
         pwrtest()
+    elif a.cmd == "hold":
+        hold(a.kind, a.seconds, a.code, a.clip, a.tag, build=not a.no_build)
     else:
         a4(a.datasets, a.methods)
 

@@ -1,0 +1,25 @@
+{
+ "n_samples": 214591,
+ "n_edges": 3,
+ "bad_bytes": 0,
+ "stalls": 0,
+ "ina_mode": 5,
+ "v_rail_V": 5.0,
+ "tx_dropped_final": 0,
+ "saturated_final": 0,
+ "spurious_alert_final": 5617,
+ "stale_final": 0,
+ "missed_final": 0,
+ "dropped_final": 0,
+ "seq_gaps": 0,
+ "n": 214591,
+ "fs_A": 0.819175,
+ "n_saturated": 0,
+ "I_mean_A": 0.4467356641238449,
+ "I_max_A": 0.6062500000000001,
+ "I_p999_A": 0.5855250000000001,
+ "I_max_mov_A": 0.5022764109799899,
+ "window_s": 1.0,
+ "cycle_us": 513.0
+}
+滿刻度 819 mA；峰值 606 mA；99.9% 586 mA → 持續電流（1 秒平均最大）502 mA ≤ 600 mA，0.1 Ω 可用

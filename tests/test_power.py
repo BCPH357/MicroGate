@@ -30,19 +30,21 @@ def mark_edges(t0, mid):
     return ev, t
 
 
-def synth(events, t_end, P_code, seed=0, noise=0.0, t_first=1000.0):
-    """事件（時間, 碼）＋各碼功率 → INA226 樣本（時間窗平均）＋串流位元組。"""
+def synth(events, t_end, P_code, seed=0, noise=0.0, t_first=1000.0, mode=7):
+    """事件（時間, 碼）＋各碼功率 → INA226 樣本（時間窗平均）＋串流位元組。
+    mode 7 = 分流＋匯流排輪流（週期 728 µs）；mode 5 = 只分流（週期 588 µs，匯流排填 0xFFFF）。功率 = 電流 × V。"""
     rng = np.random.default_rng(seed)
     te = np.array([e[0] for e in events], float)
     cd = np.array([e[1] for e in events], int)
-    ts = np.arange(t_first + CYCLE, t_end, CYCLE)
-    a, b = ts - CYCLE, ts - CYCLE * VBUS / CYCLE
+    cyc = CYCLE if mode == 7 else VSH
+    ts = np.arange(t_first + cyc, t_end, cyc)
+    a, b = ts - cyc, (ts - cyc * VBUS / cyc) if mode == 7 else ts
     occ = pw.occupancy(te, cd, a, b)
     P = occ @ np.array([P_code.get(c, 0.0) for c in range(8)])
     P = P + rng.normal(0, noise, len(P)) if noise else P
     I = P / V
     shunt = np.round(I * R / pw.SHUNT_LSB_V).astype(int)
-    bus = int(round(V / pw.BUS_LSB_V))
+    bus = int(round(V / pw.BUS_LSB_V)) if mode == 7 else pw.BUS_NONE
     out = []
     recs = [(t, 0, i) for i, t in enumerate(ts)] + [(t, 1, c) for t, c in events]
     recs.sort(key=lambda x: (x[0], x[1]))
@@ -57,9 +59,12 @@ def synth(events, t_end, P_code, seed=0, noise=0.0, t_first=1000.0):
 
 
 def test_parse_resync_and_unwrap():
-    raw = b"#N6PWR v1 header\n" + rec(1, 0, 0xFFFFFF00, 100, 4000) + b"\x00\x13" + rec(2, 3, 0xFFFFFFF0) + rec(1, 1, 0x00000100, 101, 4001)
+    raw = (b"#N6PWR v1 header\n" + rec(1, 0, 0xFFFFFF00, 100, 4000) + b"\x00\x13" + rec(2, 3, 0xFFFFFFF0) + rec(1, 1, 0x00000100, 101, 4001)
+           + rec(5, 7, 0x00000200, 3, 0x401D) + rec(6, 250, 0x00000200, 2, 0))
     s = pw.parse_stream(raw)
     assert len(s["samples"]) == 2 and len(s["edges"]) == 1
+    assert s["status2"].tx_dropped.iloc[0] == 7 and s["status2"].saturated.iloc[0] == 3 and s["status2"].ina_cfg.iloc[0] == 0x401D
+    assert s["status3"].spurious.iloc[0] == 250 and s["status3"].stale.iloc[0] == 2
     assert s["bad_bytes"] == len(b"#N6PWR v1 header\n") + 2
     t = s["samples"].t_us.to_numpy()
     assert t[1] - t[0] == 0x200          # 跨過 32 位元回繞
@@ -108,7 +113,7 @@ P_CODE = {0: 1.00, 1: 1.10, 2: 1.20, 3: 1.60, 4: 1.0, 5: 1.05, 7: 1.0}
 def test_trace_segments_and_det_direct():
     ev, t_end, t1, t2 = schedule_events()
     raw, _ = synth(ev, t_end, P_CODE)
-    tr = pw.build_trace(raw, R, VSH, VBUS)
+    tr = pw.build_trace(raw, R, VSH, VBUS, ina_mode=7)
     assert list(tr.segs.id) == [1, 2]
     assert tr.segs.t0.iloc[0] == pytest.approx(t1) and tr.segs.t0.iloc[1] == pytest.approx(t2)
     st = pw.segment_stats(tr)
@@ -157,3 +162,48 @@ def test_frame_energy_and_kappa():
         pw.frame_energy({"diff": 10.0}, 1, {}, 0.01, 21900.0, 1.0, 25.0)
     fs = pw.floor_share(1.2, 1.6)
     assert fs["floor_share"] == pytest.approx(0.75) and fs["max_saving"] == pytest.approx(0.25)
+
+
+def test_shunt_only_mode_rail_power_and_range():
+    """量測模式（只分流，2026-12-22）：時間窗 [t − 週期, t]、週期 588 µs；功率 = 電流 × 5 V 軌實測電壓（不用匯流排）。"""
+    ev, t_end, t1, t2 = schedule_events()
+    raw, _ = synth(ev, t_end, P_CODE, mode=5)
+    v_rail = 5.0                                   # synth 用 V = 5 V 換算電流
+    tr = pw.build_trace(raw, R, VSH, VBUS, ina_mode=5, v_rail_V=v_rail)
+    assert tr.cycle_us == pytest.approx(VSH)
+    assert np.isnan(tr.power.V_V).all()
+    st = pw.segment_stats(tr)
+    assert st.P_mean.iloc[0] == pytest.approx(1.0, abs=2e-4)
+    exp = (1_000 * 1.10 + 50 * 1.20 + 22_000 * 1.60 + 50 * 1.05 + (40_000 - 23_100) * 1.00) / 40_000
+    assert st.P_mean.iloc[1] == pytest.approx(exp, abs=2e-3)
+    assert st.P_DET.iloc[1] == pytest.approx(1.60, abs=2e-4)
+    # 5 V 軌電壓不同時，功率等比例變（電流不變）
+    tr2 = pw.build_trace(raw, R, VSH, VBUS, ina_mode=5, v_rail_V=5.1)
+    assert pw.segment_stats(tr2).P_mean.iloc[1] == pytest.approx(exp * 5.1 / 5.0, abs=2e-3)
+    rc = pw.range_check(tr.power, R, window_s=1.0)
+    assert rc["n_saturated"] == 0
+    assert rc["fs_A"] == pytest.approx(0.0819175 / R)
+    assert rc["I_max_A"] == pytest.approx(1.60 / V, abs=1e-4)          # 偵測階段 22 ms ＞ 時間窗，會有完整落在裡面的樣本
+    assert exp / V < rc["I_max_mov_A"] < 1.60 / V                        # 1 秒移動平均落在平均與峰值之間
+
+
+def test_calibration_factor_scales_current_power_and_full_scale():
+    """校正係數（2026-12-22，k = 1.094）：電流、功率、量程的滿刻度都乘 k；沒校正的電流留在 I_ina_A。"""
+    ev, t_end, t1, t2 = schedule_events()
+    raw, _ = synth(ev, t_end, P_CODE, mode=5)
+    k = pw.CAL_K
+    tr0 = pw.build_trace(raw, R, VSH, VBUS, ina_mode=5, v_rail_V=5.0)
+    tr1 = pw.build_trace(raw, R, VSH, VBUS, ina_mode=5, v_rail_V=5.0, k_cal=k)
+    assert np.allclose(tr1.power.I_A, tr0.power.I_A * k) and np.allclose(tr1.power.I_ina_A, tr0.power.I_A)
+    s0, s1 = pw.segment_stats(tr0), pw.segment_stats(tr1)
+    assert s1.P_mean.iloc[1] == pytest.approx(s0.P_mean.iloc[1] * k, rel=1e-9)
+    assert s1.P_DET.iloc[1] == pytest.approx(s0.P_DET.iloc[1] * k, rel=1e-9)
+    rc = pw.range_check(tr1.power, R, k_cal=k)
+    assert rc["fs_A"] == pytest.approx(0.0819175 / R * k) and rc["k_cal"] == k
+    assert tr1.info["k_cal"] == k
+
+
+def test_range_check_counts_saturation():
+    p = pd.DataFrame(dict(t_us=np.arange(10) * 588.0, shunt_raw=[100] * 7 + [32767, 32767, -32768]))
+    p["I_A"] = p.shunt_raw * pw.SHUNT_LSB_V / R
+    assert pw.range_check(p, R)["n_saturated"] == 3

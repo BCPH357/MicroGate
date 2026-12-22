@@ -76,6 +76,36 @@ $(BUILD)/bench.elf: $(ST_OBJ) $(APP_OBJ) $(GATE_OBJ) $(ASM_OBJ)
 $(BUILD)/gates_fw.dis: $(GATE_OBJ) $(APP_OBJ)
 	$(OBJDUMP) -d $^ > $@
 
+# ---- 從 flash 開機的 FSBL（P10 A5）：開機 ROM 載入到 0x34180400；只初始化 NOR、把量測韌體複製到 AXISRAM1 再跳過去 ----
+OBJCOPY = $(GCC_PATH)/arm-none-eabi-objcopy
+FSBL_BUILD := $(ROOT)/cache/n6_build/fsbl
+FSBL_SRC := boot/fsbl.c $(DRV)/CMSIS/Device/ST/STM32N6xx/Source/Templates/system_stm32n6xx_fsbl.c \
+  $(addprefix $(HAL)/Src/stm32n6xx_hal,.c _cortex.c _dma.c _dma_ex.c _gpio.c _pwr.c _pwr_ex.c _rcc.c _rcc_ex.c _xspi.c) \
+  $(BSP)/STM32N6570-DK/stm32n6570_discovery_xspi.c $(BSP)/Components/mx66uw1g45g/mx66uw1g45g.c $(BSP)/Components/aps256xx/aps256xx.c
+FSBL_DEFS := -DSTM32N657xx -DUSE_FULL_LL_DRIVER -DUSE_STM32N6570_DK -DSTM32N6570_DK_REV=STM32N6570_DK_C01
+CF_FSBL := -std=c11 $(MCU) $(FSBL_DEFS) $(INCS) -Os -g3 -Wall -fdata-sections -ffunction-sections
+fobj = $(FSBL_BUILD)/$(notdir $(basename $(1))).o
+FSBL_OBJ := $(foreach s,$(FSBL_SRC),$(call fobj,$(s)))
+define frule
+$(call fobj,$(1)): $(1) app/boot_img.h app/bench.h Makefile boot/fsbl.ld
+	@mkdir -p $$(dir $$@)
+	$(CC) -c $(CF_FSBL) $$< -o $$@
+endef
+$(foreach s,$(FSBL_SRC),$(eval $(call frule,$(s))))
+
+fsbl: $(FSBL_BUILD)/fsbl.bin
+$(FSBL_BUILD)/fsbl.elf: $(FSBL_OBJ) boot/fsbl.ld
+	$(CC) $(FSBL_OBJ) $(MCU) -specs=nano.specs -nostartfiles -Tboot/fsbl.ld -Wl,--gc-sections -Wl,-Map=$(FSBL_BUILD)/fsbl.map \
+	  -Wl,--print-memory-usage -lc -lnosys -o $@
+	$(SIZE) $@
+$(FSBL_BUILD)/fsbl.bin: $(FSBL_BUILD)/fsbl.elf
+	$(OBJCOPY) -O binary $< $@
+$(BUILD)/bench.bin: $(BUILD)/bench.elf
+	$(OBJCOPY) -O binary $< $@
+appbin: $(BUILD)/bench.bin
+
+.PHONY: all clean fsbl appbin
+
 clean:
 	rm -rf $(BUILD)
 .PHONY: all clean

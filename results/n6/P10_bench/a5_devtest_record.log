@@ -1,0 +1,2 @@
+#N6PWR v3 board=esp32s3-devkitm1 usb=native ina_addr=0x44 ina_cfg=0x401D ina_mode=5 ina_mask=0x0408 mfr=0x5449 die=0x2260 i2c_hz=400000 vshct_us=588 vbusct_us=140 avg=1 pins_sda=8 scl=9 alert=10 ph=4,5,6 code_now=0
+C:\n6_face\cache\n6_power\raw\a5_devtest.bin：2594184 位元組（約 1954 樣本/秒）；{"n_samples": 214923, "n_edges": 926, "bad_bytes": 0, "stalls": 0, "missed": 0, "edge_dropped": 0, "tx_dropped": 0, "saturated": 0, "spurious_alert": 5255, "stale": 0}

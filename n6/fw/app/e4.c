@@ -3,6 +3,8 @@
  *   args[2] 重播次數；args[3] 1 = 依原生幀率排時間槽；args[4] 每段最多幾幀（0 = 全部）
  *   args[5] bit0 = P10 路徑（計畫書 4.6.0）：DMA 搬影格（CPU WFI 等傳完）、TIM2 比較中斷喚醒時間槽、量測期間暫停 SysTick、
  *           GPIO 階段標記。0 = P6–P9 原本的路徑（CPU 複製、SysTick 1 kHz 喚醒的 WFI），完全不變。
+ *           bit1 = 功率量測（2026-12-22）：每幀紀錄都寫在同一格（覆蓋，不累積），每幀做的事不變，n_rep × 幀數不受結果區大小限制；
+ *           呼叫次數、最大時間槽延遲另外記在 info[9..11]。
  *   payload：policy_cfg_t（48 B）；orb_ncc 另接每幀 PC 呼叫序列 called[T]、reason[T]（u8）
  * 每幀紀錄：原因、時間槽延遲、搬影格、閘門、NPU 三階段、關鍵幀處理，以及呼叫幀的偵測框；
  * P10 路徑另外用 TIM2（10 MHz）記錄時間槽延遲與搬影格時間（跨 WFI 的時間不能靠 DWT，見 pwr.h）。 */
@@ -29,18 +31,19 @@ void run_e4(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out)
     if (clip_get(cmd->args[0], &cl) != 0) { res->status = 0xE401; return; }
     int method = cmd->args[1], nrep = cmd->args[2] > 0 ? cmd->args[2] : 1, pace = cmd->args[3];
     int nf = (cmd->args[4] > 0 && cmd->args[4] < (int)cl.n_frames) ? cmd->args[4] : (int)cl.n_frames;
-    int p10 = cmd->args[5] & 1;
+    int p10 = cmd->args[5] & 1, norec = (cmd->args[5] >> 1) & 1;
     const uint8_t *pl = BENCH_IN + sizeof(bench_cmd_t);
     policy_cfg_t pc;
     memcpy(&pc, pl, sizeof(pc));
     const uint8_t *pc_called = pl + 48, *pc_reason = pl + 48 + cl.n_frames;
     if (sizeof(policy_cfg_t) != 48) { res->status = 0xE402; return; }
-    if ((size_t)nrep * (size_t)nf * sizeof(e4_rec_t) > BENCH_OUT_SZ - sizeof(bench_res_t)) { res->status = 0xE403; return; }
+    if (!norec && (size_t)nrep * (size_t)nf * sizeof(e4_rec_t) > BENCH_OUT_SZ - sizeof(bench_res_t)) { res->status = 0xE403; return; }
 
     e4_rec_t *rec = (e4_rec_t *)out;
     uint64_t period = (uint64_t)res->cpu_hz * 1000u / cl.fps_milli;
     uint64_t thz = tim_hz();
     int nr = 0, err = 0, dma_err = 0;
+    uint32_t n_calls = 0, n_frames_run = 0, tim_late_max = 0;
     if (p10)
         pwr_begin();
     for (int rep = 0; rep < nrep; rep++) {
@@ -50,7 +53,7 @@ void run_e4(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out)
         uint64_t t0 = now64() + (uint64_t)res->cpu_hz / 100u;   /* 10 ms 後開始第一個時間槽 */
         uint64_t tt0 = tnow() + thz / 100u;
         for (int k = 0; k < nf; k++) {
-            e4_rec_t *r = &rec[nr++];
+            e4_rec_t *r = norec ? &rec[0] : &rec[nr++];
             memset(r, 0, sizeof(*r));
             r->frame = (uint16_t)k;
             r->rep = (uint8_t)rep;
@@ -63,6 +66,7 @@ void run_e4(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out)
                     tim_wait_until(tslot);
                 uint64_t ts = tnow();
                 r->tim_late = pace ? (uint32_t)(ts - tslot) : 0;
+                if (r->tim_late > tim_late_max) tim_late_max = r->tim_late;
                 phase(PH_DMA);
                 c0 = cyc();
                 if (dma_frame_load(&cl, k) != 0)
@@ -97,7 +101,9 @@ void run_e4(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out)
             r->w_lk_iters = ow.lk_iters;
             r->w_lk_pts = ow.lk_pts;
             r->w_pyr_px = ow.pyr_px;
+            n_frames_run++;
             if (why) {
+                n_calls++;
                 if (p10)
                     phase(PH_DET);
                 uint32_t a0 = cyc();
@@ -126,6 +132,8 @@ void run_e4(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out)
         phase(PH_IDLE);
         pwr_end();
     }
+    if (norec)
+        nr = 1;
     res->n_rec = nr;
     res->rec_bytes = sizeof(e4_rec_t);
     res->err = err + (method != 9 ? pol.err : 0) + dma_err;
@@ -138,6 +146,9 @@ void run_e4(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out)
     res->info[6] = (uint32_t)thz;
     res->info[7] = (uint32_t)cmd->args[5];
     res->info[8] = (uint32_t)dma_err;
+    res->info[9] = n_calls;
+    res->info[10] = n_frames_run;
+    res->info[11] = tim_late_max;
     res->bytes = (uint32_t)((size_t)nr * sizeof(e4_rec_t));
     res->status = 1;
 }

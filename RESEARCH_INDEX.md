@@ -34,7 +34,7 @@
 | 記憶體讀取量、常駐記憶體 | `results/n6/E2_gates.md`（實測讀取量）、`results/n6/E2/resident.json`、`results/esl_w16/step5_read_volume.csv`（公式） | 主 |
 | 限制與討論 | `docs/acceptance/censusA_main.md` 第 7 節；`docs/acceptance/P6_P9.md`「注意事項」；ChokePoint 小臉的結果（補） | 主／補 |
 | 學習式閘門對照（VIGIL）、跨資料集、「硬體免費縮圖」敏感度 | `docs/acceptance/vigil_baseline.md`（結論）；`results/esl_w16/vigil/VIGIL.md`（完整表）；板上 `results/n6/E2_vigil.md` | 主（敏感度不放正文） |
-| 功率、能量、電池壽命 | 還沒量；量測前置已完成（`docs/acceptance/P10_prereq.md`，第 7 節） | 缺 |
+| 功率、能量、電池壽命 | 還沒量正式項目；量測前置、量測系統上板、從 flash 開機、電流校正係數 k = 1.094 已完成（`docs/acceptance/P10_prereq.md`、`P10_bench.md`，第 7 節） | 缺 |
 
 ---
 
@@ -54,6 +54,8 @@
 | 10 | 2026-12-12 | census A 主方法的正文補充（計畫書 S1–S6） | 目標 ≥ 0.95 時 census A 每幀時間最低（相對 fixed 少 24–51%）；目標 0.90 時 fixed 較便宜 | `docs/acceptance/censusA_main.md`、`results/esl_w16/paper/` | 主 |
 | 11 | 2026-12-14 | VIGIL 對照方法（計畫書 4.7.4、P13）：重現學習式閘門（兩個版本、3 個 seed）、跨資料集、硬體免費縮圖敏感度、板上單次成本 | 同品質下 VIGIL 呼叫率不比 census A 低（高目標時比 fixed 還高），每幀 3.6–10.7 ms（census A 1.0–1.8 ms）；板上閘門每幀 2.2 ms；跨資料集掉得比 census 多。免費縮圖情境下 frame_diff 追上 census（AMI 0.98 少 5%） | `docs/acceptance/vigil_baseline.md`、`results/esl_w16/vigil/`、`results/n6/E2_vigil.md` | 主 |
 | 12 | 2026-12-21 | P10 功率前置（計畫書 4.6.0）：論文主張與能量報法定案；GPIO 階段標記、DMA 搬影格、TIM2 每幀喚醒；決策一致性；UM3300 供電路徑；ESP32-S3 讀取程式；PC 功率分析程式 | 新路徑重跑 E4 36 組，呼叫序列 0 幀不同、框逐位元相同；DMA 搬一幀 1.06／0.76 ms（CPU 複製 2.00／1.40 ms）；時間槽延遲 ≤ 0.5 µs。還沒量功率 | `docs/acceptance/P10_prereq.md`、`results/n6/P10_prereq/` | 主（量測前置） |
+| 13 | 2026-12-22 | P10 量測系統上板與從 flash 開機（計畫書 4.6.0–4.6.1）：ESP32＋INA226 實機錄製；B2 量程；標記線電壓；和電表對照；5 V 軌；FSBL＋量測排程（A5） | 從 flash 開機成功（FSBL 0.64 s，檢查用排程 4 段完整）；0.1 Ω 可用（校正後 1 秒平均最大 573 mA）；INA226 只讀到分流電阻電壓的 91.4% → 校正係數 k = 1.094（使用者決定）；5 V 軌 5.01 V；接著 ST-LINK 時 VIN 電流少 22–25 mA，正式數據不接 ST-LINK。還沒量 E5–E7 | `docs/acceptance/P10_bench.md`、`results/n6/P10_bench/` | 主（量測系統） |
+| 14 | 2026-12-22 晚上 | 周邊狀態（LCD、背光關，韌體 `periph_off()`）檢查；E5–E7 正式量測的韌體與排程（E4 功率量測旗標、底線模式、排程 128 段）＋功能測試；**300-VW 的 E5–E7 正式量測開始**（20:31 起，約 3 小時） | periph_off 前後閒置電流相同（背光原本就暗）；有一次開電後 7 分鐘電流爬升 1.3%（觀察，未驗證原因）；功能測試 29 段全部成功、呼叫次數和 A4 板上紀錄全部相同、30 個分段標記都解得出來。正式量測進行中，暖機時斷電重開一次（電源線接觸），排程從頭重跑 | `docs/acceptance/P10_bench.md`（「之後補的」一節）、`results/n6/P10_bench/`、`results/n6/E5_E7/` | 主（量測進行中） |
 
 ---
 
@@ -139,6 +141,8 @@
 | E2 補充：VIGIL 閘門 | 板上單次成本（縮圖、組輸入、NPU、線性層）、16×16 差分只比對、Statues 縮圖後；板上 vs PC 比對；反組譯 | `E2_vigil.md/.csv` | `E2_vigil/<ds>_c<k>.csv`（逐幀）、`_q.npy`（NPU 輸出）、`checks.csv`、`disasm_check.txt`、`vigil_generate_report.txt`、`model.json` |
 | P5 重播片段 | 自動挑片段、flash 映像、PC 參考序列 | `P5_clips.md`；census A 代表性：`P5_census_A.md` | `P5_clips.csv`、`P5_clips_summary.json`、`P5_reference/*.npz`、`P5_flash/*.json`（映像格式與 sha256） |
 | P10 前置（2026-12-21） | 自我測試（TIM2、GPIO 讀回、時間槽、DMA vs CPU 複製）；P10 路徑重跑 E4 和 P9 紀錄逐幀比 | `docs/acceptance/P10_prereq.md` | `P10_prereq/pwrtest_*.json`、`pwrtest_dma_*.csv`、`A4_check.csv`、`E4p_logs/`、`a4_run.log` |
+| P10 量測系統上板（2026-12-22） | 檢查用排程（碼 7 閒置、閒置、偵測器連續、每幀都跑）的各段電流與功率（已乘 k、× 5.01 V）；量程；電表對照與校正係數 | `docs/acceptance/P10_bench.md` | `P10_bench/cal_k.json`、`b4_meter_compare.json`、`a5_flashboot_check2_segments.csv`（不接 ST-LINK）、`a5_devtest2_segments.csv`、`a5_ramtest3_segments.csv`（接著 ST-LINK）、`*_range.txt`、`*_record.json`、`hold_*.json`、`drift_periph_off.json`（開電後漂移的觀察）、`a5_periph_off_segments.csv`、`a5_e57test_devtest.txt`（E5–E7 功能測試每段狀態與呼叫次數） |
+| E5–E7 正式量測（進行中，2026-12-22 起） | 底線、fixed 掃呼叫比例、census A／frame_diff＋逾時／orb_ncc 的整板功率（計畫書 4.6.2–4.6.3）。300-VW 第 1 次 20:31–23:41 錄製中；AMI 還沒量 | （分析完成後寫 `results/n6/E5_E7_power.md`） | 排程表（每段編號 → 輪次、模式、片段、cfg、PC 參考呼叫次數）`E5_E7/sched_e57_vw300.json`、`sched_e57_ami.json`、`sched_e57test_vw300.json`；原始錄製 `cache/n6_power/raw/e57_vw300_run1.bin`（不進 git） |
 | 測試紀錄 | | `P1_P5_tests.log`、`P6_P9_tests.log`、`censusA_tests.log`、`P10_prereq/tests.log` | |
 
 ### 2.5 早期但寫研究歷程可能會用到的數據
@@ -206,9 +210,9 @@
 | 閘門 C 程式（板上與 PC 共用） | `n6/gates/`（說明 `n6/gates/README.md`）；PC 對照 DLL：`n6/host/build.sh` |
 | 板上量測韌體與主機端 | `n6/fw/`（說明 `n6/fw/README.md`；P10 前置在 `app/pwr.c` 與 README 第 3 節）、`scripts/n6/n6_bench.py`、`n6_common.py` |
 | 各階段腳本 | `scripts/n6/p4_gate_check.py`、`p5_clips.py`、`p5_census_A.py`、`p6_e0_validate.py`、`p7_e1.py`、`p8_e2.py`、`p9_e4.py`、`p9_report.py`、`p10_prereq.py` |
-| P10 功率（量測與分析） | ESP32-S3 讀取程式 `n6/esp32/n6pwr_logger/`；錄製 `scripts/n6/p10_logger.py`（原始檔在 `cache/n6_power/raw/`，不進 git）；分析 `gate_sim/esl/power.py`、`scripts/n6/p10_power.py` |
+| P10 功率（量測與分析） | 接線對照表 `n6/esp32/README.md`；ESP32-S3-DevKitM-1 讀取程式 `n6/esp32/n6pwr_logger/`；持續負載 `scripts/n6/p10_prereq.py hold`（韌體 MODE_PWRHOLD）；從 flash 開機與排程 `scripts/n6/p10_boot.py`（排程：`check`、`e57_<ds>` 正式 E5–E7、`e57test_<ds>` 功能測試；FSBL `n6/fw/boot/`、排程 `n6/fw/app/sched.c`、格式 `boot_img.h`）；錄製 `scripts/n6/p10_logger.py`（原始檔在 `cache/n6_power/raw/`，不進 git）；分析 `gate_sim/esl/power.py`（電流校正係數 `CAL_K = 1.094`）、`scripts/n6/p10_power.py` |
 | 偵測器匯出與編譯 | `scripts/export_yolov8n_face.py`、`scripts/stedgeai_bench.py`、`scripts/yolo_face_sanity.py`、`scripts/extract_calib_frames.py` |
-| 測試 | `tests/`（目前 65 個全過，含 `test_vigil.py`、`test_power.py`） |
+| 測試 | `tests/`（目前 70 個全過，含 `test_vigil.py`、`test_power.py`、`test_boot_img.py`） |
 | 早期 PC 模擬（BlazeFace） | `gate_sim/run.py`、`gate_sim/report.py`、`gate_sim/segment_split.py` 等；說明見 `README.md` |
 
 各結果的重跑指令寫在各階段報告的「重跑」一節：`docs/acceptance/P6_P9.md`、`docs/acceptance/censusA_main.md` 第 11 節、`README.md`。
@@ -232,8 +236,8 @@
 
 | 項目 | 狀態 | 備註 |
 |---|---|---|
-| 功率與能量（計畫書 P10：E5–E7、閘門能量、每次偵測能量、待機功耗） | 進行中（前置 A1–A4 完成，2026-12-21） | INA226 已到，ESP32-S3、電表待定。前置完成的部分見 `docs/acceptance/P10_prereq.md`（GPIO 標記、DMA 搬影格、TIM2 每幀喚醒、決策一致性、ESP32 讀取程式、分析程式）；還沒做：從 flash 開機（要撥開機開關）、量測排程、量測本身。論文主張與報法 2026-12-21 定案（計畫書 1.1、4.6.3）：相對每幀都跑說省電，不主張比 fixed 省電；能量表兩欄（整板、扣掉底線）；偵測器每次能量用 fixed 掃呼叫比例線性擬合 |
-| 能量版的主表（整板／扣掉底線兩欄）、Pareto（F1 對每幀能量，含 fixed）、表 III「每次能量」欄 | 缺 | 有功率數據後，用同一份成本模型換成能量。空畫面比例圖維持時間版，不做能量版（2026-12-21 決定） |
+| 功率與能量（計畫書 P10：E5–E7、閘門能量、每次偵測能量、待機功耗） | 進行中（前置 A1–A4 完成，2026-12-21；量測系統上板、從 flash 開機、校正係數完成，2026-12-22） | INA226、ESP32-S3-DevKitM-1、電表都到了。2026-12-22 決定（計畫書 1.4）：供電走 VIN（7.2 V、限流 0.8 A），絕對值報 5 V 等效；量程用 INA226 自己檢查；電表只做一次對照；長迴圈扣同一段 WFI。前置完成的部分見 `docs/acceptance/P10_prereq.md`（GPIO 標記、DMA 搬影格、TIM2 每幀喚醒、決策一致性、ESP32 讀取程式、分析程式）；2026-12-22 上板（`docs/acceptance/P10_bench.md`）：從 flash 開機完成、0.1 Ω 可用、電流校正係數 k = 1.094、5 V 軌 5.01 V、正式數據不接 ST-LINK。2026-12-22 晚上：E5–E7 正式排程完成、功能測試通過，300-VW 第 1 次正式量測 20:31 開始。還沒做：300-VW 的閘門長迴圈（韌體還沒寫）、VIGIL 閘門長迴圈（fw_vigil 要加功率支援）、AMI 的 E5–E7＋16×16 差分抽查（要重燒片段）、分析。2026-12-22 晚上定案（計畫書 1.4）：k 的系統誤差報 ±1%；LCD、背光關、相機拔掉（韌體 `periph_off()`）；閘門長迴圈只在一個資料集量、每幀都跑 = fixed 1/1；主表能量用實測常數＋成本模型；Statues、kalman、VIGIL 放進能量表和 Pareto 加註；Pareto 一張圖兩個子圖（整板／扣掉底線）。論文主張與報法 2026-12-21 定案（計畫書 1.1、4.6.3）：相對每幀都跑說省電，不主張比 fixed 省電；能量表兩欄（整板、扣掉底線）；偵測器每次能量用 fixed 掃呼叫比例線性擬合 |
+| 能量版的主表（整板／扣掉底線兩欄；Statues、kalman、VIGIL 加註「模型算出、沒有板上驗證點」）、Pareto（F1 對每幀能量，含 fixed；一張圖兩個子圖：整板／扣掉底線）、表 III「每次能量」欄 | 缺 | 有功率數據後，用同一份成本模型換成能量。空畫面比例圖維持時間版，不做能量版（2026-12-21 決定） |
 | 電池壽命或工作週期推估 | 缺 | 依賴功率 |
 | 對齊分析（P11，選配） | 缺 | 框過期時 census 觸發的機率 vs 框還準時誤觸發的機率 |
 | IoT-J 版結果總表（P12） | 缺 | 計畫寫 `results/n6/N6_RESULTS.md`；目前最接近的是 `results/esl_w16/paper/PAPER_TABLES.md` |

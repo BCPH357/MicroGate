@@ -1,0 +1,20 @@
+{
+ "kind": 0,
+ "kind_name": "idle_wfi",
+ "seconds": 3,
+ "code": 7,
+ "clip": 0,
+ "ds": null,
+ "n_det": 0,
+ "n_frames": 0,
+ "late_max_us": 0.0,
+ "late_mean_us": 0.0,
+ "dur_s": 2.9900005,
+ "tim_hz": 10000000,
+ "dma_err": 0,
+ "npu_err": 0,
+ "fps": 0.0,
+ "det_per_s": 0.0,
+ "err": 0,
+ "elf_sha256": "a1401f5bfe67a47ca9748d2d1ed4e069897568aea65db449f1bdeda32b2c5b2d"
+}

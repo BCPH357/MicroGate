@@ -31,6 +31,22 @@ void pwr_gpio_init(void)
     phase(PH_IDLE);
 }
 
+/* 周邊狀態（2026-12-22 使用者定：LCD 和背光全程關閉、相機模組拔掉）。韌體從不初始化 LTDC、DCMIPP、CSI；
+ * LCD 的兩支控制腳重置後是高阻抗、狀態看板上的上下拉（UM3300 沒寫），所以主動拉低：
+ * PQ3 = LCD_ON/OFF、PQ6 = LCD_BL_CTRL（UM3300 Table 16／24；ST 範例 DCMIPP_ContinuousMode 拉高 = LCD 開、背光 100%） */
+void periph_off(void)
+{
+    __HAL_RCC_GPIOQ_CLK_ENABLE();
+    GPIOQ->BSRR = (uint32_t)(GPIO_PIN_3 | GPIO_PIN_6) << 16;   /* 先寫低，再設成輸出，避免設定瞬間拉高 */
+    GPIO_InitTypeDef g;
+    memset(&g, 0, sizeof(g));
+    g.Pin = GPIO_PIN_3 | GPIO_PIN_6;
+    g.Mode = GPIO_MODE_OUTPUT_PP;
+    g.Pull = GPIO_NOPULL;
+    g.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(GPIOQ, &g);
+}
+
 uint32_t pwr_gpio_read(void)
 {
     uint32_t idr = PH_PORT->IDR;
@@ -323,5 +339,90 @@ void run_pwrtest(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out)
     res->bytes = (uint32_t)(sizeof(pwrtest_hdr_t) + (size_t)n * sizeof(dmatest_rec_t));
     res->info[0] = sizeof(pwrtest_hdr_t);
     res->err = dma_errors();
+    res->status = 1;
+}
+
+/* ---------------- 持續負載（MODE_PWRHOLD，說明見 pwr.h） ---------------- */
+void run_pwrhold(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out)
+{
+    (void)out;
+    int kind = cmd->args[0];
+    int sec = cmd->args[1];
+    uint32_t code = (uint32_t)cmd->args[2] & 7u;
+    clip_t cl;
+    if (kind < 0 || kind > 3 || sec < 1 || sec > 600) { res->status = 0xB101; return; }
+    if (kind != 0 && clip_get(cmd->args[3], &cl) != 0) { res->status = 0xB102; return; }
+    uint64_t thz = tim_hz();
+    uint32_t n_det = 0, n_frames = 0, npu_err = 0, dma_err = 0, late_max = 0;
+    uint64_t late_sum = 0;
+    dets_t d;
+    if (kind != 0) {
+        frame_prepare_pad();
+        if (kind == 1 && dma_frame_load(&cl, 0) != 0)
+            dma_err++;
+    }
+    pwr_begin();
+    uint64_t t0 = tnow() + thz / 100u;
+    uint64_t tend = t0 + (uint64_t)sec * thz;
+    if (kind == 0) {
+        phase(code);
+        for (uint64_t t = t0; t < tend; t += thz / 100u) {   /* 每 10 ms 喚醒一次（now64() 每 < 5 s 要呼叫一次） */
+            tim_wait_until(t);
+            now64();
+        }
+    } else if (kind == 1) {
+        tim_wait_until(t0);
+        while (tnow() < tend) {
+            phase(PH_DET);
+            npu_stage_a();
+            if (npu_stage_b() != 0) npu_err++;
+            npu_stage_c(&d);
+            phase(PH_AUX);
+            n_det++;
+            now64();
+        }
+    } else {
+        for (uint32_t k = 0;; k++) {
+            uint64_t tslot = t0 + (uint64_t)k * thz * 1000u / cl.fps_milli;
+            if (tslot >= tend)
+                break;
+            phase(PH_IDLE);
+            tim_wait_until(tslot);
+            uint32_t late = (uint32_t)(tnow() - tslot);
+            late_sum += late;
+            if (late > late_max) late_max = late;
+            phase(PH_DMA);
+            if (dma_frame_load(&cl, (int)(k % cl.n_frames)) != 0)
+                dma_err++;
+            if (kind == 2) {                  /* 類型 3（E5 底線）：只照幀率搬影格，不處理 */
+                phase(PH_DET);
+                npu_stage_a();
+                if (npu_stage_b() != 0) npu_err++;
+                npu_stage_c(&d);
+                n_det++;
+            }
+            phase(PH_AUX);
+            n_frames++;
+            now64();
+        }
+    }
+    uint64_t t1 = tnow();
+    phase(PH_IDLE);
+    pwr_end();
+    res->n_rec = 0;
+    res->bytes = 0;
+    res->info[0] = (uint32_t)kind;
+    res->info[1] = (uint32_t)sec;
+    res->info[2] = code;
+    res->info[3] = n_det;
+    res->info[4] = n_frames;
+    res->info[5] = late_max;
+    res->info[6] = n_frames ? (uint32_t)(late_sum / n_frames) : 0;
+    res->info[7] = (uint32_t)(t1 - t0);
+    res->info[8] = (uint32_t)thz;
+    res->info[9] = dma_err;
+    res->info[10] = npu_err;
+    res->info[11] = kind ? cl.fps_milli : 0;
+    res->err = npu_err + dma_err;
     res->status = 1;
 }

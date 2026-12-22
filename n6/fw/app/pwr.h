@@ -54,7 +54,21 @@ void pwr_end(void);
 #define MARK_SYNC_US 10000u
 #define MARK_BIT_US 2000u
 void pwr_mark(uint8_t id);
+void periph_off(void);                     /* LCD 顯示、背光關掉（PQ3、PQ6 拉低）；所有模式開機時都呼叫 */
+
+/* P10 A5：照 flash 0x700F0000 的排程依序跑（boot_img.h）；每段前 pwr_mark(id)，最後 pwr_mark(255)。
+ * 每段的結果表頭存在 BENCH_IN + SCHED_LOG_OFF；跑完也複製到 out（除錯器模式可以讀回）。 */
+void run_sched(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out);
 
 void run_pwrtest(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out);
+
+/* MODE_PWRHOLD（11）：持續負載，給量程檢查（B2）、和電表比（B4）、量標記線電壓用。除錯器連著也能跑（供電走 VIN，和除錯器無關）。
+ *   args[0] kind：0 = 閒置（WFI，TIM2 每 10 ms 喚醒一次），整段固定階段碼 args[2]（7 = 三條線都高，量電壓用）；
+ *                 1 = 偵測器連續跑（NPU 一直忙；輸入是片段第 0 幀，只搬一次）：最重的持續負載，量程檢查用；
+ *                 2 = 每幀都跑（依片段幀率，每幀 DMA 搬影格＋偵測器）：量測模式裡最重的；
+ *                 3 = E5 底線（2026-12-22）：依片段幀率每幀 DMA 搬影格，不處理（CPU 其餘時間 WFI）。
+ *   args[1] 秒數（1–600）；args[3] 片段序號（kind 1、2、3）。
+ *   info：kind、秒數、碼、偵測次數、幀數、時間槽最大／平均延遲（TIM2 tick）、實際時長（tick）、TIM2 頻率、DMA 錯誤、NPU 錯誤、幀率×1000 */
+void run_pwrhold(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out);
 
 #endif

@@ -1,0 +1,20 @@
+{
+ "kind": 1,
+ "kind_name": "det_continuous",
+ "seconds": 60,
+ "code": 0,
+ "clip": 0,
+ "ds": "vw300",
+ "n_det": 2740,
+ "n_frames": 0,
+ "late_max_us": 0.0,
+ "late_mean_us": 0.0,
+ "dur_s": 60.0035747,
+ "tim_hz": 10000000,
+ "dma_err": 0,
+ "npu_err": 0,
+ "fps": 29.97,
+ "det_per_s": 45.66394608486551,
+ "err": 0,
+ "elf_sha256": "a1401f5bfe67a47ca9748d2d1ed4e069897568aea65db449f1bdeda32b2c5b2d"
+}

@@ -1,0 +1,33 @@
+{
+ "note": "B4 和電表比（2026-12-22）：板子從 flash 開機、ST-LINK 拔掉；排程結束後穩定閒置。INA226 只量分流（mode 5）。",
+ "recording": "cache/n6_power/raw/a5_meter_b4.bin",
+ "ina_idle_window_s": 422.1,
+ "ina_idle_n": 823271,
+ "ina_idle_shunt_mV": 43.514,
+ "ina_idle_shunt_sd_mV": 0.315,
+ "ina_idle_I_mA_at_0p1ohm": 435.1,
+ "reboots_in_recording": 0,
+ "user_readings": {
+  "shunt_200mV_range_mV": 47.6,
+  "shunt_probe": "分流電阻兩端（使用者回報）",
+  "supply_panel_A": "0.46–0.47",
+  "rail_5V_20V_range_V": 5.01,
+  "rail_5V_note": "讀數在 4.9x–5.0x 跳，最常出現 5.01",
+  "earlier_shunt_readings_mV": [
+   {
+    "v": 45,
+    "when": "a5_flashboot_check 第 1 段（INA226 43.4 mV）",
+    "probe": "未記錄"
+   },
+   {
+    "v": 51.3,
+    "when": "a5_meter_b4，時間未記錄",
+    "probe": "未記錄"
+   }
+  ]
+ },
+ "ratio_ina_over_panel": {
+  "boot_rom_stlink": "387 mA / 0.41–0.42 A（mode 7 平均）",
+  "idle_flashboot": "435 mA / 0.46–0.47 A"
+ }
+}

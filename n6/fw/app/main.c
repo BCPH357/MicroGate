@@ -46,6 +46,7 @@ static void system_setup(void)
 int main(void)
 {
     system_setup();
+    periph_off();                         /* LCD、背光關掉（2026-12-22；韌體本來就不初始化 LCD、相機） */
     prof_init();
     pwr_gpio_init();                      /* P10 前置：階段標記、TIM2、DMA（舊的 E1／E2／E4 路徑不會用到） */
     tim_init();
@@ -75,6 +76,8 @@ int main(void)
             case MODE_E4: run_e4(&cmd, res, out); break;
             case MODE_PING: res->status = 1; break;
             case MODE_PWRTEST: run_pwrtest(&cmd, res, out); break;
+            case MODE_PWRHOLD: run_pwrhold(&cmd, res, out); break;
+            case MODE_SCHED: run_sched(&cmd, res, out); break;   /* 從 flash 開機時 FSBL 寫入這個命令 */
             default: res->status = 0xBAD2; break;
             }
         }
