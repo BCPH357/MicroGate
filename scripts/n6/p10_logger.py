@@ -46,7 +46,12 @@ def open_port(port: str | None, baud: int):
     s.rts = False
     s.open()
     s.write(b"X")
-    time.sleep(0.3)
+    # 上一個錄製被強制結束時 ESP32 還在串流，USB 緩衝裡可能積了好幾秒的資料：讀到連續 0.5 s 沒資料為止（最多 15 s）
+    # （2026-12-24 遇到：只清一次緩衝，標頭被淹沒、讀標頭逾時）
+    t0, quiet_since = time.time(), time.time()
+    while time.time() - t0 < 15 and time.time() - quiet_since < 0.5:
+        if s.read(65536):
+            quiet_since = time.time()
     s.reset_input_buffer()
     return s
 

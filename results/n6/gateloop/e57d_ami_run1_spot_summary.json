@@ -1,0 +1,46 @@
+{
+ "run": "e57d_ami_run1",
+ "dataset": "ami",
+ "ref": "gl_vw300_run2_gates.csv",
+ "n_rounds": 3,
+ "trace_info": {
+  "n_samples": 22285505,
+  "n_edges": 859561,
+  "bad_bytes": 0,
+  "stalls": 0,
+  "ina_mode": 5,
+  "k_cal": 1.094,
+  "lag_us": 0.0,
+  "v_rail_V": 5.01,
+  "tx_dropped_final": 0,
+  "saturated_final": 0,
+  "spurious_alert_final": 59966,
+  "stale_final": 0,
+  "reinit_final": 0,
+  "missed_final": 0,
+  "dropped_final": 0,
+  "seq_gaps": 0
+ },
+ "seg_dur_s": [
+  301.189628,
+  301.32352
+ ],
+ "burst_mean_us": 20435.77718203365,
+ "dP_mW": 44.9338956192881,
+ "dP_sd_mW": 0.08627312426562889,
+ "dP_rounds_mW": [
+  44.88,
+  44.888,
+  45.033
+ ],
+ "ref_dP_mW": 44.03378943701996,
+ "ref_dP_sd_mW": 0.26902658596567697,
+ "diff_mW": 0.9001061822681393,
+ "diff_rel": 0.02044126099016599,
+ "diff_se_mW": 0.16311382112592465,
+ "diff_z": 5.518270469387465,
+ "unit_us": 2247.1953163580247,
+ "E_call_uJ_this": 100.97523978138459,
+ "E_call_uJ_main": 98.95252538436672,
+ "typeB_shunt_rel": 0.01
+}

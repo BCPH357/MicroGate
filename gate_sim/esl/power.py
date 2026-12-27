@@ -115,8 +115,11 @@ def to_power(samples: pd.DataFrame, r_shunt_ohm: float, v_rail_V: float | None =
     return out
 
 
-def sample_windows(samples: pd.DataFrame, vshct_us: float, vbusct_us: float, ina_mode: int = 5) -> tuple[np.ndarray, np.ndarray, float]:
-    """每筆樣本分流量測的時間窗 [a, b]（µs），以及估出來的轉換週期。ina_mode 5 = 只分流、7 = 分流＋匯流排輪流。"""
+def sample_windows(samples: pd.DataFrame, vshct_us: float, vbusct_us: float, ina_mode: int = 5,
+                   lag_us: float = 0.0) -> tuple[np.ndarray, np.ndarray, float]:
+    """每筆樣本分流量測的時間窗 [a, b]（µs），以及估出來的轉換週期。ina_mode 5 = 只分流、7 = 分流＋匯流排輪流。
+    lag_us：時間窗比 ESP32 記的時間戳早多少（2026-12-24 VIGIL 閘門長迴圈發現約 150 µs，見 window_lag_scan）；預設 0，
+    之前所有結果都用 0（閘門長迴圈 21 段改成 150 µs 只差平均 +0.07%）。"""
     assert ina_mode in (5, 7), ina_mode
     t = samples.t_us.to_numpy(np.float64)
     seq = samples.seq.to_numpy()
@@ -125,8 +128,8 @@ def sample_windows(samples: pd.DataFrame, vshct_us: float, vbusct_us: float, ina
     nominal = vshct_us + (vbusct_us if ina_mode == 7 else 0.0)
     good = consec & (d > 0.5 * nominal) & (d < 1.5 * nominal)
     cycle = float(np.median(d[good])) if good.any() else float(nominal)
-    a = t - cycle
-    b = t - cycle * vbusct_us / nominal if ina_mode == 7 else t.copy()
+    a = t - cycle - lag_us
+    b = (t - cycle * vbusct_us / nominal if ina_mode == 7 else t.copy()) - lag_us
     return a, b, cycle
 
 
@@ -232,10 +235,10 @@ class Trace:
 
 
 def build_trace(raw: bytes, r_shunt_ohm: float, vshct_us: float = 588.0, vbusct_us: float = 140.0, ina_mode: int = 5,
-                v_rail_V: float | None = None, k_cal: float = 1.0) -> Trace:
+                v_rail_V: float | None = None, k_cal: float = 1.0, lag_us: float = 0.0) -> Trace:
     s = parse_stream(raw)
     p = to_power(s["samples"], r_shunt_ohm, v_rail_V, k_cal)
-    a, b, cyc = sample_windows(p, vshct_us, vbusct_us, ina_mode)
+    a, b, cyc = sample_windows(p, vshct_us, vbusct_us, ina_mode, lag_us)
     p["a_us"], p["b_us"] = a, b
     te, c = code_timeline(s["edges"])
     occ = occupancy(te, c, a, b)
@@ -246,6 +249,7 @@ def build_trace(raw: bytes, r_shunt_ohm: float, vshct_us: float = 588.0, vbusct_
     s2 = s["status2"]
     s3 = s["status3"]
     info = dict(n_samples=len(p), n_edges=len(s["edges"]), bad_bytes=s["bad_bytes"], stalls=s["stalls"], ina_mode=ina_mode, k_cal=k_cal,
+                lag_us=lag_us,
                 v_rail_V=v_rail_V, tx_dropped_final=int(s2.tx_dropped.iloc[-1]) if len(s2) else 0,
                 saturated_final=int(s2.saturated.iloc[-1]) if len(s2) else 0,
                 spurious_alert_final=int(s3.spurious.iloc[-1]) if len(s3) else 0, stale_final=int(s3.stale.iloc[-1]) if len(s3) else 0,
@@ -253,6 +257,36 @@ def build_trace(raw: bytes, r_shunt_ohm: float, vshct_us: float = 588.0, vbusct_
                 missed_final=int(st.missed.iloc[-1]) if len(st) else 0, dropped_final=int(st.dropped.iloc[-1]) if len(st) else 0,
                 seq_gaps=int(((np.diff(p.seq.to_numpy()) % 65536) != 1).sum()) if len(p) > 1 else 0)
     return Trace(p, occ, te, c, marks, segs, cyc, info)
+
+
+def relag(tr: Trace, lag_us: float) -> Trace:
+    """同一次記錄換一個時間窗延遲 lag_us（重算時間窗和佔比，其他不變）。"""
+    d = lag_us - float(tr.info.get("lag_us", 0.0))
+    p = tr.power.copy()
+    p["a_us"], p["b_us"] = p.a_us.to_numpy() - d, p.b_us.to_numpy() - d
+    occ = occupancy(tr.t_edge, tr.code, p.a_us.to_numpy(), p.b_us.to_numpy())
+    return Trace(p, occ, tr.t_edge, tr.code, tr.marks, tr.segs, tr.cycle_us, dict(tr.info, lag_us=lag_us))
+
+
+def window_lag_scan(tr: Trace, spans: list[tuple[float, float]], lags_us, codes=(2, 4, 6), pure: float = 0.99) -> pd.DataFrame:
+    """樣本時間窗的延遲（2026-12-24）：每個候選延遲重算佔比，在 spans 裡「codes 合計佔比 ≥ pure」的樣本上，功率對各碼佔比
+    做迴歸（不加截距）；殘差標準差最小的延遲最符合資料。VIGIL 閘門長迴圈一次呼叫 2.2 ms 裡換三種碼，對延遲敏感；
+    一整段同一種碼的閘門長迴圈幾乎不受影響。"""
+    P = tr.power.P_W.to_numpy()
+    t = tr.power.t_us.to_numpy()
+    m = np.zeros(len(t), bool)
+    for t0, t1 in spans:
+        m |= (t >= t0) & (t <= t1)
+    rows = []
+    for lag in lags_us:
+        tl = relag(tr, float(lag))
+        fb = tl.occ[:, list(codes)].sum(1)
+        x = m & (fb >= pure)
+        X = tl.occ[x][:, list(codes)] / fb[x][:, None]
+        coef, *_ = np.linalg.lstsq(X, P[x], rcond=None)
+        rows.append(dict(lag_us=float(lag), resid_sd_W=float((P[x] - X @ coef).std()), n=int(x.sum()),
+                         **{f"P_code{c}_W": float(v) for c, v in zip(codes, coef)}))
+    return pd.DataFrame(rows)
 
 
 # ---------------------------------------------------------------- 每段統計
@@ -328,6 +362,66 @@ def gateloop_stats(tr: Trace, t0: float, t1: float, unit_us: float | None = None
         out["E_call_J"] = d["delta"] * out["burst_s"] / n if n else np.nan
         out["E_call_se"] = d["se"] * out["burst_s"] / n if n else np.nan
     return out
+
+
+def vigil_loop_stats(tr: Trace, t0: float, t1: float, pure: float = 0.99) -> dict:
+    """VIGIL 閘門長迴圈的一段（計畫書 4.6.4；n6/fw_vigil 的 run_vgateloop，2026-12-24）。閘門段和 WFI（碼 0）交錯；閘門段裡
+    縮圖 320→80 是碼 6、NPU 推論是碼 4、其他 CPU 部分（冷快取準備、組輸入、快取同步、線性層）是碼 2。
+      dP = 閘門段純樣本（碼 2＋4＋6 佔比 ≥ pure）平均 − 同段碼 0 純樣本平均；
+      閘門段 = 連續的碼 2／4／6；呼叫次數 = 碼 4 出現幾次（每次呼叫一次 NPU）；每次時間 = 閘門段總時間 ÷ 次數；
+      每次能量 = dP × 每次時間（VIGIL 每次約 2.2 ms，比樣本長，不用 E2 的單次時間）。
+    各部分的功率差：閘門段純樣本的功率對時間窗裡碼 2、4、6 的佔比做迴歸（不加截距，佔比加總 = 1）→ 各碼的功率，減閒置平均。
+    成本模型的兩項（n6cost）：vigil_down = 碼 6；vigil_gate = 碼 2 和碼 4 依每次時間加權（碼 2 含冷快取準備，約 14 µs）。
+    兩種分法（2026-12-24）：
+      迴歸：上面的各碼功率（對樣本時間窗的延遲敏感，見 window_lag_scan）；
+      扣除：縮圖用完全落在碼 6 裡的樣本（dP_down_pure），閘門 = 每次總能量扣掉縮圖，再除以碼 2＋碼 4 的時間（dP_gate_rem），
+        兩項加起來剛好等於每次總能量。"""
+    G, N, D = PH["GATE"], PH["VIGIL_NPU"], PH["RSV"]
+    m = in_window(tr, t0, t1)
+    P = tr.power.P_W.to_numpy()
+    fb = tr.occ[:, G] + tr.occ[:, N] + tr.occ[:, D]
+    xb, xi = m & (fb >= pure), m & (tr.occ[:, PH["IDLE"]] >= pure)
+    Pb, Pi = P[xb], P[xi]
+    out = dict(n_gate=int(xb.sum()), n_idle=int(xi.sum()))
+    if len(Pb) < 4 or len(Pi) < 2:
+        return dict(out, dP_W=np.nan, dP_se=np.nan, E_call_J=np.nan)
+    Pidle = float(Pi.mean())
+    dP = float(Pb.mean() - Pidle)
+    se = float(np.sqrt(Pb.var(ddof=1) / len(Pb) + Pi.var(ddof=1) / len(Pi)))
+    te, c = tr.t_edge, tr.code
+    dur = np.diff(np.concatenate([te, [np.inf]]))
+    k = (te >= t0) & (te + dur <= t1)
+    te, c, dur = te[k], c[k], dur[k]
+    isb = (c == G) | (c == N) | (c == D)
+    start = isb & ~np.concatenate([[False], isb[:-1]])
+    rid = np.where(isb, np.cumsum(start), 0)
+    nb = int(start.sum())
+    b_dur = np.bincount(rid, weights=dur, minlength=nb + 1)[1:]
+    b_npu = np.bincount(rid, weights=(c == N).astype(float), minlength=nb + 1)[1:]
+    n_calls = int((c == N).sum())
+    if n_calls == 0:
+        return dict(out, dP_W=dP, dP_se=se, n_bursts=nb, n_calls=0, E_call_J=np.nan)
+    t_call = float(b_dur.sum() / n_calls)
+    t_part = {name: float(dur[isb & (c == code)].sum() / n_calls) for name, code in (("gate", G), ("npu", N), ("down", D))}
+    X = np.column_stack([tr.occ[xb, G], tr.occ[xb, N], tr.occ[xb, D]]) / fb[xb][:, None]
+    coef, *_ = np.linalg.lstsq(X, Pb, rcond=None)
+    resid = float((Pb - X @ coef).std())
+    dPp = dict(gate=float(coef[0] - Pidle), npu=float(coef[1] - Pidle), down=float(coef[2] - Pidle))
+    pure_down = xb & (tr.occ[:, D] >= pure)
+    t_vg = t_part["gate"] + t_part["npu"]
+    dP_vg = (dPp["gate"] * t_part["gate"] + dPp["npu"] * t_part["npu"]) / t_vg
+    dP_dp = float(P[pure_down].mean() - Pidle) if pure_down.sum() > 1 else np.nan
+    dP_rem = (dP * t_call - dP_dp * t_part["down"]) / t_vg
+    return dict(out, dP_W=dP, dP_se=se, P_idle_W=Pidle, n_bursts=nb, burst_s=float(b_dur.sum()) / 1e6,
+                burst_mean_us=float(b_dur.mean()) if nb else np.nan,
+                calls_per_burst_min=int(b_npu.min()) if nb else 0, calls_per_burst_max=int(b_npu.max()) if nb else 0,
+                n_calls=n_calls, t_call_us=t_call, t_gate_us=t_part["gate"], t_npu_us=t_part["npu"], t_down_us=t_part["down"],
+                E_call_J=dP * t_call * 1e-6, E_call_se=se * t_call * 1e-6,
+                dP_gate_cpu_W=dPp["gate"], dP_npu_W=dPp["npu"], dP_down_W=dPp["down"],
+                dP_down_pure_W=dP_dp, n_down_pure=int(pure_down.sum()),
+                dP_vigil_gate_W=float(dP_vg), ols_resid_W=resid,
+                E_down_J=dPp["down"] * t_part["down"] * 1e-6, E_vigil_gate_J=float(dP_vg * t_vg * 1e-6),
+                dP_gate_rem_W=float(dP_rem), E_down_pure_J=dP_dp * t_part["down"] * 1e-6, E_gate_rem_J=float(dP_rem * t_vg * 1e-6))
 
 
 def cold_correct(dP_mix: float, dP_cold: float, f_cold: float) -> float:

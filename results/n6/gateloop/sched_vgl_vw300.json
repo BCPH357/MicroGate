@@ -1,0 +1,78 @@
+{
+ "name": "vgl_vw300",
+ "sec": 60,
+ "entries": [
+  {
+   "id": 1,
+   "mode": 14,
+   "args": [
+    7,
+    300,
+    0,
+    20000,
+    20000,
+    9
+   ],
+   "payload_bytes": 260,
+   "note": "第 1 輪 VIGIL 閘門長迴圈 片段 0（300 s，每段 9 次）",
+   "role": "vgateloop",
+   "round": 1,
+   "gate": "vigil",
+   "gate_id": 7,
+   "clip": 0,
+   "sec": 300,
+   "idle_us": 20000,
+   "calls_per_burst": 9,
+   "model": "adapt_ami_f0_s42",
+   "T": 195
+  },
+  {
+   "id": 2,
+   "mode": 14,
+   "args": [
+    7,
+    300,
+    1,
+    20000,
+    20000,
+    9
+   ],
+   "payload_bytes": 260,
+   "note": "第 2 輪 VIGIL 閘門長迴圈 片段 1（300 s，每段 9 次）",
+   "role": "vgateloop",
+   "round": 2,
+   "gate": "vigil",
+   "gate_id": 7,
+   "clip": 1,
+   "sec": 300,
+   "idle_us": 20000,
+   "calls_per_burst": 9,
+   "model": "adapt_ami_f0_s42",
+   "T": 195
+  },
+  {
+   "id": 3,
+   "mode": 14,
+   "args": [
+    7,
+    300,
+    2,
+    20000,
+    20000,
+    9
+   ],
+   "payload_bytes": 260,
+   "note": "第 3 輪 VIGIL 閘門長迴圈 片段 2（300 s，每段 9 次）",
+   "role": "vgateloop",
+   "round": 3,
+   "gate": "vigil",
+   "gate_id": 7,
+   "clip": 2,
+   "sec": 300,
+   "idle_us": 20000,
+   "calls_per_burst": 9,
+   "model": "adapt_ami_f0_s42",
+   "T": 195
+  }
+ ]
+}

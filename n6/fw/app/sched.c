@@ -6,6 +6,9 @@
 #include "bench.h"
 #include "pwr.h"
 #include "boot_img.h"
+#ifdef VIGIL_FW
+#include "vbench.h"                    /* n6/fw_vigil：排程只派送 VIGIL 閘門長迴圈（2026-12-24） */
+#endif
 
 /* 標記前後各留 20 ms 碼 0：段的內容如果剛好是碼 7（例如碼 7 閒置），標記的 SYNC（也是碼 7）會和它連在一起，
  * ESP32 看不到中間不到 1 µs 的閒置，PC 端就解不出標記（2026-12-22 板上遇到）。 */
@@ -52,9 +55,13 @@ void run_sched(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out)
         pwr_mark((uint8_t)e.id);
         gap();
         switch (e.mode) {
+#ifndef VIGIL_FW
         case MODE_PWRHOLD: run_pwrhold(c, r, out); break;
         case MODE_E4: run_e4(c, r, out); break;
         case MODE_GATELOOP: run_gateloop(c, r, out); break;
+#else
+        case MODE_VGATELOOP: run_vgateloop(c, r, out); break;
+#endif
         default: r->status = 0xBAD2; break;
         }
         if (r->status == 1u)

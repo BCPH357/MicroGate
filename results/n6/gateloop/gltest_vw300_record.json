@@ -1,0 +1,43 @@
+{
+ "name": "gltest_vw300",
+ "port": "COM15",
+ "header": {
+  "board": "esp32s3-devkitm1",
+  "usb": "native",
+  "ina_addr": "0x44",
+  "ina_cfg": "0x401D",
+  "ina_mode": "5",
+  "ina_mask": "0x0408",
+  "mfr": "0x5449",
+  "die": "0x2260",
+  "i2c_hz": "400000",
+  "vshct_us": "588",
+  "vbusct_us": "140",
+  "avg": "1",
+  "pins_sda": "8",
+  "scl": "9",
+  "alert": "10",
+  "ph": "4,5,6",
+  "code_now": "0",
+  "line": "#N6PWR v3 board=esp32s3-devkitm1 usb=native ina_addr=0x44 ina_cfg=0x401D ina_mode=5 ina_mask=0x0408 mfr=0x5449 die=0x2260 i2c_hz=400000 vshct_us=588 vbusct_us=140 avg=1 pins_sda=8 scl=9 alert=10 ph=4,5,6 code_now=0"
+ },
+ "r_shunt_ohm": 0.1,
+ "v_rail_V": null,
+ "seconds": 150.0,
+ "bytes": 3588228,
+ "start_unix": 1798040245.8796823,
+ "note": "閘門長迴圈功能測試（gltest_vw300，除錯器下 MODE_SCHED，7 個迴圈各 10 s、片段 0）；接著 ST-LINK",
+ "stream": {
+  "n_samples": 292903,
+  "n_edges": 5665,
+  "bad_bytes": 0,
+  "stalls": 1,
+  "missed": 0,
+  "edge_dropped": 0,
+  "tx_dropped": 0,
+  "saturated": 0,
+  "spurious_alert": 8146,
+  "stale": 0,
+  "ina_reinit": 0
+ }
+}

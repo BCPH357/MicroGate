@@ -1,7 +1,7 @@
 # 研究資料索引
 
 > 用途：寫論文時查「做過哪些實驗、結論是什麼、資料在哪裡、哪些還沒做」。
-> 最後更新：2026-12-14（加入 VIGIL 對照方法、跨資料集、「硬體免費縮圖」敏感度之後）。
+> 最後更新：2026-12-27（P10 功率與能量完成：AMI 的 E5–E7、能量表、能量 Pareto、表 III 每次能量；P12 結果總表）。
 > 路徑都相對於專案根目錄 `C:\n6_face`。之後每做完一個階段，請在第 1、2、7 節補上。
 
 **狀態標記：**
@@ -35,7 +35,9 @@
 | 記憶體讀取量、常駐記憶體 | `results/n6/E2_gates.md`（實測讀取量）、`results/n6/E2/resident.json`、`results/esl_w16/step5_read_volume.csv`（公式） | 主 |
 | 限制與討論 | `docs/acceptance/censusA_main.md` 第 7 節；`docs/acceptance/P6_P9.md`「注意事項」；ChokePoint 小臉的結果（補） | 主／補 |
 | 學習式閘門對照（VIGIL）、跨資料集、「硬體免費縮圖」敏感度 | `docs/acceptance/vigil_baseline.md`（結論）；`results/esl_w16/vigil/VIGIL.md`（完整表）；板上 `results/n6/E2_vigil.md` | 主（敏感度不放正文） |
-| 功率、能量、電池壽命 | 還沒量正式項目；量測前置、量測系統上板、從 flash 開機、電流校正係數 k = 1.094 已完成（`docs/acceptance/P10_prereq.md`、`P10_bench.md`，第 7 節） | 缺 |
+| 功率、能量（每次偵測能量、底線、能量表兩欄、能量 Pareto、表 III 每次能量、E7 能量模型驗證） | 總報告 `results/n6/E5_E7_power.md`；論文表 `results/esl_w16/paper/PAPER_TABLES.md` 第 8–11 節與單位成本表（`paper_energy.csv`、`paper_energy_pareto.csv`、`energy_constants.json`）；結論 `docs/acceptance/P10_ami_energy.md`（AMI 與能量表）、`P10_gateloop_vw300.md`（閘門與 300-VW E7）、`P10_vigil_gateloop.md`（VIGIL 141.5 µJ）；量測系統與校正 `P10_prereq.md`、`P10_bench.md`。電池壽命不做（2026-12-27 定） | 主（2026-12-27 完成） |
+| 能量 Pareto 圖（(a) 整板、(b) 扣掉底線） | `results/esl_w16/paper/paper_energy_pareto_ami_det.png`、`paper_energy_pareto_vw300_det.png`、`paper_energy_pareto_vw300_gt.png` | 主（放哪種能量軸等使用者決定） |
+| 全部板上結果的總表（P12） | `results/n6/N6_RESULTS.md`（每個數字附來源）；結論 `docs/acceptance/P12.md` | 主（2026-12-27） |
 
 ---
 
@@ -58,6 +60,10 @@
 | 13 | 2026-12-22 | P10 量測系統上板與從 flash 開機（計畫書 4.6.0–4.6.1）：ESP32＋INA226 實機錄製；B2 量程；標記線電壓；和電表對照；5 V 軌；FSBL＋量測排程（A5） | 從 flash 開機成功（FSBL 0.64 s，檢查用排程 4 段完整）；0.1 Ω 可用（校正後 1 秒平均最大 573 mA）；INA226 只讀到分流電阻電壓的 91.4% → 校正係數 k = 1.094（使用者決定）；5 V 軌 5.01 V；接著 ST-LINK 時 VIN 電流少 22–25 mA，正式數據不接 ST-LINK。還沒量 E5–E7 | `docs/acceptance/P10_bench.md`、`results/n6/P10_bench/` | 主（量測系統） |
 | 14 | 2026-12-22 晚上 | 周邊狀態（LCD、背光關，韌體 `periph_off()`）檢查；E5–E7 正式量測的韌體與排程（E4 功率量測旗標、底線模式、排程 128 段）＋功能測試；**300-VW 的 E5–E7 正式量測開始**（20:31 起，約 3 小時） | periph_off 前後閒置電流相同（背光原本就暗）；有一次開電後 7 分鐘電流爬升 1.3%（觀察，未驗證原因）；功能測試 29 段全部成功、呼叫次數和 A4 板上紀錄全部相同、30 個分段標記都解得出來。300-VW 正式量測 23:41 錄完：暖機時斷電重開一次（電源線接觸），排程從頭重跑，量測段 81 段＋底線 4 段全部完整；底線 2 小時 45 分上升 0.68% | `docs/acceptance/P10_bench.md`（「之後補的」一節）、`results/n6/P10_bench/`、`results/n6/E5_E7/` | 主（300-VW 錄完，待分析） |
 | 15 | 2026-12-22 深夜 | SAD 消融（PC，使用者要求）：同樣的取樣點、K、N、Ne、band，census 比對換成 5×5 區塊 SAD，r 和 τ 在訓練折上掃 | F1 ≥ 0.95／0.98 和三個人工標註目標：SAD 要多呼叫 20–47%（呼叫率 1.20–1.47 倍），留出 F1 差 ±0.005 內 → 比較方式本身有影響；F1 0.90 時 SAD 挑到 τ 96–192 等於把閘門關掉（AMI 逐幀等於 fixed 1/30），和比較方式無關。兩個一致性檢查差 0。2026-12-23 使用者決定放進論文：表 IV（PAPER_TABLES 第 3 節）加 SAD 列，只報 F1 ≥ 0.95 各目標的呼叫率與留出 F1，不補完整網格 | `docs/acceptance/ablation_sad.md`、`results/esl_w16/ablation_sad/`、`paper/paper_ablation_sad.csv` | 主 |
+| 16 | 2026-12-23 晚上–12-24 清晨 | **300-VW 閘門長迴圈**（計畫書 4.6.4）：功能測試（除錯器，7 個迴圈各 10 s）＋正式量測（3 輪 × 7 個迴圈各 5 分，閘門段和 WFI 交錯）；**300-VW 的 E7 能量模型驗證** | 每次能量（功率差 × E2 時間）：census 比對 1.39 µJ／臉、取點 107 µJ／臉（K = 32）、16×16 差分 99 µJ、Statues 118 µJ、kalman 2.3 µJ、orb_ncc 追蹤幀 1,431 µJ；3 輪的功率差標準差 < 1%。冷快取準備 34.1 mW、閘門 40–55 mW（只大致相同，扣掉影響 < 0.1 µJ／幀）。E7 預測誤差：census A +4.0%、frame_diff −3.6%、orb_ncc +0.4%、每幀都跑 +0.1%（都在實測 1.4 個標準誤內）；κ：census A 1,795、frame_diff 107、orb_ncc 7.6；底線佔每幀都跑 88.2%。第一次正式量測 00:49 板子重開而作廢，重錄一次完整 | `docs/acceptance/P10_gateloop_vw300.md`、`results/n6/gateloop/`、`results/n6/E5_E7/e57_vw300_run1_e7.*` | 主 |
+| 17 | 2026-12-24 下午 | **VIGIL 閘門長迴圈（300-VW 片段）**（計畫書 4.6.4）：`n6/fw_vigil` 加功率量測支援（周邊關、標記線、TIM2、DMA、從 flash 開機照排程跑；縮圖標碼 6、NPU 碼 4、其他 CPU 碼 2）；功能測試（除錯器，3 段片段各 10 s）＋正式量測（13:47–14:12，3 輪 × 5 分，一次完成） | 每次能量 143.9 ± 1.35 µJ（功率差 64.37 mW × 2,235.6 µs，3 輪差 0.94%）；成本模型兩項（扣除法，主值）：vigil_down 72.6 µJ（45.2 mW × 1,607.4 µs）、vigil_gate 68.8 µJ（114.0 mW × 603.8 µs），兩個資料集相同；各部分功率差：其他 CPU 45.7、NPU 211.5、縮圖 45.4 mW。時間和 AMI 片段的 E2 差 < 0.1%。發現樣本時間窗比 ESP32 時間戳早約 150 µs（兩次錄製都是）；之前的閘門長迴圈修正後只差 +0.07%，沒改 | `docs/acceptance/P10_vigil_gateloop.md`、`results/n6/gateloop/vgl_vw300_run1_*`、`vgltest_*` | 主 |
+| 18 | 2026-12-24 下午–12-27 | **AMI 的 E5–E7＋16×16 差分抽查**（計畫書 4.6.2–4.6.4）：重燒 AMI 片段（985 s）與主韌體（和 300-VW 用的映像逐位元組相同）；排程 `e57d_ami` = E5–E7 86 段（和 `sched_e57_ami.json` 逐段相同）＋差分長迴圈 3 段（片段 0–2，各 300 s）。功能測試 `e57dtest_ami`（除錯器下、每段 10 s）32 段都成功，呼叫次數和 PC 相同，只有 census A 片段 2 板子 10 次、PC 8 次（和 A4、P9 E4 的板上紀錄一致）。正式量測 `e57d_ami_run1` 2026-12-27 16:47–19:53 一次跑完（開機一次、89 段＋結束標記都收到、錯誤計數都是 0）。E6 = 11.35 mJ（300-VW 10.61 mJ，差 +7.0%）；底線 2392.5 mW、佔每幀都跑 89.4%；E7 誤差 −3.7% ～ +4.0%（AMI orb_ncc −4.5 個標準誤，模型低估）；差分抽查 +2.0%（+5.5 個標準誤，沒到 3%）。論文表格重跑（原有 CSV／圖逐位元組相同），新增能量表、能量 Pareto、表 III 每次能量 | `docs/acceptance/P10_ami_energy.md`；`results/n6/E5_E7_power.md`；`results/n6/E5_E7/e57d_ami_run1_*`；`results/n6/gateloop/e57d_ami_run1_spot_*`；`results/esl_w16/paper/PAPER_TABLES.md` 第 8–11 節 |
+| 19 | 2026-12-27 | **P12 結果總表** | 依論文表與圖整理全部板上結果，每個數字附來源；P11 對齊分析、電池壽命、感測器敏感度不做（使用者決定） | `results/n6/N6_RESULTS.md`、`docs/acceptance/P12.md` | `results/n6/E5_E7/sched_e57d_ami.json`、`sched_e57dtest_ami.json`、`e57dtest_ami_*`；差分抽查分析 `scripts/n6/p10_gl.py spot` |
 
 ---
 
@@ -91,6 +97,10 @@
 | census A vs C+D*：狀態比例、進場事件、差分命中率 | `censusA_vs_cdstar_summary.csv`、`censusA_vs_cdstar_events.csv`、`censusA_vs_cdstar_entry_paired.csv`；第 6 節 |
 | 成本模型 vs E4 板上實測 | `paper_e4_model_check.csv`；第 7 節 |
 | 板上單位成本（從 E2、E4 讀出） | `unit_costs.json` |
+| 能量常數（底線、E6、閘門功率差、VIGIL；兩個資料集） | `energy_constants.json`；第 8 節（`gate_sim/esl/energy.py` 讀 `results/n6/E5_E7/`、`results/n6/gateloop/`） |
+| 能量表（主表的設定；整板／扣掉底線兩欄；Statues、kalman、VIGIL 加註 †） | `paper_energy.csv`；第 9 節 |
+| 能量 Pareto（一張圖兩個子圖：(a) 整板、(b) 扣掉底線） | `paper_energy_pareto_ami_det.png`、`paper_energy_pareto_vw300_det.png`、`paper_energy_pareto_vw300_gt.png`；資料 `paper_energy_pareto.csv`；第 10 節 |
+| 表 III 每次能量（單位成本表加兩欄） | 單位成本表（第 1 節之前）；E7 對照與內文用的數字（底線佔比、最多能省、κ）在第 11 節 |
 | 論文設定的呼叫序列（逐影片） | `paper/calls/<ds>/<video>.npz` |
 
 ### 2.2b VIGIL 對照方法（2026-12-14）
@@ -146,7 +156,9 @@
 | P5 重播片段 | 自動挑片段、flash 映像、PC 參考序列 | `P5_clips.md`；census A 代表性：`P5_census_A.md` | `P5_clips.csv`、`P5_clips_summary.json`、`P5_reference/*.npz`、`P5_flash/*.json`（映像格式與 sha256） |
 | P10 前置（2026-12-21） | 自我測試（TIM2、GPIO 讀回、時間槽、DMA vs CPU 複製）；P10 路徑重跑 E4 和 P9 紀錄逐幀比 | `docs/acceptance/P10_prereq.md` | `P10_prereq/pwrtest_*.json`、`pwrtest_dma_*.csv`、`A4_check.csv`、`E4p_logs/`、`a4_run.log` |
 | P10 量測系統上板（2026-12-22） | 檢查用排程（碼 7 閒置、閒置、偵測器連續、每幀都跑）的各段電流與功率（已乘 k、× 5.01 V）；量程；電表對照與校正係數 | `docs/acceptance/P10_bench.md` | `P10_bench/cal_k.json`、`b4_meter_compare.json`、`a5_flashboot_check2_segments.csv`（不接 ST-LINK）、`a5_devtest2_segments.csv`、`a5_ramtest3_segments.csv`（接著 ST-LINK）、`*_range.txt`、`*_record.json`、`hold_*.json`、`drift_periph_off.json`（開電後漂移的觀察）、`a5_periph_off_segments.csv`、`a5_e57test_devtest.txt`（E5–E7 功能測試每段狀態與呼叫次數） |
-| E5–E7 正式量測（進行中，2026-12-22 起） | 底線、fixed 掃呼叫比例、census A／frame_diff＋逾時／orb_ncc 的整板功率（計畫書 4.6.2–4.6.3）。300-VW 第 1 次 20:31–23:41 錄完、資料可用（量測段沒有重開；4 段底線上升 0.68%，要內插）；AMI 還沒量 | （分析完成後寫 `results/n6/E5_E7_power.md`） | 排程表（每段編號 → 輪次、模式、片段、cfg、PC 參考呼叫次數）`E5_E7/sched_e57_vw300.json`、`sched_e57_ami.json`、`sched_e57test_vw300.json`；錄製設定與檢查數字 `E5_E7/e57_vw300_run1_record.json`；每段原始平均（未扣底線、未修漂移）`E5_E7/e57_vw300_run1_segments_raw.csv`；300-VW 初步分析（`scripts/n6/p10_e57.py analyze`）：每段整理 `E5_E7/e57_vw300_run1_seg.csv`、各方法兩欄 `E5_E7/e57_vw300_run1_methods.csv`、E6 擬合 `E5_E7/e57_vw300_run1_e6.json`（E6 = 10.61 mJ，R² 0.999，NPU 階段檢查 10.61 mJ）；原始錄製 `cache/n6_power/raw/e57_vw300_run1.bin`（不進 git） |
+| E5–E7 正式量測（300-VW 2026-12-22、AMI 2026-12-27，都完成） | 底線、fixed 掃呼叫比例、census A／frame_diff＋逾時／orb_ncc 的整板功率（計畫書 4.6.2–4.6.3）。300-VW 第 1 次 20:31–23:41 錄完、資料可用（量測段沒有重開；4 段底線上升 0.68%，要內插）；AMI：12-24 重燒片段與主韌體、功能測試 `e57dtest_ami` 32 段都成功（`E5_E7/e57dtest_ami_devtest.txt`、`e57dtest_ami_record.log/.json`），正式量測 `e57d_ami_run1` 2026-12-27 16:47 開錄（排程 `E5_E7/sched_e57d_ami.json`：E5–E7 86 段＋16×16 差分抽查 3 段，約 185 分），16:47–19:53 一次跑完、資料可用（`docs/acceptance/P10_ami_energy.md`） | `results/n6/E5_E7_power.md`（總報告） | 排程表（每段編號 → 輪次、模式、片段、cfg、PC 參考呼叫次數）`E5_E7/sched_e57_vw300.json`、`sched_e57_ami.json`、`sched_e57test_vw300.json`；錄製設定與檢查數字 `E5_E7/e57_vw300_run1_record.json`；每段原始平均（未扣底線、未修漂移）`E5_E7/e57_vw300_run1_segments_raw.csv`；300-VW 初步分析（`scripts/n6/p10_e57.py analyze`）：每段整理 `E5_E7/e57_vw300_run1_seg.csv`、各方法兩欄 `E5_E7/e57_vw300_run1_methods.csv`、E6 擬合 `E5_E7/e57_vw300_run1_e6.json`（E6 = 10.61 mJ，R² 0.999，NPU 階段檢查 10.61 mJ）；E7（`scripts/n6/p10_e57.py e7`，2026-12-24）：每段 `E5_E7/e57_vw300_run1_e7_seg.csv`、每個方法的預測誤差、κ `E5_E7/e57_vw300_run1_e7.csv`、摘要 `e57_vw300_run1_e7.json`、log `e57_vw300_run1_e7.log`（結論 `docs/acceptance/P10_gateloop_vw300.md`）；原始錄製 `cache/n6_power/raw/e57_vw300_run1.bin`（不進 git）。AMI：錄製設定 `E5_E7/e57d_ami_run1_record.json`、每段原始平均 `e57d_ami_run1_segments_raw.csv`、每段整理 `_seg.csv`、各方法兩欄 `_methods.csv`、E6 `_e6.json`（11.35 mJ）、E7 `_e7.json`、`_e7.csv`、`_e7_seg.csv`；差分抽查 `results/n6/gateloop/e57d_ami_run1_spot_summary.json`、`_spot_seg.csv`；原始錄製 `cache/n6_power/raw/e57d_ami_run1.bin`（不進 git） |
+| 閘門長迴圈（300-VW，2026-12-24） | 6 個閘門＋冷快取準備，每個 3 輪 × 5 分（片段 0、1、2），閘門段和同段 WFI 的功率差 × E2 單次時間 = 每次能量（兩個資料集；census 每個 K）；冷快取準備扣掉的版本另列 | `docs/acceptance/P10_gateloop_vw300.md` | 每段 `gateloop/gl_vw300_run2_seg.csv`、每個閘門 `gateloop/gl_vw300_run2_gates.csv`、摘要 `gl_vw300_run2_summary.json`、log `gl_vw300_run2_analyze.log`；排程 `gateloop/sched_gl_vw300.json`；錄製設定 `gateloop/gl_vw300_run2_record.json`；功能測試 `gateloop/gltest_devtest.txt`（DWT 冷快取比例）、`gltest_vw300_record.json`；作廢的那次 `gateloop/gl_vw300_run1_VOID_record.json`；原始錄製 `cache/n6_power/raw/gl_vw300_run2.bin`（不進 git） |
+| VIGIL 閘門長迴圈（300-VW 片段，2026-12-24） | 每週期 WFI 20 ms＋VIGIL 9 次，3 輪 × 5 分（片段 0、1、2）；每次能量 = 功率差 × 閘門段總時間 ÷ 次數（4.6.4）；成本模型兩項（縮圖、閘門）用「扣除」分法，樣本時間窗延遲由資料掃出 | `docs/acceptance/P10_vigil_gateloop.md` | 排程 `gateloop/sched_vgl_vw300.json`；功能測試 `gateloop/vgltest_devtest.txt`、`vgltest_vw300_record.json`、`vgltest_vw300_seg.csv`、`vgltest_vw300_lagscan.csv`、`vgltest_vw300_summary.json`；正式量測 `gateloop/vgl_vw300_run1_seg.csv`（每段）、`_summary.json`（含兩項分法、延遲對照）、`_lagscan.csv`、`_analyze.log`、`_record.json`；原始錄製 `cache/n6_power/raw/vgl_vw300_run1.bin`（不進 git） |
 | 測試紀錄 | | `P1_P5_tests.log`、`P6_P9_tests.log`、`censusA_tests.log`、`P10_prereq/tests.log` | |
 
 ### 2.5 早期但寫研究歷程可能會用到的數據
@@ -169,6 +181,7 @@
 | `results/esl_w16/paper/paper_pareto_ami_det.png` | AMI Pareto（呼叫率／每幀時間），census A 為主 | 主 |
 | `results/esl_w16/paper/paper_pareto_vw300_det.png` | 300-VW Pareto（偵測器為參考） | 主 |
 | `results/esl_w16/paper/paper_pareto_vw300_gt.png` | 300-VW Pareto（人工標註為參考） | 主 |
+| `results/esl_w16/paper/paper_energy_pareto_ami_det.png`、`paper_energy_pareto_vw300_det.png`、`paper_energy_pareto_vw300_gt.png` | 能量 Pareto（F1 對每幀能量；(a) 整板、(b) 扣掉底線，fixed 也畫） | 主（放哪種能量軸等使用者決定） |
 | `results/esl_w16/paper/paper_empty_curve_ami.png` | 每幀時間 vs 空畫面比例（含 VIGIL-Adapted） | 主 |
 | `results/n6/E3_budget_cdf.png` | 板上每幀處理時間累積分布（含 census A） | 主 |
 | `results/esl/0c_recall_vs_size.png` | YOLO 召回率 vs 臉大小（16 px 門檻來源） | 主 |
@@ -197,7 +210,7 @@
 | BlazeFace 偵測快取 | `cache/blazeface_front_128/` | 早期實驗 | 舊 |
 | 量化校正幀 | `cache/yolo_calib/` | 校正／保留集與清單 | |
 | ST Edge AI 編譯輸出 | `cache/stedgeai/`、`cache/n6_build/gen*`（部署版網路） | | |
-| 板上量測韌體建置 | `cache/n6_build/fw/`、`bench_logs/`、`flash_state.json`（目前 flash 裡是哪個資料集的片段） | | 目前 flash 裡是 AMI 片段 |
+| 板上量測韌體建置 | `cache/n6_build/fw/`、`bench_logs/`、`flash_state.json`（目前 flash 裡是哪個資料集的片段） | | 目前 flash 裡是 AMI 片段與主韌體（2026-12-24 14:47 重燒，排程 `e57d_ami`） |
 | 重播片段 flash 映像 | `cache/n6_flash/ami_clips.bin`、`vw300_clips.bin` | 含人臉 | 不能公開，不在 git |
 | 模型 | `models/yolov8n_face_320/`（QDQ INT8 與 float ONNX）、`models/third_party/yolov8n-face-lindevs.pt`、`models/st_ref/`（ST 人體版 YOLOv8n 參考） | | 不轉散布，不在 git |
 
@@ -214,7 +227,7 @@
 | 閘門 C 程式（板上與 PC 共用） | `n6/gates/`（說明 `n6/gates/README.md`）；PC 對照 DLL：`n6/host/build.sh` |
 | 板上量測韌體與主機端 | `n6/fw/`（說明 `n6/fw/README.md`；P10 前置在 `app/pwr.c` 與 README 第 3 節）、`scripts/n6/n6_bench.py`、`n6_common.py` |
 | 各階段腳本 | `scripts/n6/p4_gate_check.py`、`p5_clips.py`、`p5_census_A.py`、`p6_e0_validate.py`、`p7_e1.py`、`p8_e2.py`、`p9_e4.py`、`p9_report.py`、`p10_prereq.py` |
-| P10 功率（量測與分析） | 接線對照表 `n6/esp32/README.md`；ESP32-S3-DevKitM-1 讀取程式 `n6/esp32/n6pwr_logger/`；持續負載 `scripts/n6/p10_prereq.py hold`（韌體 MODE_PWRHOLD）；從 flash 開機與排程 `scripts/n6/p10_boot.py`（排程：`check`、`e57_<ds>` 正式 E5–E7、`e57test_<ds>` 功能測試、`gl_<ds>` 閘門長迴圈、`gltest_<ds>` 其功能測試；閘門長迴圈韌體 `n6/fw/app/gl.c`（MODE_GATELOOP）；FSBL `n6/fw/boot/`、排程 `n6/fw/app/sched.c`、格式 `boot_img.h`）；錄製 `scripts/n6/p10_logger.py`（原始檔在 `cache/n6_power/raw/`，不進 git）；分析 `gate_sim/esl/power.py`（電流校正係數 `CAL_K = 1.094`；長迴圈 `gateloop_stats`、`cold_correct`）、`scripts/n6/p10_power.py` |
+| P10 功率（量測與分析） | 接線對照表 `n6/esp32/README.md`；ESP32-S3-DevKitM-1 讀取程式 `n6/esp32/n6pwr_logger/`；持續負載 `scripts/n6/p10_prereq.py hold`（韌體 MODE_PWRHOLD）；從 flash 開機與排程 `scripts/n6/p10_boot.py`（排程：`check`、`e57_<ds>` 正式 E5–E7、`e57test_<ds>` 功能測試、`gl_<ds>` 閘門長迴圈、`gltest_<ds>` 其功能測試；閘門長迴圈韌體 `n6/fw/app/gl.c`（MODE_GATELOOP）；FSBL `n6/fw/boot/`、排程 `n6/fw/app/sched.c`、格式 `boot_img.h`）；錄製 `scripts/n6/p10_logger.py`（原始檔在 `cache/n6_power/raw/`，不進 git）；分析 `gate_sim/esl/power.py`（電流校正係數 `CAL_K = 1.094`；長迴圈 `gateloop_stats`、`cold_correct`；能量模型 `frame_energy`）、`scripts/n6/p10_power.py`、E5–E7 `scripts/n6/p10_e57.py`（`analyze`；`e7` 能量模型驗證）、閘門長迴圈 `scripts/n6/p10_gl.py` |
 | 偵測器匯出與編譯 | `scripts/export_yolov8n_face.py`、`scripts/stedgeai_bench.py`、`scripts/yolo_face_sanity.py`、`scripts/extract_calib_frames.py` |
 | 測試 | `tests/`（目前 74 個全過，含 `test_vigil.py`、`test_power.py`、`test_boot_img.py`） |
 | 早期 PC 模擬（BlazeFace） | `gate_sim/run.py`、`gate_sim/report.py`、`gate_sim/segment_split.py` 等；說明見 `README.md` |
@@ -240,11 +253,11 @@
 
 | 項目 | 狀態 | 備註 |
 |---|---|---|
-| 功率與能量（計畫書 P10：E5–E7、閘門能量、每次偵測能量、待機功耗） | 進行中（前置 A1–A4 完成，2026-12-21；量測系統上板、從 flash 開機、校正係數完成，2026-12-22） | INA226、ESP32-S3-DevKitM-1、電表都到了。2026-12-22 決定（計畫書 1.4）：供電走 VIN（7.2 V、限流 0.8 A），絕對值報 5 V 等效；量程用 INA226 自己檢查；電表只做一次對照；長迴圈扣同一段 WFI。前置完成的部分見 `docs/acceptance/P10_prereq.md`（GPIO 標記、DMA 搬影格、TIM2 每幀喚醒、決策一致性、ESP32 讀取程式、分析程式）；2026-12-22 上板（`docs/acceptance/P10_bench.md`）：從 flash 開機完成、0.1 Ω 可用、電流校正係數 k = 1.094、5 V 軌 5.01 V、正式數據不接 ST-LINK。2026-12-22 晚上：E5–E7 正式排程完成、功能測試通過，300-VW 第 1 次正式量測 20:31 開始。還沒做：300-VW 的閘門長迴圈（韌體 `gl.c` 已寫好、編譯通過、0 道 SIMD，還沒上板）、VIGIL 閘門長迴圈（fw_vigil 要加功率支援）、AMI 的 E5–E7＋16×16 差分抽查（要重燒片段）、分析。2026-12-22 晚上定案（計畫書 1.4）：k 的系統誤差報 ±1%；LCD、背光關、相機拔掉（韌體 `periph_off()`）；閘門長迴圈只在一個資料集量、每幀都跑 = fixed 1/1；主表能量用實測常數＋成本模型；Statues、kalman、VIGIL 放進能量表和 Pareto 加註；Pareto 一張圖兩個子圖（整板／扣掉底線）。論文主張與報法 2026-12-21 定案（計畫書 1.1、4.6.3）：相對每幀都跑說省電，不主張比 fixed 省電；能量表兩欄（整板、扣掉底線）；偵測器每次能量用 fixed 掃呼叫比例線性擬合 |
-| 能量版的主表（整板／扣掉底線兩欄；Statues、kalman、VIGIL 加註「模型算出、沒有板上驗證點」）、Pareto（F1 對每幀能量，含 fixed；一張圖兩個子圖：整板／扣掉底線）、表 III「每次能量」欄 | 缺 | 有功率數據後，用同一份成本模型換成能量。空畫面比例圖維持時間版，不做能量版（2026-12-21 決定） |
-| 電池壽命或工作週期推估 | 缺 | 依賴功率 |
-| 對齊分析（P11，選配） | 缺 | 框過期時 census 觸發的機率 vs 框還準時誤觸發的機率 |
-| IoT-J 版結果總表（P12） | 缺 | 計畫寫 `results/n6/N6_RESULTS.md`；目前最接近的是 `results/esl_w16/paper/PAPER_TABLES.md` |
+| 功率與能量（計畫書 P10：E5–E7、閘門能量、每次偵測能量） | 完成（2026-12-27） | 兩個資料集的 E5–E7、閘門與 VIGIL 長迴圈、E7、能量表、能量 Pareto、表 III 每次能量都做完：總報告 `results/n6/E5_E7_power.md`，結論 `docs/acceptance/P10_bench.md`、`P10_gateloop_vw300.md`、`P10_vigil_gateloop.md`、`P10_ami_energy.md`。待使用者決定：能量 Pareto 放哪種能量軸。決定紀錄見計畫書 1.4（2026-12-21、12-22、12-24、12-27） |
+| 能量版的主表（整板／扣掉底線兩欄）、能量 Pareto（一張圖兩個子圖）、表 III「每次能量」欄 | 完成（2026-12-27） | `PAPER_TABLES.md` 第 8–11 節與單位成本表；空畫面比例圖維持時間版，不做能量版（2026-12-21 決定） |
+| 電池壽命或工作週期推估 | 不做（2026-12-27 使用者決定） | 相機感測器的底線敏感度分析也不做 |
+| 對齊分析（P11，選配） | 先不做（2026-12-27 使用者決定，不放正文） | 框過期時 census 觸發的機率 vs 框還準時誤觸發的機率 |
+| IoT-J 版結果總表（P12） | 完成（2026-12-27） | `results/n6/N6_RESULTS.md`、`docs/acceptance/P12.md` |
 | 34 px 版本的 census A 論文表 | 沒做 | 34 px 是補充；`results/esl/ESL_RESULTS.md` 仍以舊的方法清單呈現 |
 | 16 px 的合成片段回歸測試 | 沒做 | 只有 34 px 版（`results/esl/regression_synthetic.md`），不進正文 |
 | 第二個偵測器（證明不綁定偵測器） | 沒做 | BlazeFace 128 只在早期 PC 實驗用過，沒有上板 |
@@ -252,7 +265,7 @@
 | Statues、kalman 上板重播 | 不做（已決定） | 每幀時間用 E2 實測單位成本推 |
 | ChokePoint（遠處小臉） | 不放正文（已決定） | 結果在 `results/esl_w16/` 的 ChokePoint 部分（補）；論文要寫成限制 |
 | 讀取量實測版的總表 | 部分 | 閘門讀取量有 E2 實測；orb_ncc 追蹤幀的讀取量沒有實測 |
-| 和 VIGIL（IoT-J 2026）的比較 | 完成（2026-12-14） | `docs/acceptance/vigil_baseline.md`；沒做 VIGIL 的板上重播與功率（功率已列入 P10） |
+| 和 VIGIL（IoT-J 2026）的比較 | 完成（2026-12-14） | `docs/acceptance/vigil_baseline.md`；沒做 VIGIL 的板上重播；VIGIL 閘門每次能量 141.5 µJ（P10，`docs/acceptance/P10_vigil_gateloop.md`） |
 | 「硬體免費縮圖」敏感度放不放正文 | 已決定不放（2026-12-14） | 結果留在 `results/esl_w16/vigil/free_downscale.csv`；該情境下 frame_diff 和 census 差不多（AMI 0.98 少 5%） |
 | STM32MP2 跨平台 | 未來工作（範圍未定） | 計畫書第 5 節 |
 

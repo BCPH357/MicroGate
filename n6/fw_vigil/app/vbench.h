@@ -9,8 +9,10 @@
 #include "bench.h"
 
 #define MODE_VIGIL 7
+#define MODE_VGATELOOP 14     /* VIGIL 閘門長迴圈（P10，2026-12-24；說明見 vbench.c） */
 
 int vigil_npu_init(void);
 void run_vigil(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out);
+void run_vgateloop(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out);
 
 #endif

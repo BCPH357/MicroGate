@@ -17,9 +17,19 @@ flash 配置與表頭格式見 n6/fw/app/boot_img.h：
   e57_<ds>：正式 E5–E7（計畫書 4.6.2–4.6.3）：暖機 10 分（每幀都跑）→ 底線 5 分 → 3 輪 × 9 個模式（fixed 1/1、1/2、1/3、1/5、1/10、1/30、
            census A、frame_diff＋逾時、orb_ncc；隨機順序，每個模式 = 3 段片段各重播 16 次 ≈ 5.2 分）→ 每輪後底線 5 分
   e57test_<ds>：功能測試（每個模式每段片段 1 次、底線 10 s）；ds = vw300 或 ami，要和 flash 裡的片段相同
+  e57d_<ds>：e57_<ds> 跑完後接 3 段 16×16 差分閘門長迴圈（片段 0、1、2 各 300 s；段號接在 e57 後面）。AMI 用：
+           另一個資料集只抽查 16×16 差分（計畫書 1.4，2026-12-22），和 E5–E7 排在同一次，省一次接 ST-LINK（2026-12-24）
+  e57dtest_<ds>：e57test_<ds> 加 3 段差分迴圈各 10 s
   gl_<ds>：閘門長迴圈（計畫書 4.6.4）：3 輪 × 7 個迴圈（冷快取準備、census 比對、census 取點、16×16 差分、Statues、kalman、
            orb_ncc 追蹤幀；隨機順序，每個 5 分），第 r 輪用片段 r−1；閘門 20 ms 和 WFI 20 ms 交錯（n6/fw/app/gl.c）
   gltest_<ds>：功能測試（每個迴圈 10 s、片段 0）
+  vgl_<ds>：VIGIL 閘門長迴圈（計畫書 4.6.4；韌體 n6/fw_vigil，要加 --fw vigil）：3 輪 × 5 分，第 r 輪片段 r−1；
+           每個週期 WFI 20 ms → 閘門段固定呼叫 9 次（約 20 ms；CPU 部分碼 2、NPU 碼 4）
+  vgltest_<ds>：功能測試（每段片段 10 s）
+
+--fw（2026-12-24）：main = n6/fw（預設）；vigil = n6/fw_vigil（VIGIL 閘門長迴圈用）。FSBL 兩者共用（先用 main 編過一次）。
+  build --fw vigil 做 cache/n6_build/boot/app_img_vigil.bin；flash --fw vigil 燒 FSBL、VIGIL 映像、排程，另外重燒 VIGIL 權重
+  （0x77C00000，23 KB）。量完 VIGIL 要換回主韌體：flash --fw main --sched <下一個排程>。
 """
 from __future__ import annotations
 
@@ -41,6 +51,10 @@ OUT = BUILD / "boot"
 FSBL_ELF = BUILD / "fsbl" / "fsbl.elf"
 FSBL_BIN = BUILD / "fsbl" / "fsbl.bin"
 APP_BIN = BUILD / "fw" / "bench.bin"
+FW_DIR = dict(main=ROOT / "n6" / "fw", vigil=ROOT / "n6" / "fw_vigil")
+FW_BIN = dict(main=APP_BIN, vigil=BUILD / "fw_vigil" / "vbench.bin")
+FW_ELF = dict(main=BUILD / "fw" / "bench.elf", vigil=BUILD / "fw_vigil" / "vbench.elf")
+FW_IMG = dict(main="app_img.bin", vigil="app_img_vigil.bin")
 
 FSBL_FLASH, APP_FLASH, SCHED_FLASH = 0x70000000, 0x70040000, 0x700F0000
 APP_LOAD = 0x34000000
@@ -48,10 +62,12 @@ APP_MAX = SCHED_FLASH - APP_FLASH - 32
 APP_MAGIC, SCHED_MAGIC = 0x5041364E, 0x4353364E
 SCHED_MAX, SCHED_AREA, SCHED_LOG_OFF = 128, 0x10000, 0xC000
 IN_ADDR = 0x34150000
-MODE_E4, MODE_PWRHOLD, MODE_SCHED, MODE_GATELOOP = 4, 11, 12, 13
+MODE_E4, MODE_PWRHOLD, MODE_SCHED, MODE_GATELOOP, MODE_VGATELOOP = 4, 11, 12, 13, 14
 
 
-def build() -> dict:
+def build(fw: str = "main") -> dict:
+    if fw == "vigil":
+        return build_vigil()
     p = subprocess.run([str(B.MAKE), "-j16", "all", "fsbl", "appbin"], cwd=B.FW, capture_output=True, text=True, errors="replace")
     (BUILD / "fw_build.log").write_text(p.stdout + p.stderr, encoding="utf-8")
     if p.returncode != 0:
@@ -66,11 +82,37 @@ def build() -> dict:
     (OUT / "sign.log").write_text(s.stdout + s.stderr, encoding="utf-8")
     if not signed.exists():
         raise SystemExit(f"FSBL 簽章失敗，見 {OUT / 'sign.log'}")
-    body = APP_BIN.read_bytes()
+    info = dict(fsbl_bytes=signed.stat().st_size, **app_image("main"))
+    print(json.dumps(info))
+    return info
+
+
+def app_image(fw: str) -> dict:
+    """韌體本體（objcopy -O binary，從 0x34000000 起）加 app_hdr_t → cache/n6_build/boot/app_img[_vigil].bin。"""
+    body = FW_BIN[fw].read_bytes()
     assert 0 < len(body) <= APP_MAX, len(body)
     hdr = struct.pack("<8I", APP_MAGIC, APP_LOAD, len(body), zlib.crc32(body) & 0xFFFFFFFF, int(time.time()), 0, 0, 0)
-    (OUT / "app_img.bin").write_bytes(hdr + body)
-    info = dict(fsbl_bytes=signed.stat().st_size, app_bytes=len(body), app_crc32=f"{zlib.crc32(body) & 0xFFFFFFFF:#010x}")
+    (OUT / FW_IMG[fw]).write_bytes(hdr + body)
+    return dict(fw=fw, app_bytes=len(body), app_crc32=f"{zlib.crc32(body) & 0xFFFFFFFF:#010x}")
+
+
+def build_vigil() -> dict:
+    """n6/fw_vigil（VIGIL 閘門長迴圈）。FSBL 用 main 編好、簽好的同一份。編完檢查反組譯 0 道 SIMD（和 vigil_bench.py 同一組樣式）。"""
+    import re
+    if not (OUT / "fsbl-trusted.bin").exists():
+        raise SystemExit("先跑一次 build（--fw main）產生簽好的 FSBL")
+    p = subprocess.run([str(B.MAKE), "-j16", "all", "appbin"], cwd=FW_DIR["vigil"], capture_output=True, text=True, errors="replace")
+    (BUILD / "fw_vigil_build.log").write_text(p.stdout + p.stderr, encoding="utf-8")
+    if p.returncode != 0:
+        raise SystemExit("VIGIL 韌體編譯失敗，見 cache/n6_build/fw_vigil_build.log")
+    dis = (BUILD / "fw_vigil" / "gates_fw.dis").read_text(encoding="utf-8", errors="replace").splitlines()
+    pat = re.compile(r"\bq[0-7]\b|vctp|vldr[bhw]\.|vstr[bhw]\.|\.i8\b|\.s8\b|\.u8\b|\bsadd8|\buadd8|\bssub8|\busub8|\busad8|\busada8|"
+                     r"\bsadd16|\buadd16|\bssub16|\busub16|\bsmlad|\bsmuad|\bqadd8|\bqsub8|\bsel\b|\bsxtb16|\buxtb16|\bpkhbt|\bpkhtb")
+    ins = [x for x in dis if re.match(r"^\s+[0-9a-f]+:\t", x)]
+    simd = [x for x in ins if pat.search(x.split("\t", 2)[-1])]
+    if simd:
+        raise SystemExit(f"VIGIL 韌體有 {len(simd)} 道 SIMD 指令：{simd[:3]}")
+    info = dict(**app_image("vigil"), disasm_instructions=len(ins), simd=0)
     print(json.dumps(info))
     return info
 
@@ -209,9 +251,15 @@ def gl_preset(ds: str, sec: int, rounds: int, gates: list[int], seed: int, clip_
     prm = gl_clip_params(ds)
     rng = random.Random(seed)
     ents, eid = [], 1
+    used: list[list[int]] = []
     for r in range(1, rounds + 1):
-        order = list(gates)
-        rng.shuffle(order)
+        # 每輪重抽到「每個閘門的位置都和前幾輪不同」為止（seed 20261222 直接洗三次，前三個位置三輪都一樣，2026-12-23 改）
+        while True:
+            order = list(gates)
+            rng.shuffle(order)
+            if all(all(order[i] != u[i] for i in range(len(order))) for u in used):
+                break
+        used.append(order)
         c = clip_fixed if clip_fixed is not None else (r - 1) % len(prm)
         p = prm[c]
         for g in order:
@@ -223,8 +271,55 @@ def gl_preset(ds: str, sec: int, rounds: int, gates: list[int], seed: int, clip_
     return ents
 
 
+def diff_spot(ds: str, sec: int, eid0: int) -> list:
+    """16×16 差分閘門長迴圈 3 段（片段 0、1、2 依序），段號從 eid0 開始；和 gl_preset 同一個 gateloop 命令與 meta。"""
+    prm = gl_clip_params(ds)
+    ents = []
+    for r, c in enumerate(range(3), start=1):
+        p = prm[c]
+        cmd = gateloop(3, sec, p)
+        ents.append((eid0 + r - 1, cmd, f"差分抽查 第 {r} 輪 閘門長迴圈 diff16 片段 {c}（{sec} s）",
+                     dict(role="gateloop", round=r, gate=GL_GATES[3], gate_id=3, clip=c, sec=sec, burst_us=cmd[1][3], idle_us=cmd[1][4],
+                          K=p["K"], band=p["band"], d=p["d"], d16_pix=p["d16_pix"], st_pix=p["st_pix"], T=p["T"])))
+    return ents
+
+
+VGL_CALLS = 9                     # VIGIL 每段閘門固定呼叫次數（一次約 2.2 ms → 約 20 ms，和其他閘門的 20 ms 閘門段相當）
+
+
+def vigil_payload() -> tuple[str, bytes]:
+    """線性層 w[64]、b（和 E2 VIGIL 量測同一個模型，results/n6/E2_vigil/model.json）。"""
+    import numpy as np
+    model = json.loads((ROOT / "results" / "n6" / "E2_vigil" / "model.json").read_text(encoding="utf-8"))["model"]
+    with np.load(ROOT / "results" / "esl_w16" / "vigil" / "models" / model / "head.npz") as hd:
+        return model, np.asarray(hd["w"], np.float32).tobytes() + struct.pack("<f", float(hd["b"]))
+
+
+def vgl_preset(ds: str, sec: int, clips: list[int]) -> list:
+    """VIGIL 閘門長迴圈（計畫書 4.6.4；n6/fw_vigil 的 run_vgateloop）：clips 依序各跑 sec 秒。"""
+    from n6_common import flash_meta
+    model, payload = vigil_payload()
+    meta = flash_meta(ds)["clips"]
+    ents = []
+    for i, c in enumerate(clips, 1):
+        args = [7, sec, c, 20000, 20000, VGL_CALLS]
+        ents.append((i, (MODE_VGATELOOP, args, payload), f"第 {i} 輪 VIGIL 閘門長迴圈 片段 {c}（{sec} s，每段 {VGL_CALLS} 次）",
+                     dict(role="vgateloop", round=i, gate="vigil", gate_id=7, clip=c, sec=sec, idle_us=20000, calls_per_burst=VGL_CALLS,
+                          model=model, T=int(meta[c]["n_frames"]))))
+    return ents
+
+
 def preset(name: str, sec: int) -> list:
     """（id, (mode, args, payload), 說明[, meta]）"""
+    if name.startswith("vgl_"):
+        return vgl_preset(name[4:], 300, [0, 1, 2])
+    if name.startswith("vgltest_"):
+        return vgl_preset(name[8:], 10, [0, 1, 2])
+    if name.startswith("e57d_") or name.startswith("e57dtest_"):
+        test = name.startswith("e57dtest_")
+        ds = name.split("_", 1)[1]
+        ents = preset(("e57test_" if test else "e57_") + ds, sec)
+        return ents + diff_spot(ds, 10 if test else 300, max(e[0] for e in ents) + 1)
     if name.startswith("e57_") or name.startswith("e57test_"):
         ds = name.split("_", 1)[1]
         if name.startswith("e57test_"):    # 功能測試：每個模式每段片段只重播 1 次，沒有暖機，底線 10 s
@@ -289,13 +384,31 @@ def cube_download(path: Path, addr: int, tag: str) -> None:
     print(f"已燒 {path.name}（{path.stat().st_size} B）→ {addr:#x}")
 
 
-def flash(name: str, sec: int, only_sched: bool = False) -> None:
+def sched_fw(name: str) -> str:
+    return "vigil" if name.startswith("vgl") else "main"
+
+
+def flash(name: str, sec: int, only_sched: bool = False, fw: str = "main") -> None:
+    if sched_fw(name) != fw:
+        raise SystemExit(f"排程 {name} 要配 --fw {sched_fw(name)}")
+    if name.startswith("vgl"):
+        ds = name.split("_", 1)[1]
+        if B.current_ds() != ds:
+            raise SystemExit(f"flash 裡的片段是 {B.current_ds()}，不是 {ds}")
+    if only_sched:
+        st0 = json.loads((BUILD / "boot_state.json").read_text(encoding="utf-8")) if (BUILD / "boot_state.json").exists() else {}
+        if st0.get("fw", "main") != fw:
+            raise SystemExit(f"flash 裡的量測韌體是 {st0.get('fw', 'main')}，排程 {name} 要 --fw {fw}：用 flash（不是 flash-sched）")
     sp = write_sched(name, sec)
     if not only_sched:
+        if fw == "vigil":
+            import vigil_bench
+            vigil_bench.flash()               # VIGIL 權重（0x77C00000；12-14 燒過，保險起見重燒，會比對）
         cube_download(OUT / "fsbl-trusted.bin", FSBL_FLASH, "fsbl")
-        cube_download(OUT / "app_img.bin", APP_FLASH, "app")
+        cube_download(OUT / FW_IMG[fw], APP_FLASH, "app")
     cube_download(sp, SCHED_FLASH, "sched")
-    st = dict(fsbl=str(OUT / "fsbl-trusted.bin"), app=str(OUT / "app_img.bin"), sched=name, sec=sec, t=time.strftime("%Y-%m-%d %H:%M:%S"))
+    st = dict(fsbl=str(OUT / "fsbl-trusted.bin"), app=str(OUT / FW_IMG[fw]), fw=fw, sched=name, sec=sec,
+              t=time.strftime("%Y-%m-%d %H:%M:%S"))
     (BUILD / "boot_state.json").write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
 
 
@@ -307,7 +420,8 @@ def parse_log(raw: bytes, n: int) -> list[dict]:
     return rows
 
 
-def devtest() -> None:
+def devtest(fw: str = "main") -> None:
+    B.ELF = FW_ELF[fw]
     res, out = B.run(MODE_SCHED, [], out_bytes=0x10000, tag="p10_sched_dev", timeout=7200)
     print(json.dumps(dict(n=res["info"][0], n_ok=res["info"][1]), ensure_ascii=False))
     for r in parse_log(out, res["info"][0]):
@@ -366,16 +480,17 @@ def main(argv=None):
     ap.add_argument("cmd", choices=["build", "flash", "flash-sched", "devtest", "ramtest", "readlog"])
     ap.add_argument("--sched", default="check")
     ap.add_argument("--sec", type=int, default=60)
+    ap.add_argument("--fw", choices=["main", "vigil"], default="main")
     a = ap.parse_args(argv)
     if a.cmd == "build":
-        build()
+        build(a.fw)
         write_sched(a.sched, a.sec)
     elif a.cmd == "flash":
-        flash(a.sched, a.sec)
+        flash(a.sched, a.sec, fw=a.fw)
     elif a.cmd == "flash-sched":
-        flash(a.sched, a.sec, only_sched=True)
+        flash(a.sched, a.sec, only_sched=True, fw=a.fw)
     elif a.cmd == "devtest":
-        devtest()
+        devtest(a.fw)
     elif a.cmd == "ramtest":
         ramtest()
     elif a.cmd == "readlog":

@@ -1,0 +1,43 @@
+{
+ "name": "e57dtest_ami",
+ "port": "COM15",
+ "header": {
+  "board": "esp32s3-devkitm1",
+  "usb": "native",
+  "ina_addr": "0x44",
+  "ina_cfg": "0x401D",
+  "ina_mode": "5",
+  "ina_mask": "0x0408",
+  "mfr": "0x5449",
+  "die": "0x2260",
+  "i2c_hz": "400000",
+  "vshct_us": "588",
+  "vbusct_us": "140",
+  "avg": "1",
+  "pins_sda": "8",
+  "scl": "9",
+  "alert": "10",
+  "ph": "4,5,6",
+  "code_now": "0",
+  "line": "#N6PWR v3 board=esp32s3-devkitm1 usb=native ina_addr=0x44 ina_cfg=0x401D ina_mode=5 ina_mask=0x0408 mfr=0x5449 die=0x2260 i2c_hz=400000 vshct_us=588 vbusct_us=140 avg=1 pins_sda=8 scl=9 alert=10 ph=4,5,6 code_now=0"
+ },
+ "r_shunt_ohm": 0.1,
+ "v_rail_V": 5.01,
+ "seconds": 330.0,
+ "bytes": 7951836,
+ "start_unix": 1798094468.7228992,
+ "note": "AMI 的 E5–E7＋差分抽查功能測試（e57dtest_ami，除錯器下 MODE_SCHED，接 ST-LINK）：29 段 E5–E7（每個模式每段片段重播 1 次、底線 10 s）＋3 段差分長迴圈各 10 s；只檢查流程，不進論文",
+ "stream": {
+  "n_samples": 643724,
+  "n_edges": 17939,
+  "bad_bytes": 0,
+  "stalls": 0,
+  "missed": 0,
+  "edge_dropped": 0,
+  "tx_dropped": 0,
+  "saturated": 0,
+  "spurious_alert": 16502,
+  "stale": 0,
+  "ina_reinit": 0
+ }
+}

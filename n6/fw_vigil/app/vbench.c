@@ -14,6 +14,7 @@
  * payload：w[64] float、b float（線性層；年齡項在 PC 端加） */
 #include <string.h>
 #include "vbench.h"
+#include "pwr.h"
 #include "diff16.h"
 #include "statues.h"
 #include "vigil_gate.h"
@@ -160,5 +161,139 @@ void run_vigil(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out)
     res->info[0] = cl.n_frames;
     res->info[1] = (uint32_t)(OUT_ZP[0]);
     memcpy(&res->info[2], &OUT_SCALE[0], 4);
+    res->status = 1;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * VIGIL 閘門長迴圈（MODE_VGATELOOP，計畫書 4.6.4；2026-12-24）。週期和 n6/fw/app/gl.c 相同：
+ *   準備（碼 5：上一幀還在緩衝裡，算它的 80×80 縮圖當「前一幀」）→ DMA 搬這一幀（碼 1）→ WFI（碼 0，idle_us）
+ *   → 閘門段（每次呼叫前 dcache_cold()，然後和 E2 同一條龍：縮圖 → 組輸入 → 快取同步 → NPU → 線性層）→ 下一幀。
+ * 閘門段裡的階段碼：縮圖 320→80 是碼 6（PH_RSV；這個碼只有 FSBL 開機時用過，段內不會出現別的用途）、NPU 推論（stai run＋WFE
+ * 到完成）是碼 4（PH_VIGIL_NPU）、其他 CPU 部分（冷快取準備、組輸入、快取同步、線性層）是碼 2。成本模型（n6cost）把 VIGIL 分成
+ * 「每幀都做的縮圖」和「閘門（組輸入＋同步＋NPU＋線性層）」兩項，所以縮圖要能單獨算功率差。
+ * PC 端從標記線就能數出呼叫次數（碼 4 出現幾次）和每次、每部分的時間，不用接除錯器讀結果。
+ * PC 端每次能量 = (閘門段 {碼 2, 4, 6} 純樣本平均 − 同段碼 0 純樣本平均) × 每次時間；各部分的功率差用閘門段樣本對
+ * 各碼佔比做迴歸（gate_sim/esl/power.py 的 vigil_loop_stats）。
+ *   args[0] 閘門（只接受 7 = VIGIL）；args[1] 秒數（1–900）；args[2] 片段；args[3] 閘門段 µs（0 = 20000，args[5] = 0 時用）；
+ *   args[4] WFI µs（0 = 20000）；args[5] 每段閘門固定呼叫幾次（0 = 依時間）
+ *   payload：w[64] float、b float（線性層，和 MODE_VIGIL 相同）
+ * info：閘門、秒數、週期數、閘門段數、呼叫次數、閘門段總時間（TIM2 tick，低／高）、CPU 部分週期數（DWT，不含冷快取準備和
+ *   NPU；低／高）、冷快取準備週期數（DWT，低／高）、TIM2 頻率、DMA 錯誤、NPU 時間（TIM2 tick，低／高；跨 WFE 所以用 TIM2）、
+ *   實際時長（tick）、閘門段 µs、WFI µs、NPU 錯誤、片段幀數、每段固定次數 */
+void run_vgateloop(const bench_cmd_t *cmd, bench_res_t *res, uint8_t *out)
+{
+    (void)out;
+    static uint8_t cur80[VIGIL_SMALL_BYTES], prev80[VIGIL_SMALL_BYTES];
+    static float w[64];
+    const int gate = cmd->args[0], sec = cmd->args[1];
+    clip_t cl;
+    if (gate != 7 || sec < 1 || sec > 900) { res->status = 0xD701; return; }
+    if (clip_get(cmd->args[2], &cl) != 0) { res->status = 0xD702; return; }
+    if (cmd->payload_bytes < sizeof(w) + sizeof(float)) { res->status = 0xD703; return; }
+    const uint32_t burst_us = cmd->args[3] > 0 ? (uint32_t)cmd->args[3] : 20000u;
+    const uint32_t idle_us = cmd->args[4] > 0 ? (uint32_t)cmd->args[4] : 20000u;
+    const uint32_t fixed_calls = cmd->args[5] > 0 ? (uint32_t)cmd->args[5] : 0u;
+    const uint8_t *pl = BENCH_IN + sizeof(bench_cmd_t);
+    memcpy(w, pl, sizeof(w));
+    float b;
+    memcpy(&b, pl + sizeof(w), sizeof(b));
+    const int T = (int)cl.n_frames;
+
+    const uint64_t thz = tim_hz();
+    const uint64_t burst_t = (uint64_t)burst_us * thz / 1000000u, idle_t = (uint64_t)idle_us * thz / 1000000u;
+    uint32_t n_cyc = 0, n_burst = 0, n_calls = 0, dma_err = 0, npu_err = 0;
+    uint64_t burst_ticks = 0, npu_ticks = 0, cpu_cyc = 0, cold_cyc = 0;
+    volatile float sink = 0.f;
+
+    frame_prepare_pad();
+    if (dma_frame_load(&cl, T - 1) != 0)      /* 第一個週期的「上一幀」 */
+        dma_err++;
+    pwr_begin();
+    const uint64_t t0 = tnow();
+    const uint64_t tend = t0 + (uint64_t)sec * thz;
+    for (int k = 0; tnow() < tend; k = (k + 1) % T) {
+        phase(PH_AUX);
+        vigil_down80(FRAMEBUF, prev80);       /* 前一幀（E2 是沿用上一次呼叫的縮圖，內容相同） */
+        phase(PH_DMA);
+        if (dma_frame_load(&cl, k) != 0)
+            dma_err++;
+        phase(PH_IDLE);
+        tim_wait_until(tnow() + idle_t);
+
+        phase(PH_GATE);
+        const uint64_t tb = tnow();
+        uint32_t calls = 0;
+        for (;;) {
+            uint32_t c0 = cyc();
+            dcache_cold();
+            uint32_t c1 = cyc();
+            phase(PH_RSV);                    /* 縮圖 */
+            vigil_down80(FRAMEBUF, cur80);
+            phase(PH_GATE);
+            vigil_pack(cur80, prev80, VIN);
+            mcu_cache_clean_invalidate_range((uint32_t)VIN, (uint32_t)VIN + VIGIL_IN_BYTES);
+            mcu_cache_invalidate_range((uint32_t)vout, (uint32_t)vout + 64u);
+            npu_cache_invalidate();
+            uint32_t c2 = cyc();
+            phase(PH_VIGIL_NPU);
+            const uint64_t n0 = tnow();
+            stai_ext_vigil_new_inference(vnet);
+            stai_return_code rc = stai_vigil_run(vnet, STAI_MODE_ASYNC);
+            while (rc != STAI_DONE && rc != STAI_SUCCESS) {
+                if (rc == STAI_RUNNING_WFE)
+                    LL_ATON_OSAL_WFE();
+                else if (rc != STAI_RUNNING_NO_WFE) {
+                    npu_err++;
+                    break;
+                }
+                rc = stai_ext_vigil_run_continue(vnet);
+            }
+            const uint64_t n1 = tnow();
+            phase(PH_GATE);
+            uint32_t c3 = cyc();
+            mcu_cache_invalidate_range((uint32_t)vout, (uint32_t)vout + 64u);
+            sink += vigil_head(vout, OUT_SCALE[0], OUT_ZP[0], w, b);
+            uint32_t c4 = cyc();
+            cold_cyc += (uint32_t)(c1 - c0);
+            cpu_cyc += (uint32_t)(c2 - c1) + (uint32_t)(c4 - c3);
+            npu_ticks += n1 - n0;
+            calls++;
+            if (fixed_calls ? calls >= fixed_calls : (tnow() - tb) >= burst_t)
+                break;
+        }
+        burst_ticks += tnow() - tb;
+        n_calls += calls;
+        n_burst++;
+        n_cyc++;
+        now64();
+    }
+    const uint64_t t1 = tnow();
+    phase(PH_IDLE);
+    pwr_end();
+    (void)sink;
+    res->n_rec = 0;
+    res->bytes = 0;
+    res->info[0] = (uint32_t)gate;
+    res->info[1] = (uint32_t)sec;
+    res->info[2] = n_cyc;
+    res->info[3] = n_burst;
+    res->info[4] = n_calls;
+    res->info[5] = (uint32_t)burst_ticks;
+    res->info[6] = (uint32_t)(burst_ticks >> 32);
+    res->info[7] = (uint32_t)cpu_cyc;
+    res->info[8] = (uint32_t)(cpu_cyc >> 32);
+    res->info[9] = (uint32_t)cold_cyc;
+    res->info[10] = (uint32_t)(cold_cyc >> 32);
+    res->info[11] = (uint32_t)thz;
+    res->info[12] = dma_err;
+    res->info[13] = (uint32_t)npu_ticks;
+    res->info[14] = (uint32_t)(npu_ticks >> 32);
+    res->info[15] = (uint32_t)(t1 - t0);
+    res->info[16] = burst_us;
+    res->info[17] = idle_us;
+    res->info[18] = npu_err;
+    res->info[19] = (uint32_t)T;
+    res->info[20] = fixed_calls;
+    res->err = dma_err + npu_err;
     res->status = 1;
 }

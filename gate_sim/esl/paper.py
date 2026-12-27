@@ -796,6 +796,232 @@ def e4_check(cfg, D):
     return E
 
 
+# ---------------------------------------------------------------- 能量（P10，計畫書 4.6.3；2026-12-27）
+# 能量 = 實測常數（gate_sim/esl/energy.py）＋成本模型（n6cost 的分項時間，和每幀時間同一份呼叫序列）
+EN_NOTE = {"statues_T", "kalman", "vigil_adapt", "vigil_orig"}    # 加註：能量由實測閘門能量和模型算出，沒有板上整體驗證點（2026-12-22 定）
+EN_FIELDS = ("whole_mJ", "above_mJ", "gate_mJ", "det_mJ", "base_mJ", "whole_sdA_mJ", "above_sdA_mJ")
+
+
+def _en_ready():
+    from . import energy as en
+    return [ds for ds in DATASETS if en.available(ds)]
+
+
+def _comp_sum(d, ids):
+    return {k: float(d.per_video(ids, k).sum()) for k in n6cost.COMPONENTS}, float(d.frames().sum())
+
+
+def _vigil_seeds(cfg):
+    p = esl_out(cfg) / "vigil" / "vigil_heldout.csv"
+    if not p.exists():
+        return None
+    r = pd.read_csv(p)
+    return r[(r.version == "adapt") & (r.rule == "val")]
+
+
+def _en_mean(ds, recs):
+    """VIGIL：每個 seed 的 (ms, det_ms) → 每幀能量，回傳平均和 seed 間標準差。"""
+    from . import energy as en
+    es = [en.frame_energy(en.vigil_comp(ds, ms, dm), 1.0, ds) for ms, dm in recs]
+    out = {k: float(np.mean([e[k] for e in es])) for k in EN_FIELDS}
+    out["whole_sd_seed_mJ"] = float(np.std([e["whole_mJ"] for e in es], ddof=1)) if len(es) > 1 else np.nan
+    out["above_sd_seed_mJ"] = float(np.std([e["above_mJ"] for e in es], ddof=1)) if len(es) > 1 else np.nan
+    return out
+
+
+def energy_table(cfg, D, T):
+    """能量表：主表的每一列（方法 × 目標）→ 每幀能量兩欄（整板、扣掉底線）。"""
+    from . import energy as en
+    ready = _en_ready()
+    vh = _vigil_seeds(cfg)
+    rows = []
+    for r in T.itertuples():
+        if r.dataset not in ready:
+            continue
+        row = dict(dataset=r.dataset, ref=r.ref, target_kind=r.target_kind, target=r.target, method=r.method, reached=bool(r.reached),
+                   call_rate=getattr(r, "call_rate", np.nan), f1=getattr(r, "f1", np.nan), ms=getattr(r, "ms", np.nan), note=r.method in EN_NOTE)
+        if r.reached and (r.method == "every_frame" or r.method in PAPER):
+            comp, Tf = _comp_sum(D[r.dataset], {0: int(r.cfg_f0), 1: int(r.cfg_f1)})
+            row.update(en.frame_energy(comp, Tf, r.dataset))
+        elif r.reached and r.method == "vigil_adapt":
+            q = vh[(vh.dataset == r.dataset) & (vh.ref == r.ref) & (vh.set == "main") & ((vh.target - r.target).abs() < 1e-9) & vh.reached]
+            row.update(_en_mean(r.dataset, list(zip(q.ms, q.det_ms))), seeds=len(q))
+        rows.append(row)
+    E = pd.DataFrame(rows)
+    for _, g in E.groupby(["dataset", "ref", "target"]):
+        ef = g[g.method == "every_frame"].iloc[0]
+        E.loc[g.index, "whole_vs_every"] = g.whole_mJ / ef.whole_mJ - 1
+        E.loc[g.index, "above_vs_every"] = g.above_mJ / ef.above_mJ - 1
+    E.to_csv(pdir(cfg) / "paper_energy.csv", index=False)
+    return E
+
+
+def energy_md(E):
+    out = []
+    for (ds, ref, kind, tgt), g in E.groupby(["dataset", "ref", "target_kind", "target"], sort=False):
+        out += [f"### {DSN[ds]}，{tgt_name(ref, kind, tgt)}", ""]
+        rows = []
+        for r in g.itertuples():
+            name = LB[r.method] + ("†" if r.note else "")
+            if not r.reached:
+                rows.append({"方法": name, "達標": "✗"})
+                continue
+            sv = r.method == "vigil_adapt"
+            sd = (lambda c, d: f" ± {getattr(r, c):.{d}f}") if sv else (lambda c, d: "")   # noqa: E731
+            rows.append({"方法": name, "達標": "✓", "呼叫率": pct(r.call_rate, 2), "F1（留出）": fmt(r.f1, 3),
+                         "整板（mJ／幀）": fmt(r.whole_mJ, 2) + sd("whole_sd_seed_mJ", 2), "扣掉底線（mJ／幀）": fmt(r.above_mJ, 3) + sd("above_sd_seed_mJ", 3),
+                         "其中閘門（mJ／幀）": fmt(r.gate_mJ, 3),
+                         "整板相對每幀都跑": "—" if r.method == "every_frame" else f"{100 * r.whole_vs_every:+.1f}%"})
+        out += [md_table(rows, ["方法", "達標", "呼叫率", "F1（留出）", "整板（mJ／幀）", "扣掉底線（mJ／幀）", "其中閘門（mJ／幀）", "整板相對每幀都跑"]), ""]
+    return "\n".join(out)
+
+
+def energy_pareto(cfg, D, P):
+    """能量 Pareto：F1 對每幀能量，一張圖兩個子圖（(a) 整板、(b) 扣掉底線；2026-12-22 定），點和時間 Pareto 相同。"""
+    from . import energy as en
+    ready = _en_ready()
+    vh = _vigil_seeds(cfg)
+    vs = vigil_summary(cfg)
+    rows = []
+    for r in P.itertuples(index=False):
+        if r.dataset not in ready:
+            continue
+        row = r._asdict()
+        if r.method == "every_frame" or r.method in PAPER:
+            comp, Tf = _comp_sum(D[r.dataset], {0: int(r.cfg_f0), 1: int(r.cfg_f1)})
+            row.update(en.frame_energy(comp, Tf, r.dataset))
+        elif r.method == "vigil_adapt":
+            q = vh[(vh.dataset == r.dataset) & (vh.ref == r.ref) & (vh.set == r.set) & (vh.target_kind == r.target_kind)
+                   & ((vh.target - r.target).abs() < 1e-9) & vh.reached]
+            assert abs(q.ms.mean() - r.ms) < 1e-9, (r, q.ms.mean())
+            row.update(_en_mean(r.dataset, list(zip(q.ms, q.det_ms))))
+        elif r.method == "vigil_orig":
+            q = vs[(vs.dataset == r.dataset) & (vs.ref == r.ref) & (vs.method == "vigil_orig")].iloc[0]
+            assert abs(q.ms - r.ms) < 1e-9
+            row.update(_en_mean(r.dataset, [(float(q.ms), float(q.det_ms))]))
+        rows.append(row)
+    Q = pd.DataFrame(rows)
+    Q.to_csv(pdir(cfg) / "paper_energy_pareto.csv", index=False)
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import matplotlib.ticker as mt
+
+    style()
+    for (ds, ref), g in Q.groupby(["dataset", "ref"]):
+        fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.3), sharey=True)
+        for m in ["every_frame"] + PAPER + ["vigil_adapt", "vigil_orig"]:
+            q = g[g.method == m].drop_duplicates(["cfg_f0", "cfg_f1"])
+            if not len(q):
+                continue
+            for ax, xc in ((axes[0], "whole_mJ"), (axes[1], "above_mJ")):
+                q2 = q.sort_values(xc)
+                ax.plot(q2[xc], q2.f1, color=COLOR[m], marker=MARK[m], ms=9 if m in ("every_frame", "vigil_orig") else 5,
+                        lw=1.6 if m == "census_A" else 1.2, label=LB[m] + ("†" if m in EN_NOTE else ""), ls="none" if m == "vigil_orig" else "-",
+                        mec="white", mew=0.6, zorder=3 if m == "census_A" else 2)
+        axes[0].set_xlabel("(a) 整板每幀能量（mJ，5 V 等效）")
+        axes[1].set_xscale("log")
+        axes[1].set_xlabel("(b) 扣掉底線的每幀能量（mJ，對數）")
+        axes[1].xaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: f"{v:g}"))
+        for ax in axes:
+            ax.grid(True, color="#e6e5e0", lw=0.6)
+        axes[0].set_ylabel("偵測器為參考的 F1（留出）" if ref == "det" else "人工標註為參考的 F1（留出）")
+        fig.suptitle(f"{DSN[ds]}：能量 Pareto（實測常數＋成本模型；† 沒有板上整體驗證點）", fontsize=9, color="#52514e")
+        h1, l1 = axes[1].get_legend_handles_labels()
+        fig.legend(h1, l1, loc="lower center", ncol=5, fontsize=7, frameon=False, bbox_to_anchor=(0.5, -0.01))
+        fig.tight_layout(rect=(0, 0.1, 1, 0.95))
+        fig.savefig(pdir(cfg) / f"paper_energy_pareto_{ds}_{ref}.png", dpi=200)
+        plt.close(fig)
+    return Q
+
+
+def e7_table():
+    """E7（能量模型 vs 板上實測）與 E6、底線、κ 的摘要：讀 results/n6/E5_E7/<run>_e7.json、_e6.json。"""
+    from . import energy as en
+    rows, summ = [], []
+    for ds in _en_ready():
+        run = en.RUNS[ds]
+        p = en.E57 / f"{run}_e7.json"
+        if not p.exists():
+            continue
+        j = json.loads(p.read_text(encoding="utf-8"))
+        C = en.constants(ds)
+        kap = {}
+        for m in j["methods"]:
+            if m["validation"]:
+                rows.append(dict(dataset=ds, method=m["method"], meas=m["E_frame_above_meas_mJ"], meas_se=m["meas_se_uJ"] / 1e3,
+                                 pred=m["E_frame_above_pred_mJ"], err=m["err_above"], z=m["diff_above_uJ"] / m["meas_se_uJ"], err_whole=m["err_whole"]))
+            if m.get("kappa") is not None:
+                kap[m["method"]] = m["kappa"]
+        fs = j["floor_share_vs_every_frame"]
+        summ.append(dict(dataset=ds, fps=C["fps"], P_base_W=C["P_base_W"], P_base_sd_W=C["P_base_sd_W"], drift=C["baseline_drift_rel"],
+                         E_det_mJ=C["E_det_J"] * 1e3, E_det_ci=[x * 1e3 for x in C["E_det_ci95_J"]], r2=C["E_det_r2"],
+                         npu_mJ=C["E_det_check_npu_J"] * 1e3, floor_share=fs["floor_share"], max_saving=fs["max_saving"], kappa=kap,
+                         src=f"`results/n6/E5_E7/{run}_e6.json`、`{run}_e7.json`"))
+    return pd.DataFrame(rows), summ
+
+
+def energy_md_sections(cfg, E, Q):
+    from . import energy as en
+    ready = _en_ready()
+    L = ["## 8. 能量：常數", ""]
+    if len(ready) < len(DATASETS):
+        L += [f"**注意：** 只有 {'、'.join(DSN[d] for d in ready)} 的 E5–E7 量完；其他資料集的能量還沒算。", ""]
+    C = {ds: en.constants(ds) for ds in ready}
+    L += ["能量 = 實測常數＋成本模型（`gate_sim/esl/energy.py`），和每幀時間用同一份呼叫序列；板上實測點（E7，第 11 節）只當驗證。"
+          "常數見 `energy_constants.json`。整板 = 5 V 等效（VIN 電流 × 5 V 軌實測 5.01 V，電流已乘校正係數 k = 1.094）。", "",
+          md_table([{"常數": k, **{DSN[ds]: f(C[ds]) for ds in ready}} for k, f in (
+              ("幀率（底線量測用的片段 0）", lambda c: f"{c['fps']:g} fps"),
+              ("E5 底線功率（4 段平均 ± SD）", lambda c: f"{c['P_base_W'] * 1e3:.1f} ± {c['P_base_sd_W'] * 1e3:.1f} mW（漂移 {100 * c['baseline_drift_rel']:.2f}%）"),
+              ("底線每幀（P_底線 ÷ 幀率）", lambda c: f"{c['P_base_W'] / c['fps'] * 1e3:.2f} mJ"),
+              ("E6 每次偵測能量（fixed 掃呼叫比例擬合；95% CI）", lambda c: f"{c['E_det_J'] * 1e3:.3f} mJ（{c['E_det_ci95_J'][0] * 1e3:.3f}–{c['E_det_ci95_J'][1] * 1e3:.3f}；R² {c['E_det_r2']:.4f}）"),
+              ("E6 檢查：每幀都跑的 NPU 階段積分", lambda c: f"{c['E_det_check_npu_J'] * 1e3:.3f} mJ"))],
+                   ["常數"] + [DSN[ds] for ds in ready]), "",
+          "閘門功率差（高於同段 WFI；只在 300-VW 量，兩個資料集共用，2026-12-22 定）：" +
+          "、".join(f"{k} {v * 1e3:.1f} ± {C[ready[0]]['dP_se_W'][k] * 1e3:.2f} mW" for k, v in C[ready[0]]["dP_W"].items()) +
+          "（± 是 3 輪的標準誤）。VIGIL 用扣除法分成縮圖、閘門兩項（2026-12-27 定），論文只放每次總能量（表 III）。", "",
+          "不確定度：Type A 由底線 4 段的標準差（含漂移，各方法共用）、E6 斜率標準誤、閘門功率差標準誤線性傳遞，見 `paper_energy.csv` 的 `*_sdA_mJ`；"
+          "Type B = 分流 ±1%，所有能量同乘一個因子，另外寫明。", ""]
+    L += ["## 9. 能量表（每幀能量；整板／扣掉底線，2026-12-21 定）", "",
+          "設定、呼叫率、F1 和主表（第 1 節）相同。† = 能量由實測閘門能量和模型算出，沒有板上整體驗證點（Statues、kalman、VIGIL；2026-12-22 定）。"
+          "VIGIL-Adapted 是 3 個 seed 的平均 ± 標準差。資料：`paper_energy.csv`。", "", energy_md(E)]
+    L += ["## 10. 能量 Pareto", "",
+          "圖：" + "、".join(f"`paper_energy_pareto_{ds}_{ref}.png`" for ds, ref in sorted(set(zip(Q.dataset, Q.ref)))) +
+          "（(a) 整板、(b) 扣掉底線；點和第 2 節的時間 Pareto 相同，fixed 也畫）。資料：`paper_energy_pareto.csv`。", ""]
+    V, S = e7_table()
+    if len(S):
+        L += ["## 11. 能量模型 vs 板上實測（E7）與內文用的數字", "",
+              md_table([{"資料集": DSN[r.dataset], "方法": LB.get(r.method, "每幀都跑（fixed 1/1）" if r.method == "fixed_1" else r.method),
+                         "實測（扣掉底線，mJ／幀）": f"{r.meas:.3f} ± {r.meas_se:.3f}", "預測（mJ／幀）": f"{r.pred:.3f}",
+                         "誤差（扣掉底線）": f"{100 * r.err:+.1f}%", "誤差 ÷ 實測標準誤": f"{r.z:+.2f}", "誤差（整板）": f"{100 * r.err_whole:+.2f}%"}
+                        for r in V.itertuples()],
+                       ["資料集", "方法", "實測（扣掉底線，mJ／幀）", "預測（mJ／幀）", "誤差（扣掉底線）", "誤差 ÷ 實測標準誤", "誤差（整板）"]), "",
+              md_table([{"資料集": DSN[s["dataset"]], "底線佔每幀都跑": pct(s["floor_share"]), "最多能省（整板）": pct(s["max_saving"]),
+                         "κ = E_偵測 ÷ 每幀閘門能量": "、".join(f"{LB.get(k, k)} {v:,.0f}" if v >= 100 else f"{LB.get(k, k)} {v:.1f}" for k, v in s["kappa"].items()),
+                         "來源": s["src"]} for s in S],
+                       ["資料集", "底線佔每幀都跑", "最多能省（整板）", "κ = E_偵測 ÷ 每幀閘門能量", "來源"]), "",
+              "實測 ± 是 3 輪的標準誤。κ 用 E7 那幾段片段（板上呼叫序列）的每幀閘門能量。", ""]
+    return L
+
+
+def unit_energy_cols(U):
+    """表 III 的「每次能量」欄（µJ；≥ 1000 µJ 用 mJ）。"""
+    from . import energy as en
+    ready = _en_ready()
+    UE = {ds: en.unit_energy(ds) for ds in ready}
+
+    def f(x):
+        return f"{x / 1e3:.2f} mJ" if x >= 1000 else f"{x:.2f} µJ"
+
+    def cell(ds, kk):
+        if ds not in UE:
+            return "（待量）"
+        v = UE[ds][kk]
+        return " / ".join(f"{v[K]:.2f}" for K in (8, 12, 20, 32)) + " µJ" if isinstance(v, dict) else f(v)
+    return cell, ready
+
+
 # ---------------------------------------------------------------- tables
 def cmd_tables(cfg):
     out = pdir(cfg)
@@ -814,10 +1040,15 @@ def cmd_tables(cfg):
     C = empty_curve(cfg, h, D)
     S, Pp, E = censusA_vs_cdstar(cfg, h, D)
     M = e4_check(cfg, D)
-    write_md(cfg, T, P, A1, A2, C, S, Pp, E, M, chk, A1s)
+    En = None
+    if _en_ready():
+        from . import energy as en
+        en.constants_json(out / "energy_constants.json")
+        En = (energy_table(cfg, D, T), energy_pareto(cfg, D, P))
+    write_md(cfg, T, P, A1, A2, C, S, Pp, E, M, chk, A1s, En)
 
 
-def write_md(cfg, T, P, A1, A2, C, S, Pp, E, M, chk, A1s=None):
+def write_md(cfg, T, P, A1, A2, C, S, Pp, E, M, chk, A1s=None, En=None):
     U = {ds: n6cost.unit_costs(ds) for ds in DATASETS}
     L = ["# 論文正文用的表和圖（census A 為主方法；16 px、結構上限 ≤ 29）", "",
          "由 `python -m gate_sim.esl.paper -c configs/base.yaml -c configs/esl.yaml -c configs/esl_w16.yaml tables` 產生。",
@@ -828,14 +1059,28 @@ def write_md(cfg, T, P, A1, A2, C, S, Pp, E, M, chk, A1s=None):
          "它的呼叫率固定約 25%、F1 0.994–0.997，遠高於目標，不是同品質的比較。完整比較見 `vigil/VIGIL.md`。",
          f"- 呼叫序列：`paper/calls/` 重新模擬；和 P2 存的序列重疊的設定逐幀比對：" +
          "；".join(f"{DSN[k]} {v['configs_checked']} 組（影片×設定）不同 {v['mismatch_frames']} 幀" for k, v in chk.items()), ""]
-    L += ["## 單位成本（板上實測）", "",
-          md_table([{"項目": k, **{DSN[ds]: (f"{U[ds][kk]:.1f} µs" if not isinstance(U[ds][kk], dict) else
-                                         " / ".join(f"{U[ds][kk][K]:.1f}" for K in (8, 12, 20, 32)) + " µs") for ds in DATASETS}}
-                    for k, kk in (("偵測器（每次）", "det"), ("census 比對（每張臉，K=8/12/20/32）", "census_ver"),
-                                  ("census 取點（每張臉，K=8/12/20/32）", "census_sel"), ("16×16 差分（每幀）", "diff"),
-                                  ("Statues（每幀，不提早結束）", "statues"), ("kalman（每幀）", "kalman"),
-                                  ("orb_ncc 追蹤幀（有臉、非呼叫）", "orb_track"), ("orb_ncc 有臉關鍵幀", "orb_key"))],
-                   ["項目"] + [DSN[ds] for ds in DATASETS]), ""]
+    UNIT_ROWS = (("偵測器（每次）", "det"), ("census 比對（每張臉，K=8/12/20/32）", "census_ver"),
+                 ("census 取點（每張臉，K=8/12/20/32）", "census_sel"), ("16×16 差分（每幀）", "diff"),
+                 ("Statues（每幀，不提早結束）", "statues"), ("kalman（每幀）", "kalman"),
+                 ("orb_ncc 追蹤幀（有臉、非呼叫）", "orb_track"), ("orb_ncc 有臉關鍵幀", "orb_key"))
+
+    def tcell(ds, kk):
+        return (f"{U[ds][kk]:.1f} µs" if not isinstance(U[ds][kk], dict) else " / ".join(f"{U[ds][kk][K]:.1f}" for K in (8, 12, 20, 32)) + " µs")
+    if En is None:
+        L += ["## 單位成本（板上實測）", "",
+              md_table([{"項目": k, **{DSN[ds]: tcell(ds, kk) for ds in DATASETS}} for k, kk in UNIT_ROWS], ["項目"] + [DSN[ds] for ds in DATASETS]), ""]
+    else:
+        cell, ready = unit_energy_cols(U)
+        ecol = {ds: f"每次能量 {DSN[ds]}" for ds in DATASETS}
+        rows = [{"項目": k, **{DSN[ds]: tcell(ds, kk) for ds in DATASETS}, **{ecol[ds]: cell(ds, kk) for ds in DATASETS}} for k, kk in UNIT_ROWS]
+        rows.append({"項目": "VIGIL 閘門（縮圖＋組輸入＋同步＋NPU＋線性層，每次）",
+                     **{DSN[ds]: f"{U[ds]['vigil_down'] + U[ds]['vigil_gate']:.1f} µs" for ds in DATASETS},
+                     **{ecol[ds]: cell(ds, "vigil") for ds in DATASETS}})
+        L += ["## 單位成本（板上實測；表 III）", "",
+              md_table(rows, ["項目"] + [DSN[ds] for ds in DATASETS] + [ecol[ds] for ds in DATASETS]), "",
+              "每次能量（2026-12-21 定，表 III 多一欄）：偵測器 = E6（每個資料集自己量）；閘門 = 長迴圈的功率差（300-VW 量，兩個資料集共用）× 這個資料集的時間；"
+              "orb_ncc 關鍵幀沿用追蹤幀的功率差；VIGIL = 縮圖、閘門兩項（扣除法）× E2 時間的合計，論文只放這個總值（2026-12-27 定）。"
+              "時間欄和之前相同；VIGIL 這列是新加的（時間 = E2_vigil 的縮圖＋閘門）。常數見第 8 節。", ""]
     L += ["## 1. 主表", "", main_md(T)]
     L += ["## 2. Pareto", "", "圖：" + "、".join(f"`paper_pareto_{ds}_{ref}.png`" for ds, ref in sorted(set(zip(P.dataset, P.ref)))) +
           "（左：呼叫率；右：每幀時間）。資料：`paper_pareto.csv`。", ""]
@@ -874,6 +1119,8 @@ def write_md(cfg, T, P, A1, A2, C, S, Pp, E, M, chk, A1s=None):
                          "誤差範圍": f"{100 * r.err_min:+.1f}% ～ {100 * r.err_max:+.1f}%"} for r in g.itertuples()],
                        ["資料集", "方法", "片段", "預測／實測平均（ms）", "誤差範圍"]), "",
               "orb_ncc 的單位成本就是從 E4 紀錄取的，不列入驗證。", ""]
+    if En is not None:
+        L += energy_md_sections(cfg, *En)
     (pdir(cfg) / "PAPER_TABLES.md").write_text("\n".join(L), encoding="utf-8")
 
 

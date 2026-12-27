@@ -30,16 +30,17 @@ def mark_edges(t0, mid):
     return ev, t
 
 
-def synth(events, t_end, P_code, seed=0, noise=0.0, t_first=1000.0, mode=7):
+def synth(events, t_end, P_code, seed=0, noise=0.0, t_first=1000.0, mode=7, lag=0.0):
     """事件（時間, 碼）＋各碼功率 → INA226 樣本（時間窗平均）＋串流位元組。
-    mode 7 = 分流＋匯流排輪流（週期 728 µs）；mode 5 = 只分流（週期 588 µs，匯流排填 0xFFFF）。功率 = 電流 × V。"""
+    mode 7 = 分流＋匯流排輪流（週期 728 µs）；mode 5 = 只分流（週期 588 µs，匯流排填 0xFFFF）。功率 = 電流 × V。
+    lag：真正的時間窗比時間戳早多少 µs。"""
     rng = np.random.default_rng(seed)
     te = np.array([e[0] for e in events], float)
     cd = np.array([e[1] for e in events], int)
     cyc = CYCLE if mode == 7 else VSH
     ts = np.arange(t_first + cyc, t_end, cyc)
     a, b = ts - cyc, (ts - cyc * VBUS / cyc) if mode == 7 else ts
-    occ = pw.occupancy(te, cd, a, b)
+    occ = pw.occupancy(te, cd, a - lag, b - lag)
     P = occ @ np.array([P_code.get(c, 0.0) for c in range(8)])
     P = P + rng.normal(0, noise, len(P)) if noise else P
     I = P / V
@@ -233,6 +234,65 @@ def test_gateloop_stats_unit_and_fixed_calls():
     assert g["E_call_J"] == pytest.approx(0.30 * 35e-6, rel=2e-3)
     v = pw.gateloop_stats(tr, s.t0, s.t1, calls_per_burst=8)        # VIGIL 式：整段時間 ÷ 次數
     assert v["t_call_us"] == pytest.approx(2_500) and v["E_call_J"] == pytest.approx(0.30 * 2.5e-3, rel=2e-3)
+
+
+def vigil_events(n_cyc=60, calls=9, cold=15, down=1_600, cpu=335, npu=270, head=2, idle=20_000):
+    """VIGIL 閘門長迴圈的一段（run_vgateloop）：準備 1.6 ms（碼 5）→ DMA 0.8 ms → WFI → 9 次 ×
+    [冷快取 碼 2 → 縮圖 碼 6 → 組輸入＋同步 碼 2 → NPU 碼 4 → 線性層 碼 2]。"""
+    ev, t = mark_edges(2000.0, 1)
+    for _ in range(n_cyc):
+        ev += [(t, pw.PH["AUX"]), (t + 1_600, pw.PH["DMA"]), (t + 2_400, pw.PH["IDLE"])]
+        t += 2_400 + idle
+        for _ in range(calls):
+            ev += [(t, pw.PH["GATE"]), (t + cold, pw.PH["RSV"]), (t + cold + down, pw.PH["GATE"]),
+                   (t + cold + down + cpu, pw.PH["VIGIL_NPU"]), (t + cold + down + cpu + npu, pw.PH["GATE"])]
+            t += cold + down + cpu + npu + head
+    ev.append((t, pw.PH["IDLE"]))
+    e2, t = mark_edges(t + 1_000, pw.MARK_END)
+    return ev + e2, t + 10_000
+
+
+def test_vigil_loop_stats():
+    ev, t_end = vigil_events()
+    raw, _ = synth(ev, t_end, {0: 1.00, 1: 1.10, 2: 1.25, 4: 1.20, 5: 1.05, 6: 1.32, 7: 1.0}, mode=5)
+    tr = pw.build_trace(raw, R, VSH, VBUS, ina_mode=5, v_rail_V=V)
+    s = tr.segs.iloc[0]
+    g = pw.vigil_loop_stats(tr, s.t0, s.t1)
+    assert g["n_bursts"] == 60 and g["n_calls"] == 540
+    assert g["calls_per_burst_min"] == 9 and g["calls_per_burst_max"] == 9
+    assert g["t_call_us"] == pytest.approx(2_222) and g["t_npu_us"] == pytest.approx(270)
+    assert g["t_down_us"] == pytest.approx(1_600) and g["t_gate_us"] == pytest.approx(352)
+    w = (352 * 0.25 + 270 * 0.20 + 1_600 * 0.32) / 2_222        # 時間加權的閘門段功率差
+    assert g["dP_W"] == pytest.approx(w, rel=5e-3)
+    assert g["E_call_J"] == pytest.approx(w * 2.222e-3, rel=5e-3)
+    assert g["dP_down_W"] == pytest.approx(0.32, abs=2e-3) and g["dP_down_pure_W"] == pytest.approx(0.32, abs=1e-3)
+    assert g["dP_gate_cpu_W"] == pytest.approx(0.25, abs=5e-3) and g["dP_npu_W"] == pytest.approx(0.20, abs=5e-3)
+    assert g["dP_vigil_gate_W"] == pytest.approx((352 * 0.25 + 270 * 0.20) / 622, abs=3e-3)
+    assert g["E_down_J"] + g["E_vigil_gate_J"] == pytest.approx(g["E_call_J"], rel=1e-2)
+    assert g["dP_gate_rem_W"] == pytest.approx((352 * 0.25 + 270 * 0.20) / 622, abs=3e-3)
+    assert g["E_down_pure_J"] + g["E_gate_rem_J"] == pytest.approx(g["E_call_J"], rel=1e-9)
+    assert g["ols_resid_W"] < 1e-3
+
+
+def test_window_lag_scan_and_relag():
+    # 真正的時間窗比時間戳早 150 µs：不修正時迴歸分錯；掃延遲找回 150，修正後各碼功率差正確
+    ev, t_end = vigil_events(n_cyc=40)
+    P_code = {0: 1.00, 1: 1.10, 2: 1.25, 4: 1.20, 5: 1.05, 6: 1.32, 7: 1.0}
+    raw, _ = synth(ev, t_end, P_code, mode=5, lag=150.0)
+    tr = pw.build_trace(raw, R, VSH, VBUS, ina_mode=5, v_rail_V=V)
+    s = tr.segs.iloc[0]
+    sc = pw.window_lag_scan(tr, [(s.t0, s.t1)], range(0, 301, 25))
+    assert sc.loc[sc.resid_sd_W.idxmin(), "lag_us"] == 150.0
+    g0 = pw.vigil_loop_stats(tr, s.t0, s.t1)
+    t1 = pw.relag(tr, 150.0)
+    assert t1.info["lag_us"] == 150.0 and tr.info["lag_us"] == 0.0
+    t2 = pw.build_trace(raw, R, VSH, VBUS, ina_mode=5, v_rail_V=V, lag_us=150.0)
+    assert np.allclose(t1.occ, t2.occ) and np.allclose(t1.power.a_us, t2.power.a_us)
+    g = pw.vigil_loop_stats(t1, s.t0, s.t1)
+    assert g["dP_gate_cpu_W"] == pytest.approx(0.25, abs=5e-3) and g["dP_npu_W"] == pytest.approx(0.20, abs=5e-3)
+    assert g["dP_down_pure_W"] == pytest.approx(0.32, abs=1e-3)
+    assert abs(g0["dP_gate_cpu_W"] - 0.25) > 0.02          # 不修正時分錯
+    assert g0["E_call_J"] == pytest.approx(g["E_call_J"], rel=1e-2)   # 每次總能量幾乎不受影響
 
 
 def test_cold_correct():

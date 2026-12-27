@@ -26,7 +26,7 @@ enum {
     PH_DET = 3,       /* 偵測器：快取同步＋NPU＋反量化／解碼／NMS */
     PH_VIGIL_NPU = 4, /* VIGIL 閘門的 NPU 部分（fw_vigil 用） */
     PH_AUX = 5,       /* 其他 CPU 工作（紀錄、冷快取等） */
-    PH_RSV = 6,
+    PH_RSV = 6,       /* FSBL 開機時；fw_vigil 的 VIGIL 閘門長迴圈用來標縮圖 320→80（2026-12-24） */
     PH_SYNC = 7       /* 分段標記 */
 };
 
