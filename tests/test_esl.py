@@ -458,3 +458,48 @@ def test_theorem1_on_random_calls():
         long_ = np.array([e - s >= 30 for s, e in ev])
         if long_.any():
             assert (lat[long_] >= 0).all() and (lat[long_] <= 29).all()
+
+
+def test_lifetime_helpers():
+    """框壽命模型（gate_sim.esl.lifetime）：L(s)、定期計數、過期就呼叫、動態規劃和逐幀暴力解一致。"""
+    import itertools
+
+    from gate_sim.esl.lifetime import dp_frontier, expire_calls, expired_matrix, lifetimes, periodic
+
+    rng = np.random.default_rng(1)
+    R, T = 5, 23
+    C = rng.integers(0, 2, (R, T, 3)).astype(np.int32)
+    C[0, :, 1:] = 0                                           # 第 0 幀沿用自己 = 沒過期（偵測器參考的情形）
+    E = expired_matrix(C, T)
+    assert not E[:, T - 2:][2:].any()                         # s + k ≥ T 的位置不算過期
+    L, full = lifetimes(E, T, R=R)
+    for s in range(T):
+        ks = [k for k in range(min(R, T - s)) if E[k, s]]
+        assert L[s] == (ks[0] if ks else min(R, T - s))
+        assert full[s] == (s <= T - R)
+    CS = np.cumsum(C, 0)
+    for P in range(1, R + 1):
+        c, n = periodic(CS, T, P)
+        want = sum(C[t - s, s] for s in range(0, T, P) for t in range(s, min(s + P, T)))
+        assert n == len(range(0, T, P)) and (c == want).all()
+    oc = expire_calls(L, T)
+    assert oc[0] == 0 and (np.diff(oc) >= 1).all() and (np.diff(oc) <= R).all()
+    X = np.cumsum(E, 0)
+    lams = np.array([0.0, 0.3, 2.0, 100.0])
+    calls, ex, _ = dp_frontier(X, CS, T, lams, R=R)
+    assert calls[0] == math.ceil(T / R)                       # λ = 0：每段都取最長
+    best = {}                                                 # 暴力解：所有切法中「呼叫 + λ × 過期」最小
+    for m in range(math.ceil(T / R), T + 1):
+        for ds_ in itertools.product(range(1, R + 1), repeat=m) if m <= 6 else []:
+            if sum(ds_) != T:
+                continue
+            s, e_ = 0, 0
+            for d in ds_:
+                e_ += int(X[d - 1, s])
+                s += d
+            for i, lam in enumerate(lams):
+                v = m + lam * e_
+                best[i] = min(best.get(i, np.inf), v)
+    for i, lam in enumerate(lams):
+        if i in best:
+            assert calls[i] + lam * ex[i] <= best[i] + 1e-9

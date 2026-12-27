@@ -1,7 +1,7 @@
 # 研究資料索引
 
 > 用途：寫論文時查「做過哪些實驗、結論是什麼、資料在哪裡、哪些還沒做」。
-> 最後更新：2026-12-27（P10 功率與能量完成：AMI 的 E5–E7、能量表、能量 Pareto、表 III 每次能量；P12 結果總表）。
+> 最後更新：2026-12-28（框壽命模型：PC 分析，使用者要求、不放論文表格）。
 > 路徑都相對於專案根目錄 `C:\n6_face`。之後每做完一個階段，請在第 1、2、7 節補上。
 
 **狀態標記：**
@@ -64,6 +64,7 @@
 | 17 | 2026-12-24 下午 | **VIGIL 閘門長迴圈（300-VW 片段）**（計畫書 4.6.4）：`n6/fw_vigil` 加功率量測支援（周邊關、標記線、TIM2、DMA、從 flash 開機照排程跑；縮圖標碼 6、NPU 碼 4、其他 CPU 碼 2）；功能測試（除錯器，3 段片段各 10 s）＋正式量測（13:47–14:12，3 輪 × 5 分，一次完成） | 每次能量 143.9 ± 1.35 µJ（功率差 64.37 mW × 2,235.6 µs，3 輪差 0.94%）；成本模型兩項（扣除法，主值）：vigil_down 72.6 µJ（45.2 mW × 1,607.4 µs）、vigil_gate 68.8 µJ（114.0 mW × 603.8 µs），兩個資料集相同；各部分功率差：其他 CPU 45.7、NPU 211.5、縮圖 45.4 mW。時間和 AMI 片段的 E2 差 < 0.1%。發現樣本時間窗比 ESP32 時間戳早約 150 µs（兩次錄製都是）；之前的閘門長迴圈修正後只差 +0.07%，沒改 | `docs/acceptance/P10_vigil_gateloop.md`、`results/n6/gateloop/vgl_vw300_run1_*`、`vgltest_*` | 主 |
 | 18 | 2026-12-24 下午–12-27 | **AMI 的 E5–E7＋16×16 差分抽查**（計畫書 4.6.2–4.6.4）：重燒 AMI 片段（985 s）與主韌體（和 300-VW 用的映像逐位元組相同）；排程 `e57d_ami` = E5–E7 86 段（和 `sched_e57_ami.json` 逐段相同）＋差分長迴圈 3 段（片段 0–2，各 300 s）。功能測試 `e57dtest_ami`（除錯器下、每段 10 s）32 段都成功，呼叫次數和 PC 相同，只有 census A 片段 2 板子 10 次、PC 8 次（和 A4、P9 E4 的板上紀錄一致）。正式量測 `e57d_ami_run1` 2026-12-27 16:47–19:53 一次跑完（開機一次、89 段＋結束標記都收到、錯誤計數都是 0）。E6 = 11.35 mJ（300-VW 10.61 mJ，差 +7.0%）；底線 2392.5 mW、佔每幀都跑 89.4%；E7 誤差 −3.7% ～ +4.0%（AMI orb_ncc −4.5 個標準誤，模型低估）；差分抽查 +2.0%（+5.5 個標準誤，沒到 3%）。論文表格重跑（原有 CSV／圖逐位元組相同），新增能量表、能量 Pareto、表 III 每次能量 | `docs/acceptance/P10_ami_energy.md`；`results/n6/E5_E7_power.md`；`results/n6/E5_E7/e57d_ami_run1_*`；`results/n6/gateloop/e57d_ami_run1_spot_*`；`results/esl_w16/paper/PAPER_TABLES.md` 第 8–11 節 |
 | 19 | 2026-12-27 | **P12 結果總表** | 依論文表與圖整理全部板上結果，每個數字附來源；P11 對齊分析、電池壽命、感測器敏感度不做（使用者決定） | `results/n6/N6_RESULTS.md`、`docs/acceptance/P12.md` | `results/n6/E5_E7/sched_e57d_ami.json`、`sched_e57dtest_ami.json`、`e57dtest_ami_*`；差分抽查分析 `scripts/n6/p10_gl.py spot` |
+| 20 | 2026-12-28 | **框壽命模型**（PC，使用者要求、清單外；不改現有結果）：沿用舊框到第一次過期（FP 或 FN）的幀數 L，用它預測定期偵測的 F1，並算事後最佳閘門 | E[min(L,30)] 約 26.5–26.9 幀，約 8 成起點撐滿 30 幀；預測 F1 偏保守（最多 −2.5 個百分點，來自「過期後就一直過期」的假設）；事後最佳的呼叫率 0.034–0.038；BoxCensus 在 F1 ≥ 0.95 時是事後最佳的 1.27–1.91 倍，fixed 是 1.74–4.44 倍 | `docs/acceptance/lifetime_model.md`；`results/esl_w16/lifetime/` |
 
 ---
 
@@ -126,6 +127,7 @@
 | 內容 | 檔案 | 狀態 |
 |---|---|---|
 | SAD 消融（同樣的取樣點，census 比對換成 SAD；2026-12-22） | `ablation_sad/ablation_sad.md`（表）、`ablation_sad.csv`（全部欄位）、`checks.json`、`plan.json`、`per_video/`；結論 `docs/acceptance/ablation_sad.md`；程式 `scripts/esl/ablation_sad.py` | 主（論文用的是 `paper/paper_ablation_sad.csv`；這裡的 SAD 每幀時間是估計值，不進論文） |
+| 框壽命模型（2026-12-28，PC，使用者要求；放不放論文待定） | `lifetime/LIFETIME.md`（表）、`lifetime_summary.csv`（壽命分布、空畫面／多臉幀）、`lifetime_hist.csv`、`periodic_pred.csv`（P = 1–30 預測 vs 實際 F1、誤差拆解）、`ap_compare.csv`、`oracle.csv`（事後最佳 vs fixed vs BoxCensus）、`oracle_frontier.csv`、`sweep_check.csv`、`checks.json`；結論 `docs/acceptance/lifetime_model.md`；程式 `gate_sim/esl/lifetime.py` | 補 |
 | 留出折結果（所有方法、所有目標、加限制／不加限制） | `step2/heldout_all.csv`；`ESL_RESULTS.md` 步驟 2 | 主（加限制）／補（不加限制） |
 | 每個方法 × 目標挑出的設定 | `step2/selected_main.csv` | 主 |
 | Pareto（舊版：只有呼叫率，含 census B／v2 等） | `step2/pareto_*_det.png`、`pareto_*_gt.png`、`pareto_*.csv` | 補 |
@@ -221,7 +223,7 @@
 | 用途 | 位置 |
 |---|---|
 | 設定檔（依序合併） | `configs/base.yaml`（早期與共用）、`configs/esl.yaml`（ESL）、`configs/esl_w16.yaml`（16 px） |
-| ESL 主流程（快取、掃描、分析、報告） | `gate_sim/esl/`：`cache.py`、`sweep.py`、`engine.py`、`analyze.py`、`report.py`、`events.py`、`orb_ops.py`、`stage_c.py`；流程腳本 `scripts/esl/run_all.sh` |
+| ESL 主流程（快取、掃描、分析、報告） | `gate_sim/esl/`：`cache.py`、`sweep.py`、`engine.py`、`analyze.py`、`report.py`、`events.py`、`orb_ops.py`、`stage_c.py`、`lifetime.py`（框壽命模型）；流程腳本 `scripts/esl/run_all.sh` |
 | 論文用表與圖、成本模型 | `gate_sim/esl/paper.py`、`gate_sim/esl/n6cost.py`（含 VIGIL 與「免費縮圖」單位成本） |
 | VIGIL 對照方法 | `gate_sim/esl/vigil.py`、`scripts/esl/run_vigil.sh`；板上 `n6/gates/vigil_gate.c`、`n6/fw_vigil/`、`scripts/n6/vigil_bench.py`、`n6/fw/mpool/*vigil*` |
 | 閘門 C 程式（板上與 PC 共用） | `n6/gates/`（說明 `n6/gates/README.md`）；PC 對照 DLL：`n6/host/build.sh` |
@@ -229,7 +231,7 @@
 | 各階段腳本 | `scripts/n6/p4_gate_check.py`、`p5_clips.py`、`p5_census_A.py`、`p6_e0_validate.py`、`p7_e1.py`、`p8_e2.py`、`p9_e4.py`、`p9_report.py`、`p10_prereq.py` |
 | P10 功率（量測與分析） | 接線對照表 `n6/esp32/README.md`；ESP32-S3-DevKitM-1 讀取程式 `n6/esp32/n6pwr_logger/`；持續負載 `scripts/n6/p10_prereq.py hold`（韌體 MODE_PWRHOLD）；從 flash 開機與排程 `scripts/n6/p10_boot.py`（排程：`check`、`e57_<ds>` 正式 E5–E7、`e57test_<ds>` 功能測試、`gl_<ds>` 閘門長迴圈、`gltest_<ds>` 其功能測試；閘門長迴圈韌體 `n6/fw/app/gl.c`（MODE_GATELOOP）；FSBL `n6/fw/boot/`、排程 `n6/fw/app/sched.c`、格式 `boot_img.h`）；錄製 `scripts/n6/p10_logger.py`（原始檔在 `cache/n6_power/raw/`，不進 git）；分析 `gate_sim/esl/power.py`（電流校正係數 `CAL_K = 1.094`；長迴圈 `gateloop_stats`、`cold_correct`；能量模型 `frame_energy`）、`scripts/n6/p10_power.py`、E5–E7 `scripts/n6/p10_e57.py`（`analyze`；`e7` 能量模型驗證）、閘門長迴圈 `scripts/n6/p10_gl.py` |
 | 偵測器匯出與編譯 | `scripts/export_yolov8n_face.py`、`scripts/stedgeai_bench.py`、`scripts/yolo_face_sanity.py`、`scripts/extract_calib_frames.py` |
-| 測試 | `tests/`（目前 74 個全過，含 `test_vigil.py`、`test_power.py`、`test_boot_img.py`） |
+| 測試 | `tests/`（目前 81 個全過，含 `test_vigil.py`、`test_power.py`、`test_boot_img.py`） |
 | 早期 PC 模擬（BlazeFace） | `gate_sim/run.py`、`gate_sim/report.py`、`gate_sim/segment_split.py` 等；說明見 `README.md` |
 
 各結果的重跑指令寫在各階段報告的「重跑」一節：`docs/acceptance/P6_P9.md`、`docs/acceptance/censusA_main.md` 第 11 節、`README.md`。
@@ -258,6 +260,7 @@
 | 電池壽命或工作週期推估 | 不做（2026-12-27 使用者決定） | 相機感測器的底線敏感度分析也不做 |
 | 對齊分析（P11，選配） | 先不做（2026-12-27 使用者決定，不放正文） | 框過期時 census 觸發的機率 vs 框還準時誤觸發的機率 |
 | IoT-J 版結果總表（P12） | 完成（2026-12-27） | `results/n6/N6_RESULTS.md`、`docs/acceptance/P12.md` |
+| 框壽命模型放不放論文（討論或補充材料） | 待使用者決定 | 2026-12-28 完成分析（`docs/acceptance/lifetime_model.md`）；事後最佳是全部影片、不分折，BoxCensus 是留出值 |
 | 34 px 版本的 census A 論文表 | 沒做 | 34 px 是補充；`results/esl/ESL_RESULTS.md` 仍以舊的方法清單呈現 |
 | 16 px 的合成片段回歸測試 | 沒做 | 只有 34 px 版（`results/esl/regression_synthetic.md`），不進正文 |
 | 第二個偵測器（證明不綁定偵測器） | 沒做 | BlazeFace 128 只在早期 PC 實驗用過，沒有上板 |
