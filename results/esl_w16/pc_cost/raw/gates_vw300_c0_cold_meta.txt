@@ -1,0 +1,16 @@
+mode=cold
+reps=3
+warmup_frames=10
+T=195
+cpu=2
+efficiency_class=1
+tsc_hz=3417594384
+timer_overhead_ticks=39
+ghz_start=5.286
+ghz_end=5.327
+flush_bytes=67108864
+band=10
+d=8
+min_dist_milli=10000
+pix16=45
+pixst=45

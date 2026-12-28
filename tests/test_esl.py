@@ -503,3 +503,21 @@ def test_lifetime_helpers():
     for i, lam in enumerate(lams):
         if i in best:
             assert calls[i] + lam * ex[i] <= best[i] + 1e-9
+
+
+def test_pccost_helpers():
+    """PC 成本對照（pccost.py）：輸入檔頭和 C 的 hdr_t 一樣大；N6 欄用逐幀原始紀錄重算的平均和 n6cost 相同
+    （census 比對也相同：p9_report.py 的上一幀臉數改成在片段內位移，2026-12-28 修）。"""
+    import struct
+
+    from gate_sim.esl import n6cost, pccost
+    assert struct.calcsize("<4s7i10d") == 112          # hdr_t：magic + 7 個 int32 + 10 個 double
+    s = pccost.stats([1.0, 2.0, 3.0, 4.0, np.nan])
+    assert s["n"] == 4 and s["median"] == 2.5 and s["mean"] == 2.5 and s["q1"] == 1.75
+    for ds in ("ami", "vw300"):
+        N, U = pccost.n6_items(ds), n6cost.unit_costs(ds)
+        for k in ("det", "diff", "statues", "kalman", "orb_track", "orb_key", "vigil_down", "vigil_gate"):
+            assert np.mean(N[k]) == pytest.approx(U[k], rel=1e-12)
+        for K in (8, 12, 20, 32):
+            assert np.mean(N[f"census_sel_{K}"]) == pytest.approx(U["census_sel"][K], rel=1e-12)
+            assert np.mean(N[f"census_ver_{K}"]) == pytest.approx(U["census_ver"][K], rel=1e-12)

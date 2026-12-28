@@ -114,7 +114,8 @@ def e2():
         rows.append(r)
 
     for ds, g in d.groupby("dataset"):
-        prevn = g.nface.shift(1).fillna(0).to_numpy()
+        # 比對的臉數 = 同一段片段的上一幀臉數；每段片段的第 0 幀沒有模板（ver_cyc = 0），不能沿用前一段片段最後一幀
+        prevn = g.groupby("clip").nface.shift(1).fillna(0).to_numpy()
         for k in KS:
             add(ds, f"census K={k} 比對", "每張臉", g[f"ver_cyc_K{k}"], g[f"ver_ref_K{k}"], prevn)
             add(ds, f"census K={k} 取點（關鍵幀）", "每張臉", g[f"sel_cyc_K{k}"], g[f"sel_ref_K{k}"], g.nface)

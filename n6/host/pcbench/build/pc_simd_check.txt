@@ -1,0 +1,7 @@
+gcc.exe (Rev13, Built by MSYS2 project) 15.2.0
+flags: -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -fno-tree-vectorize -fno-tree-slp-vectorize -ffp-contract=off -fno-fast-math
+sources: n6/gates/{census,diff16,statues,kalman,lk,orb_kernels,vigil_gate}.c + n6/fw/app/orbroi.c（RGB 版）
+反組譯指令數：6197
+packed SIMD 運算指令：0
+--- 參考：packed 搬移／清零（movdqa/movdqu/movaps/movups/pxor 等，不是運算）
+365

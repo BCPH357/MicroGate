@@ -1,0 +1,17 @@
+05:55:27 power plan: 電源配置 GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (高效能)
+05:55:50 gates ami c0 cold: ok T=162 mode=cold ghz 5.329->5.276 tsc 3417594178 ovh 39
+05:56:10 gates ami c1 cold: ok T=162 mode=cold ghz 5.357->5.295 tsc 3417594126 ovh 39
+05:56:30 gates ami c2 cold: ok T=162 mode=cold ghz 5.312->5.275 tsc 3417594368 ovh 39
+05:56:55 gates vw300 c0 cold: ok T=195 mode=cold ghz 5.286->5.327 tsc 3417594384 ovh 39
+05:57:20 gates vw300 c1 cold: ok T=195 mode=cold ghz 5.298->5.302 tsc 3417594418 ovh 39
+05:57:44 gates vw300 c2 cold: ok T=195 mode=cold ghz 5.304->5.303 tsc 3417594356 ovh 39
+05:57:46 gates ami c0 warm: ok T=162 mode=warm ghz 5.364->5.303 tsc 3417594320 ovh 39
+05:57:48 gates ami c1 warm: ok T=162 mode=warm ghz 5.401->5.291 tsc 3417594146 ovh 39
+05:57:49 gates ami c2 warm: ok T=162 mode=warm ghz 5.290->5.307 tsc 3417594264 ovh 39
+05:57:52 gates vw300 c0 warm: ok T=195 mode=warm ghz 5.291->5.293 tsc 3417594286 ovh 39
+05:57:54 gates vw300 c1 warm: ok T=195 mode=warm ghz 5.327->5.304 tsc 3417594072 ovh 39
+05:57:56 gates vw300 c2 warm: ok T=195 mode=warm ghz 5.353->5.298 tsc 3417594050 ovh 39
+05:57:57 power plan restored: 電源配置 GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (平衡) (before: 電源配置 GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (平衡))
+onnx det cpu cold failed:
+SetProcessAffinityMask failed
+

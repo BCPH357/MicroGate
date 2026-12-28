@@ -1,0 +1,47 @@
+Collecting numpy
+  Using cached numpy-2.5.5-cp312-cp312-win_amd64.whl.metadata (6.6 kB)
+Collecting onnxruntime-gpu[cuda,cudnn]
+  Downloading onnxruntime_gpu-1.32.0-cp312-cp312-win_amd64.whl.metadata (6.4 kB)
+Collecting flatbuffers (from onnxruntime-gpu[cuda,cudnn])
+  Using cached flatbuffers-26.12.11-py3-none-any.whl.metadata (937 bytes)
+Collecting packaging (from onnxruntime-gpu[cuda,cudnn])
+  Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting protobuf>=4.25.8 (from onnxruntime-gpu[cuda,cudnn])
+  Downloading protobuf-7.37.1-cp310-abi3-win_amd64.whl.metadata (587 bytes)
+Collecting nvidia-cuda-nvrtc~=13.0 (from onnxruntime-gpu[cuda,cudnn])
+  Downloading nvidia_cuda_nvrtc-13.5.79-py3-none-win_amd64.whl.metadata (582 bytes)
+Collecting nvidia-cuda-runtime~=13.0 (from onnxruntime-gpu[cuda,cudnn])
+  Downloading nvidia_cuda_runtime-13.5.76-py3-none-win_amd64.whl.metadata (533 bytes)
+Collecting nvidia-cufft~=12.0 (from onnxruntime-gpu[cuda,cudnn])
+  Downloading nvidia_cufft-12.5.0.65-py3-none-win_amd64.whl.metadata (925 bytes)
+Collecting nvidia-curand~=10.0 (from onnxruntime-gpu[cuda,cudnn])
+  Downloading nvidia_curand-10.4.5.76-py3-none-win_amd64.whl.metadata (607 bytes)
+Collecting nvidia-cudnn-cu13~=9.0 (from onnxruntime-gpu[cuda,cudnn])
+  Downloading nvidia_cudnn_cu13-9.29.0.40-py3-none-win_amd64.whl.metadata (939 bytes)
+Collecting nvidia-cublas (from nvidia-cudnn-cu13~=9.0->onnxruntime-gpu[cuda,cudnn])
+  Downloading nvidia_cublas-13.11.0.59-py3-none-win_amd64.whl.metadata (946 bytes)
+Collecting nvidia-nvjitlink (from nvidia-cufft~=12.0->onnxruntime-gpu[cuda,cudnn])
+  Downloading nvidia_nvjitlink-13.5.79-py3-none-win_amd64.whl.metadata (974 bytes)
+Downloading onnxruntime_gpu-1.32.0-cp312-cp312-win_amd64.whl (157.8 MB)
+   ---------------------------------------- 157.8/157.8 MB 96.0 MB/s  0:00:01
+Downloading nvidia_cuda_nvrtc-13.5.79-py3-none-win_amd64.whl (50.2 MB)
+   ---------------------------------------- 50.2/50.2 MB 106.5 MB/s  0:00:00
+Downloading nvidia_cuda_runtime-13.5.76-py3-none-win_amd64.whl (2.8 MB)
+   ---------------------------------------- 2.8/2.8 MB 81.9 MB/s  0:00:00
+Downloading nvidia_cudnn_cu13-9.29.0.40-py3-none-win_amd64.whl (408.5 MB)
+   ---------------------------------------- 408.5/408.5 MB 102.8 MB/s  0:00:03
+Downloading nvidia_cufft-12.5.0.65-py3-none-win_amd64.whl (165.6 MB)
+   ---------------------------------------- 165.6/165.6 MB 109.1 MB/s  0:00:01
+Downloading nvidia_curand-10.4.5.76-py3-none-win_amd64.whl (77.2 MB)
+   ---------------------------------------- 77.2/77.2 MB 106.9 MB/s  0:00:00
+Using cached numpy-2.5.5-cp312-cp312-win_amd64.whl (12.6 MB)
+Downloading protobuf-7.37.1-cp310-abi3-win_amd64.whl (473 kB)
+Using cached flatbuffers-26.12.11-py3-none-any.whl (30 kB)
+Downloading nvidia_cublas-13.11.0.59-py3-none-win_amd64.whl (382.7 MB)
+   ---------------------------------------- 382.7/382.7 MB 104.1 MB/s  0:00:03
+Downloading nvidia_nvjitlink-13.5.79-py3-none-win_amd64.whl (42.3 MB)
+   ---------------------------------------- 42.3/42.3 MB 112.0 MB/s  0:00:00
+Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Installing collected packages: nvidia-nvjitlink, nvidia-cuda-runtime, nvidia-cuda-nvrtc, flatbuffers, protobuf, packaging, nvidia-curand, nvidia-cufft, nvidia-cublas, numpy, onnxruntime-gpu, nvidia-cudnn-cu13
+
+Successfully installed flatbuffers-26.12.11 numpy-2.5.5 nvidia-cublas-13.11.0.59 nvidia-cuda-nvrtc-13.5.79 nvidia-cuda-runtime-13.5.76 nvidia-cudnn-cu13-9.29.0.40 nvidia-cufft-12.5.0.65 nvidia-curand-10.4.5.76 nvidia-nvjitlink-13.5.79 onnxruntime-gpu-1.32.0 packaging-26.4 protobuf-7.37.1

@@ -1,0 +1,56 @@
+{
+ "what": "det",
+ "provider": "cuda",
+ "mode": "warm",
+ "cpu": 2,
+ "affinity_mask": "0xffff",
+ "reps": 3,
+ "warmup": 10,
+ "model": "models\\yolov8n_face_320\\yolov8n_face_320_float_stedgeai.onnx",
+ "onnxruntime": "1.32.0",
+ "numpy": "2.5.5",
+ "python": "3.12.16",
+ "providers": [
+  "CUDAExecutionProvider",
+  "CPUExecutionProvider"
+ ],
+ "threads": {
+  "intra_op": 1,
+  "inter_op": 1,
+  "execution_mode": "ORT_SEQUENTIAL",
+  "graph_opt": "ORT_ENABLE_ALL"
+ },
+ "flush_bytes": 0,
+ "n_rows": 3213,
+ "node_providers": {
+  "CUDAExecutionProvider": 174
+ },
+ "cuda_provider_options": {
+  "device_id": "0",
+  "has_user_compute_stream": "0",
+  "cudnn_conv1d_pad_to_nc1d": "0",
+  "user_compute_stream": "0",
+  "gpu_external_alloc": "0",
+  "gpu_mem_limit": "18446744073709551615",
+  "enable_cuda_graph": "0",
+  "gpu_external_free": "0",
+  "gpu_external_empty_cache": "0",
+  "arena_extend_strategy": "kNextPowerOfTwo",
+  "cudnn_conv_algo_search": "EXHAUSTIVE",
+  "do_copy_in_default_stream": "1",
+  "enable_cudnn": "1",
+  "cudnn_conv_use_max_workspace": "1",
+  "external_data_loader_chunk_bytes": "2097152",
+  "min_num_runs_before_cuda_graph_capture": "2",
+  "tunable_op_enable": "0",
+  "tunable_op_tuning_enable": "0",
+  "tunable_op_max_tuning_duration_ms": "0",
+  "prefer_nhwc": "0",
+  "use_ep_level_unified_stream": "0",
+  "use_tf32": "1",
+  "sdpa_kernel": "0",
+  "fuse_conv_bias": "0",
+  "external_data_loader_reading_threads": "4",
+  "external_data_loader_pinned_memory_bytes": "33554432"
+ }
+}

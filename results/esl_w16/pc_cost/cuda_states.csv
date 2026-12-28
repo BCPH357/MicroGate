@@ -1,0 +1,9 @@
+mode,run,state,chunks,frames,run_us_median,total_us_median
+cold,run1,fast,13,2304,2973.65,3739.05
+cold,run1,slow,5,909,6020.8,6767.1
+cold,run2,fast,14,2532,2918.25,3654.75
+cold,run2,slow,4,681,5976.2,6727.9
+cold,run3,slow,30,5355,6357.8,7115.0
+warm,run1,fast,18,3213,2727.2,3311.3
+warm,run2,slow,18,3213,5797.4,6457.7
+warm,run3,slow,30,5355,5797.1,6468.599999999999

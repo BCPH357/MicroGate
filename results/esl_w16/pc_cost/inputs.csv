@@ -1,0 +1,7 @@
+dataset,clip,T,band,d,mdm,pix16,pixst,e4_calls,e2_params_match
+ami,0,162,5,8,10000,45,10,7,True
+ami,1,162,5,8,10000,45,45,7,True
+ami,2,162,5,8,10000,45,10,8,True
+vw300,0,195,10,8,10000,45,45,7,True
+vw300,1,195,10,8,10000,45,45,8,True
+vw300,2,195,10,8,10000,45,45,7,True

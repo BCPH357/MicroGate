@@ -1,0 +1,28 @@
+{
+ "what": "det",
+ "provider": "cpu",
+ "mode": "warm",
+ "cpu": 2,
+ "affinity_mask": "0x4",
+ "main_thread_cpu": 2,
+ "reps": 3,
+ "warmup": 10,
+ "model": "models\\yolov8n_face_320\\yolov8n_face_320_float_stedgeai.onnx",
+ "onnxruntime": "1.32.0",
+ "numpy": "2.5.5",
+ "python": "3.12.16",
+ "providers": [
+  "CPUExecutionProvider"
+ ],
+ "threads": {
+  "intra_op": 1,
+  "inter_op": 1,
+  "execution_mode": "ORT_SEQUENTIAL",
+  "graph_opt": "ORT_ENABLE_ALL"
+ },
+ "flush_bytes": 0,
+ "n_rows": 3213,
+ "node_providers": {
+  "CPUExecutionProvider": 218
+ }
+}

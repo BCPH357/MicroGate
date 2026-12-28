@@ -1,0 +1,8 @@
+06:04:42 power plan: 電源配置 GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (高效能)
+06:05:49 onnx det cpu cold rows 3213 median run_us 15530.5
+06:06:16 onnx det cuda cold rows 3213 median run_us 2949.6
+06:06:29 onnx vigil cpu cold rows 3213 median run_us 137.4
+06:07:21 onnx det cpu warm rows 3213 median run_us 15432.9
+06:07:44 onnx det cuda warm rows 3213 median run_us 5797.4
+06:07:46 onnx vigil cpu warm rows 3213 median run_us 81.7
+06:07:46 power plan restored: 電源配置 GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (平衡) (before: 電源配置 GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (平衡))

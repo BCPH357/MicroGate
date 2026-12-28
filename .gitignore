@@ -1,5 +1,6 @@
 # 環境
 .venv/
+.venv_gpu/
 .venv_export/
 
 # 模型檔（第三方權重、ST 參考模型、匯出的 ONNX）：不轉散布，下載與匯出方式見 results/stedgeai/README.md
@@ -35,6 +36,10 @@ _before_P3/
 n6/host/build/*
 !n6/host/build/xcheck.txt
 !n6/host/build/host_compiler.txt
+# PC 閘門計時程式的建置產物（n6/host/pcbench/build.sh 重新產生）；只保留編譯器版本與 SIMD 檢查
+n6/host/pcbench/build/*
+!n6/host/pcbench/build/pc_compiler.txt
+!n6/host/pcbench/build/pc_simd_check.txt
 
 # 競品與參考論文的 PDF：IEEE/ACM 版權，不轉散布（清單在 references/README.md）
 references/**/*.pdf

@@ -9,6 +9,7 @@
   "stalls": 0,
   "ina_mode": 5,
   "k_cal": 1.094,
+  "lag_us": 0.0,
   "v_rail_V": 5.01,
   "tx_dropped_final": 0,
   "saturated_final": 0,
@@ -82,12 +83,12 @@ f_cold                                 0.006     0.006      0.001   0.192      0
 dP_gate_only_mW                       47.231    45.293     55.067  41.454        NaN         42.216    44.095
 dP_gate_only_sd_mW                     0.292     0.348      0.116   0.152        NaN          0.386     0.271
 us_per_call_dwt                     2478.914  2592.313  25858.904  58.432        NaN          36.58  2247.194
-E_call_uJ_vw300_K32                  106.534       NaN        NaN     NaN        NaN          1.394       NaN
+E_call_uJ_vw300_K32                  106.534       NaN        NaN     NaN        NaN          1.399       NaN
 E_call_sd_uJ_vw300_K32                 0.655       NaN        NaN     NaN        NaN           0.01       NaN
-E_call_gate_only_uJ_vw300_K32        106.712       NaN        NaN     NaN        NaN          1.472       NaN
-E_call_uJ_ami_K32                     87.673       NaN        NaN     NaN        NaN          1.374       NaN
+E_call_gate_only_uJ_vw300_K32        106.712       NaN        NaN     NaN        NaN          1.477       NaN
+E_call_uJ_ami_K32                     87.673       NaN        NaN     NaN        NaN          1.381       NaN
 E_call_sd_uJ_ami_K32                   0.539       NaN        NaN     NaN        NaN           0.01       NaN
-E_call_gate_only_uJ_ami_K32           87.819       NaN        NaN     NaN        NaN          1.451       NaN
+E_call_gate_only_uJ_ami_K32           87.819       NaN        NaN     NaN        NaN          1.458       NaN
 E_call_uJ_vw300                          NaN   117.528   1431.331   2.273        NaN            NaN    98.953
 E_call_sd_uJ_vw300                       NaN       0.9      3.009   0.007        NaN            NaN     0.605
 E_call_gate_only_uJ_vw300                NaN   117.714   1431.932   2.353        NaN            NaN    99.091
