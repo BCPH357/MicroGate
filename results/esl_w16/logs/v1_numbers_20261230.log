@@ -1,0 +1,159 @@
+== 檢查 == 33 項，未通過 0
+   ds                                            check                        value   ok
+  ami     快取數好幀 = V3（census_A @ 0.95，V4b 的 m = 1 呼叫序列） 好幀比例差 0.00e+00，呼叫率差 0.00e+00 True
+  ami 快取數好幀 = V3（frame_diff_T @ 0.95，V4b 的 m = 1 呼叫序列） 好幀比例差 0.00e+00，呼叫率差 0.00e+00 True
+  ami     快取數好幀 = V3（census_A @ 0.98，V4b 的 m = 1 呼叫序列） 好幀比例差 0.00e+00，呼叫率差 0.00e+00 True
+  ami 快取數好幀 = V3（frame_diff_T @ 0.98，V4b 的 m = 1 呼叫序列） 好幀比例差 0.00e+00，呼叫率差 0.00e+00 True
+  ami                        fixed @ 0.95 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+  ami                        fixed @ 0.98 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+  ami                  V3 census_A @ 0.95 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+  ami              V3 frame_diff_T @ 0.95 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+  ami                 V3 statues_T @ 0.95 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+  ami         V3 VIGIL @ 0.95 的 3 個 seed 平均呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+  ami                  V3 census_A @ 0.98 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+  ami              V3 frame_diff_T @ 0.98 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+  ami                 V3 statues_T @ 0.98 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+  ami         V3 VIGIL @ 0.98 的 3 個 seed 平均呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+vw300     快取數好幀 = V3（census_A @ 0.95，V4b 的 m = 1 呼叫序列） 好幀比例差 0.00e+00，呼叫率差 0.00e+00 True
+vw300 快取數好幀 = V3（frame_diff_T @ 0.95，V4b 的 m = 1 呼叫序列） 好幀比例差 0.00e+00，呼叫率差 0.00e+00 True
+vw300     快取數好幀 = V3（census_A @ 0.98，V4b 的 m = 1 呼叫序列） 好幀比例差 0.00e+00，呼叫率差 0.00e+00 True
+vw300 快取數好幀 = V3（frame_diff_T @ 0.98，V4b 的 m = 1 呼叫序列） 好幀比例差 0.00e+00，呼叫率差 0.00e+00 True
+vw300                        fixed @ 0.95 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+vw300                        fixed @ 0.98 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+vw300                  V3 census_A @ 0.95 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+vw300              V3 frame_diff_T @ 0.95 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+vw300                 V3 statues_T @ 0.95 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+vw300         V3 VIGIL @ 0.95 的 3 個 seed 平均呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+vw300                  V3 census_A @ 0.98 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+vw300              V3 frame_diff_T @ 0.98 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+vw300                 V3 statues_T @ 0.98 的呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+vw300         V3 VIGIL @ 0.98 的 3 個 seed 平均呼叫率、F1 = 主表          差 0.00e+00、0.00e+00 True
+  all       記帳表恆等式殘差（每幀成本 − a_p 對 (a − a_or) + γ̄ − V）                  最大 2.22e-16 True
+  all                         主表 ms = det_ms + gate_ms              最大差 1.55e-15 ms True
+  all                              主表 det_ms ÷ D = 呼叫率                 最大差 1.11e-16 True
+  all                       R = 30 時被排除的全畫面閘門沒有贏 fixed                          0 格 True
+  all                  D* < N6 的 D ⇔ BoxCensus 贏 fixed                      不一致 0 格 True
+== H ==
+dataset  target       method  call_rate  F_good       H   H_sd  H_ratio_of_means  H_target_over_a  opus
+    ami    0.95   fixed_best     0.0625  0.9537 15.2527    NaN           15.2527          15.1935  15.2
+    ami    0.98   fixed_best     0.1315  0.9792  7.4480    NaN            7.4480           7.4542   NaN
+    ami    0.95     census_A     0.0428  0.9518 22.2562    NaN           22.2562          22.2136  22.2
+    ami    0.95 frame_diff_T     0.0484  0.9612 19.8775    NaN           19.8775          19.6450  19.6
+    ami    0.95    statues_T     0.0660  0.9544 14.4585    NaN           14.4585          14.3925   NaN
+    ami    0.95  vigil_adapt     0.0630  0.9477 15.1288 1.3215           15.0456          15.0826  15.2
+    ami    0.98     census_A     0.0627  0.9778 15.5895    NaN           15.5895          15.6250   NaN
+    ami    0.98 frame_diff_T     0.0655  0.9859 15.0603    NaN           15.0603          14.9698   NaN
+    ami    0.98    statues_T     0.1101  0.9789  8.8878    NaN            8.8878           8.8979   NaN
+    ami    0.98  vigil_adapt     0.1627  0.9827  6.2623 1.3460            6.0387           6.0222   NaN
+    ami    0.95      perfect        NaN     NaN 26.9126    NaN               NaN              NaN  26.9
+    ami    0.98      perfect        NaN     NaN 26.9126    NaN               NaN              NaN   NaN
+  vw300    0.95   fixed_best     0.0668  0.9532 14.2653    NaN           14.2653          14.2170   NaN
+  vw300    0.98   fixed_best     0.1125  0.9781  8.6925    NaN            8.6925           8.7090   NaN
+  vw300    0.95     census_A     0.0442  0.9558 21.6102    NaN           21.6102          21.4798   NaN
+  vw300    0.95 frame_diff_T     0.0550  0.9485 17.2546    NaN           17.2546          17.2811   NaN
+  vw300    0.95    statues_T     0.0669  0.9536 14.2589    NaN           14.2589          14.2043   NaN
+  vw300    0.95  vigil_adapt     0.0964  0.9529 11.1374 5.0693            9.8852           9.8548   NaN
+  vw300    0.98     census_A     0.0641  0.9778 15.2646    NaN           15.2646          15.2996   NaN
+  vw300    0.98 frame_diff_T     0.0789  0.9757 12.3642    NaN           12.3642          12.4181   NaN
+  vw300    0.98    statues_T     0.1126  0.9782  8.6867    NaN            8.6867           8.7023   NaN
+  vw300    0.98  vigil_adapt     0.2719  0.9797  3.7919 1.0222            3.6025           3.6037   NaN
+  vw300    0.95      perfect        NaN     NaN 26.5069    NaN               NaN              NaN   NaN
+  vw300    0.98      perfect        NaN     NaN 26.5069    NaN               NaN              NaN   NaN
+== 記帳 ==
+dataset ref  target       method      a   a_or  excess  gamma_bar      V   cost  cost_minus_ap  identity_resid  beats_fixed
+    ami det    0.95  every_frame 1.0000 0.0337  0.9663     0.0000 0.0288 1.0000         0.9375            -0.0        False
+    ami det    0.95   fixed_best 0.0625 0.0337  0.0288     0.0000 0.0288 0.0625         0.0000             0.0        False
+    ami det    0.95 frame_diff_T 0.0484 0.0337  0.0146     0.1026 0.0288 0.1510         0.0885            -0.0        False
+    ami det    0.95    statues_T 0.0660 0.0337  0.0323     0.1193 0.0288 0.1853         0.1227            -0.0        False
+    ami det    0.95       kalman 0.0777 0.0337  0.0440     0.0021 0.0288 0.0798         0.0172             0.0        False
+    ami det    0.95      orb_ncc 0.0444 0.0337  0.0107     1.0625 0.0288 1.1069         1.0444             0.0        False
+    ami det    0.95     census_A 0.0428 0.0337  0.0090     0.0033 0.0288 0.0461        -0.0165            -0.0         True
+    ami det    0.95  vigil_adapt 0.0630 0.0337  0.0293     0.1004 0.0288 0.1634         0.1008            -0.0        False
+    ami det    0.98  every_frame 1.0000 0.0360  0.9640     0.0000 0.0955 1.0000         0.8685            -0.0        False
+    ami det    0.98   fixed_best 0.1315 0.0360  0.0955     0.0000 0.0955 0.1315        -0.0000            -0.0        False
+    ami det    0.98 frame_diff_T 0.0655 0.0360  0.0295     0.1026 0.0955 0.1681         0.0366            -0.0        False
+    ami det    0.98    statues_T 0.1101 0.0360  0.0742     0.1193 0.0955 0.2294         0.0979             0.0        False
+    ami det    0.98       kalman 0.1218 0.0360  0.0858     0.0021 0.0955 0.1238        -0.0076             0.0         True
+    ami det    0.98      orb_ncc 0.0444 0.0360  0.0085     1.0625 0.0955 1.1069         0.9755             0.0        False
+    ami det    0.98     census_A 0.0627 0.0360  0.0267     0.0066 0.0955 0.0693        -0.0622             0.0         True
+    ami det    0.98  vigil_adapt 0.1627 0.0360  0.1268     0.1008 0.0955 0.2635         0.1320            -0.0        False
+  vw300 det    0.95  every_frame 1.0000 0.0339  0.9661     0.0000 0.0329 1.0000         0.9332             0.0        False
+  vw300 det    0.95   fixed_best 0.0668 0.0339  0.0329     0.0000 0.0329 0.0668         0.0000             0.0        False
+  vw300 det    0.95 frame_diff_T 0.0550 0.0339  0.0210     0.1026 0.0329 0.1576         0.0908             0.0        False
+  vw300 det    0.95    statues_T 0.0669 0.0339  0.0330     0.1187 0.0329 0.1856         0.1187            -0.0        False
+  vw300 det    0.95       kalman 0.0647 0.0339  0.0308     0.0026 0.0329 0.0674         0.0006            -0.0        False
+  vw300 det    0.95      orb_ncc 0.0382 0.0339  0.0043     1.1601 0.0329 1.1983         1.1314             0.0        False
+  vw300 det    0.95     census_A 0.0442 0.0339  0.0103     0.0063 0.0329 0.0505        -0.0163            -0.0         True
+  vw300 det    0.95  vigil_adapt 0.0964 0.0339  0.0625     0.1005 0.0329 0.1969         0.1300             0.0        False
+  vw300 det    0.98  every_frame 1.0000 0.0360  0.9640     0.0000 0.0765 1.0000         0.8875             0.0        False
+  vw300 det    0.98   fixed_best 0.1125 0.0360  0.0765     0.0000 0.0765 0.1125         0.0000             0.0        False
+  vw300 det    0.98 frame_diff_T 0.0789 0.0360  0.0429     0.1026 0.0765 0.1815         0.0690             0.0        False
+  vw300 det    0.98    statues_T 0.1126 0.0360  0.0766     0.1187 0.0765 0.2313         0.1188             0.0        False
+  vw300 det    0.98       kalman 0.0973 0.0360  0.0612     0.0026 0.0765 0.0999        -0.0126             0.0         True
+  vw300 det    0.98      orb_ncc 0.0382 0.0360  0.0022     1.1601 0.0765 1.1983         1.0857            -0.0        False
+  vw300 det    0.98     census_A 0.0641 0.0360  0.0280     0.0083 0.0765 0.0724        -0.0401             0.0         True
+  vw300 det    0.98  vigil_adapt 0.2719 0.0360  0.2359     0.1007 0.0765 0.3726         0.2601             0.0        False
+  vw300  gt    0.01  every_frame 1.0000 0.0376  0.9624     0.0000 0.1290 1.0000         0.8334             0.0        False
+  vw300  gt    0.01   fixed_best 0.1666 0.0376  0.1290     0.0000 0.1290 0.1666        -0.0000            -0.0        False
+  vw300  gt    0.01 frame_diff_T 0.1070 0.0376  0.0693     0.1026 0.1290 0.2096         0.0429             0.0        False
+  vw300  gt    0.01    statues_T 0.1537 0.0376  0.1161     0.1187 0.1290 0.2724         0.1058             0.0        False
+  vw300  gt    0.01       kalman 0.1945 0.0376  0.1568     0.0026 0.1290 0.1971         0.0305             0.0        False
+  vw300  gt    0.01      orb_ncc 0.0382 0.0376  0.0006     1.1601 0.1290 1.1983         1.0316             0.0        False
+  vw300  gt    0.01     census_A 0.0720 0.0376  0.0344     0.0092 0.1290 0.0812        -0.0854             0.0         True
+  vw300  gt    0.01  vigil_adapt 0.3887 0.0376  0.3511     0.1008 0.1290 0.4895         0.3228             0.0        False
+  vw300  gt    0.02  every_frame 1.0000 0.0359  0.9641     0.0000 0.0766 1.0000         0.8875             0.0        False
+  vw300  gt    0.02   fixed_best 0.1125 0.0359  0.0766     0.0000 0.0766 0.1125         0.0000             0.0        False
+  vw300  gt    0.02 frame_diff_T 0.0828 0.0359  0.0469     0.1026 0.0766 0.1855         0.0729            -0.0        False
+  vw300  gt    0.02    statues_T 0.1126 0.0359  0.0767     0.1187 0.0766 0.2313         0.1188             0.0        False
+  vw300  gt    0.02       kalman 0.0973 0.0359  0.0613     0.0026 0.0766 0.0999        -0.0126             0.0         True
+  vw300  gt    0.02      orb_ncc 0.0382 0.0359  0.0023     1.1601 0.0766 1.1983         1.0857             0.0        False
+  vw300  gt    0.02     census_A 0.0641 0.0359  0.0281     0.0083 0.0766 0.0724        -0.0401             0.0         True
+  vw300  gt    0.02  vigil_adapt 0.2597 0.0359  0.2238     0.1007 0.0766 0.3604         0.2479             0.0        False
+  vw300  gt    0.05  every_frame 1.0000 0.0339  0.9661     0.0000 0.0329 1.0000         0.9332             0.0        False
+  vw300  gt    0.05   fixed_best 0.0668 0.0339  0.0329     0.0000 0.0329 0.0668         0.0000             0.0        False
+  vw300  gt    0.05 frame_diff_T 0.0575 0.0339  0.0237     0.1026 0.0329 0.1602         0.0933            -0.0        False
+  vw300  gt    0.05    statues_T 0.0669 0.0339  0.0330     0.1187 0.0329 0.1856         0.1187             0.0        False
+  vw300  gt    0.05       kalman 0.0647 0.0339  0.0308     0.0026 0.0329 0.0674         0.0006            -0.0        False
+  vw300  gt    0.05      orb_ncc 0.0382 0.0339  0.0043     1.1601 0.0329 1.1983         1.1314             0.0        False
+  vw300  gt    0.05     census_A 0.0442 0.0339  0.0103     0.0063 0.0329 0.0505        -0.0163            -0.0         True
+  vw300  gt    0.05  vigil_adapt 0.0952 0.0339  0.0613     0.1004 0.0329 0.1957         0.1288             0.0        False
+== R ==
+dataset ref target_kind  target       method    a_p  gamma_bar  ap_minus_gamma  R_threshold  first_R_fail  excluded_at_R30  beats_fixed      a
+    ami det         det    0.90 frame_diff_T 0.0333     0.1026         -0.0693          inf           NaN             True        False 0.0338
+    ami det         det    0.90    statues_T 0.0333     0.1193         -0.0859          inf           NaN             True        False 0.0335
+    ami det         det    0.90  vigil_adapt 0.0333     0.1001         -0.0667          inf           NaN             True        False 0.0333
+    ami det         det    0.95 frame_diff_T 0.0625     0.1026         -0.0401          inf           NaN             True        False 0.0484
+    ami det         det    0.95    statues_T 0.0625     0.1193         -0.0567          inf           NaN             True        False 0.0660
+    ami det         det    0.95  vigil_adapt 0.0625     0.1004         -0.0379          inf           NaN             True        False 0.0630
+    ami det         det    0.98 frame_diff_T 0.1315     0.1026          0.0288      34.6647          35.0             True        False 0.0655
+    ami det         det    0.98    statues_T 0.1315     0.1193          0.0122      81.9092          82.0             True        False 0.1101
+    ami det         det    0.98  vigil_adapt 0.1315     0.1008          0.0307      32.5553          33.0             True        False 0.1627
+  vw300 det         det    0.90 frame_diff_T 0.0335     0.1026         -0.0691          inf           NaN             True        False 0.0338
+  vw300 det         det    0.90    statues_T 0.0335     0.1187         -0.0852          inf           NaN             True        False 0.0335
+  vw300 det         det    0.90  vigil_adapt 0.0335     0.1001         -0.0666          inf           NaN             True        False 0.0344
+  vw300 det         det    0.95 frame_diff_T 0.0668     0.1026         -0.0358          inf           NaN             True        False 0.0550
+  vw300 det         det    0.95    statues_T 0.0668     0.1187         -0.0519          inf           NaN             True        False 0.0669
+  vw300 det         det    0.95  vigil_adapt 0.0668     0.1005         -0.0336          inf           NaN             True        False 0.0964
+  vw300 det         det    0.98 frame_diff_T 0.1125     0.1026          0.0099     100.9560         101.0             True        False 0.0789
+  vw300 det         det    0.98    statues_T 0.1125     0.1187         -0.0062          inf           NaN             True        False 0.1126
+  vw300 det         det    0.98  vigil_adapt 0.1125     0.1007          0.0119      84.3862          85.0             True        False 0.2719
+  vw300  gt     gt_drop    0.01 frame_diff_T 0.1666     0.1026          0.0640      15.6182          16.0            False        False 0.1070
+  vw300  gt     gt_drop    0.01    statues_T 0.1666     0.1187          0.0480      20.8485          21.0            False        False 0.1537
+  vw300  gt     gt_drop    0.01  vigil_adapt 0.1666     0.1008          0.0659      15.1783          16.0            False        False 0.3887
+  vw300  gt     gt_drop    0.02 frame_diff_T 0.1125     0.1026          0.0099     100.9560         101.0             True        False 0.0828
+  vw300  gt     gt_drop    0.02    statues_T 0.1125     0.1187         -0.0062          inf           NaN             True        False 0.1126
+  vw300  gt     gt_drop    0.02  vigil_adapt 0.1125     0.1007          0.0119      84.3413          85.0             True        False 0.2597
+  vw300  gt     gt_drop    0.05 frame_diff_T 0.0668     0.1026         -0.0358          inf           NaN             True        False 0.0575
+  vw300  gt     gt_drop    0.05    statues_T 0.0668     0.1187         -0.0519          inf           NaN             True        False 0.0669
+  vw300  gt     gt_drop    0.05  vigil_adapt 0.0668     0.1004         -0.0336          inf           NaN             True        False 0.0952
+== D* ==
+dataset ref target_kind  target    a_p  a_census  gate_ms  ap_minus_a  Dstar_ms  D_n6_ms  D_over_Dstar  census_beats_fixed  f1_ge_095
+    ami det         det    0.90 0.0333    0.0391   0.0970     -0.0058       inf  21.8978        0.0000               False      False
+    ami det         det    0.95 0.0625    0.0428   0.0725      0.0198    3.6677  21.8978        5.9704                True       True
+    ami det         det    0.98 0.1315    0.0627   0.1438      0.0688    2.0923  21.8978       10.4659                True       True
+  vw300 det         det    0.90 0.0335    0.0442   0.1370     -0.0107       inf  21.8981        0.0000               False      False
+  vw300 det         det    0.95 0.0668    0.0442   0.1370      0.0226    6.0644  21.8981        3.6109                True       True
+  vw300 det         det    0.98 0.1125    0.0641   0.1824      0.0485    3.7639  21.8981        5.8179                True       True
+  vw300  gt     gt_drop    0.01 0.1666    0.0720   0.2014      0.0946    2.1287  21.8981       10.2871                True       True
+  vw300  gt     gt_drop    0.02 0.1125    0.0641   0.1824      0.0485    3.7639  21.8981        5.8179                True       True
+  vw300  gt     gt_drop    0.05 0.0668    0.0442   0.1370      0.0226    6.0644  21.8981        3.6109                True       True

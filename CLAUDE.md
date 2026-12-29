@@ -43,7 +43,7 @@
 - Python：`.venv/Scripts/python.exe`（3.12）。PyTorch 是 CUDA 版（GPU 是 RTX 5070 Ti）；另有 onnxruntime、onnx、OpenCV。
   - GPU 版 ONNX Runtime 另外裝在 `.venv_gpu/`（只有 onnxruntime-gpu、numpy、scipy；和 CPU 版不能裝在同一個 venv），給 `scripts/pc/pc_onnx_time.py` 用。
 - 設定檔依序疊加：`-c configs/base.yaml -c configs/esl.yaml -c configs/esl_w16.yaml`（下面用 `$C` 代表）。
-- 測試：`.venv/Scripts/python.exe -m pytest -q tests`（目前 82 個）。
+- 測試：`.venv/Scripts/python.exe -m pytest -q tests`（目前 84 個）。
   - C 閘門對照用的 DLL 要先編：`PATH="/c/msys64/mingw64/bin:$PATH" bash n6/host/build.sh`；這個腳本也會交叉編譯並檢查 SIMD。
 - 論文表格與圖：`.venv/Scripts/python.exe -m gate_sim.esl.paper $C tables` → `results/esl_w16/paper/PAPER_TABLES.md`。
 - VIGIL 對照方法全流程：`bash scripts/esl/run_vigil.sh`；閘門清單改了要加 `VIGIL_RESWEEP=1`。

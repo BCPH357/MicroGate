@@ -114,8 +114,10 @@ def _num(row, k, default=None):
     return default if x is None or (isinstance(x, float) and not np.isfinite(x)) else x
 
 
-def trace(method: str, called: np.ndarray, dn: np.ndarray, row, U: dict) -> dict:
-    """每幀成本（µs）分項、狀態與原因。method = 設定表的 method（fixed_best 請傳實際的 fixed_skip / fixed_skip_E）。"""
+def trace(method: str, called: np.ndarray, dn: np.ndarray, row, U: dict, look_every: int = 1) -> dict:
+    """每幀成本（µs）分項、狀態與原因。method = 設定表的 method（fixed_best 請傳實際的 fixed_skip / fixed_skip_E）。
+    look_every = m：V4 隔幀看，閘門只在框齡是 m 的倍數的幀判斷、付比對價錢（census A 的比對、frame_diff_T 的差分）；
+    預設 1 = 每幀都看，和原本逐位相同。"""
     called = np.asarray(called, bool)
     T = len(called)
     nb = np.minimum(np.asarray(dn, np.int64), MAXDET)
@@ -140,7 +142,7 @@ def trace(method: str, called: np.ndarray, dn: np.ndarray, row, U: dict) -> dict
         reason[called & face & (gap < N)] = "verify" if method in CENSUS else "?"
         if method in CENSUS:
             K = int(row["K"])
-            fv = face & ~to_face
+            fv = face & ~to_face & (gap % look_every == 0)
             comp["census_verify"][fv] = sn[fv] * U["census_ver"][K]
             kf = called & (nb > 0)
             comp["census_select"][kf] = nb[kf] * U["census_sel"][K]
@@ -157,7 +159,7 @@ def trace(method: str, called: np.ndarray, dn: np.ndarray, row, U: dict) -> dict
         to = called & valid & (gap >= N)
         reason[to] = "timeout"
         reason[called & valid & (gap < N)] = "diff"
-        comp["diff"][valid & ~to] = U["diff"]
+        comp["diff"][valid & ~to & (gap % look_every == 0)] = U["diff"]
         comp["diff_ref"][called & (reason != "diff")] = U["diff"]
     elif method == "statues_T":
         reason[called & valid & (gap >= N)] = "timeout"

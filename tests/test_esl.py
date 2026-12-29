@@ -521,3 +521,122 @@ def test_pccost_helpers():
         for K in (8, 12, 20, 32):
             assert np.mean(N[f"census_sel_{K}"]) == pytest.approx(U["census_sel"][K], rel=1e-12)
             assert np.mean(N[f"census_ver_{K}"]) == pytest.approx(U["census_ver"][K], rel=1e-12)
+
+
+def test_v3_analyze_run():
+    """V3（gate_sim.esl.v3_looks.analyze_run）：看、觸發、呼叫原因、延遲、G1／R 和逐幀暴力解一致；實際呼叫率 = F ÷ mean(G1 + R)。"""
+    from gate_sim.esl.lifetime import R, expired_matrix, lifetimes
+    from gate_sim.esl.v3_looks import FP, HIT, TIMEOUT, analyze_run
+
+    rng = np.random.default_rng(3)
+    T, N, Ne = 400, 12, 9
+    for census, m in ((True, 1), (False, 1), (True, 3), (False, 4)):     # m > 1 = V4b 隔幀
+        dn = rng.integers(0, 3, T) * (rng.random(T) < 0.7)
+        C = np.zeros((R, T, 3), np.int16)
+        C[..., 0] = 1
+        C[1:, :, 1] = rng.random((R - 1, T)) < 0.08
+        E = expired_matrix(C, T)
+        L, full = lifetimes(E, T)
+        calls, k = [0], 0
+        while True:
+            if census and dn[k] == 0:
+                j = k + Ne
+            else:
+                hit = [a for a in range(1, N) if a % m == 0 and rng.random() < 0.12]
+                j = k + (hit[0] if hit else N)
+            if j >= T:
+                break
+            calls.append(j)
+            k = j
+        called = np.zeros(T, bool)
+        called[calls] = True
+        lo, ca, cy, fr = analyze_run(called, dn, E, L, full, C, N, Ne, census, m=m)
+        idx = np.array(calls)
+        want_looks = []
+        for t in range(1, T):
+            ks = idx[idx < t].max()
+            a = t - ks
+            face = dn[ks] > 0
+            lim = N if (face or not census) else Ne
+            if (face or not census) and not (called[t] and a == lim) and a % m == 0:
+                want_looks.append((t, face, a, bool(called[t]), not E[a, ks], a < L[ks]))
+        got = list(zip(lo["t"], lo["face"], lo["age"], lo["trig"], lo["usable"], lo["before"]))
+        assert [tuple(int(x) for x in g) for g in got] == [tuple(int(x) for x in w) for w in want_looks]
+        for i, j in enumerate(idx[1:]):
+            ks = idx[i]
+            a = j - ks
+            lim = N if (dn[ks] > 0 or not census) else Ne
+            want = TIMEOUT if a == lim else (FP if a < L[ks] else HIT)
+            assert ca["reason"][i] == want
+            exp = (L[ks] < a) if want == TIMEOUT else (want == HIT)
+            assert ca["delay"][i] == (a - L[ks] if exp else -1)
+        nxt = np.append(idx[1:], T)
+        good = np.array([not E[t - idx[idx <= t].max(), idx[idx <= t].max()] for t in range(T)])
+        for i, (k_, j_) in enumerate(zip(idx, nxt)):
+            ages = np.arange(j_ - k_)
+            g = good[k_:j_]
+            assert cy["G1"][i] == (g & (ages < L[k_])).sum() and cy["R"][i] == (g & (ages >= L[k_])).sum()
+        assert fr["good"] == good.sum()
+        F = fr["good"] / T
+        assert len(idx) / T == pytest.approx(F / ((cy["G1"] + cy["R"]).sum() / len(idx)), rel=1e-12)
+
+
+def test_v4_helpers():
+    """V4（gate_sim.esl.v4_stride）：隔 m 幀的第一次觸發、16×16 差分比例（= DiffMemo.full）、trace(look_every) 的看的幀。"""
+    from gate_sim.esl import n6cost
+    from gate_sim.esl.v4_stride import BIG, comps_of, diff_frac, first_on_stride
+    from gate_sim.methods.common import DiffMemo
+
+    rng = np.random.default_rng(4)
+    hit = rng.random((29, 3, 4)) < 0.15
+    for m in (1, 2, 3, 5, 15, 30):
+        f = first_on_stride(hit, m)
+        for i in range(3):
+            for j in range(4):
+                hs = [h for h in range(29) if (h + 1) % m == 0 and hit[h, i, j]]
+                assert f[i, j] == (hs[0] if hs else BIG)
+    T = 60
+    small = rng.integers(0, 255, (T, 16, 16)).astype(np.float32)
+    valid = rng.random((16, 16)) < 0.9
+    seq = SimpleNamespace(small=small, diff_valid=valid, cfg={"preprocess": {"diff_box_expand": 0.25}}, T=T)
+    dm = DiffMemo(seq)
+    FR = diff_frac(small, valid, [15.0, 45.0])
+    for ip, pix in enumerate((15.0, 45.0)):
+        for k in range(T):
+            ref = dm.full(k, k + 1, min(T, k + 30), pix)
+            assert np.array_equal(FR[ip, k, : len(ref)], ref) and (FR[ip, k, len(ref):] == -1).all()
+    U = n6cost.unit_costs("ami")
+    T = 500
+    dn = rng.integers(0, 3, T) * (rng.random(T) < 0.8)
+    for meth, row in (("census_A", {"N": 20, "Ne": 10, "K": 12}), ("frame_diff_T", {"N": 20})):
+        for m in (1, 3, 4):
+            calls, k = [0], 0
+            while True:
+                lim = row["N"] if (meth == "frame_diff_T" or dn[k] > 0) else row["Ne"]
+                looks_ok = meth == "frame_diff_T" or dn[k] > 0
+                hs = [a for a in range(m, lim, m) if looks_ok and rng.random() < 0.15]
+                j = k + (hs[0] if hs else lim)
+                if j >= T:
+                    break
+                calls.append(j)
+                k = j
+            c = np.zeros(T, bool)
+            c[calls] = True
+            tr = n6cost.summarize(n6cost.trace(meth, c, dn, row, U, look_every=m))
+            if m == 1:
+                assert tr == n6cost.summarize(n6cost.trace(meth, c, dn, row, U))
+            idx = np.array(calls)
+            nb = np.minimum(dn, n6cost.MAXDET)
+            looks = ver = n_content = 0
+            for t in range(1, T):
+                ks = idx[idx < t].max()
+                a = t - ks
+                lim = row["N"] if (meth == "frame_diff_T" or dn[ks] > 0) else row["Ne"]
+                if (meth == "frame_diff_T" or dn[ks] > 0) and a % m == 0 and not (c[t] and a == lim):
+                    looks += 1
+                    ver += nb[ks]
+                    n_content += int(c[t])
+            sim = dict(n_calls=len(idx), n_content=n_content, looks=looks, ver_sum=ver, sel_sum=int(nb[idx].sum()))
+            mine = comps_of(meth, sim, row.get("K", 0), U)
+            for kk, x in mine.items():
+                assert tr[kk] == pytest.approx(x, rel=1e-12, abs=1e-9)

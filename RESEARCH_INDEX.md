@@ -1,7 +1,7 @@
 # 研究資料索引
 
 > 用途：寫論文時查「做過哪些實驗、結論是什麼、資料在哪裡、哪些還沒做」。
-> 最後更新：2026-12-28（修正 E2 census 比對單位成本的彙整並重產論文表格；PC 成本後續與命題 2 的篩選核對；之前同日：PC 上的閘門成本 ÷ 一次偵測、框壽命模型）。
+> 最後更新：2026-12-30（V1：論文用的 H、記帳表、R 的影響、D\*；之前同日：V4c 新版推論 6 的窗口核對；都只用現有結果）；之前：2026-12-28（V4b 補充分析〔信賴區間、隔幀 C(b)；事前存檔 `prereg_V4b.md`〕與 V3／V4 結論大更新〔主張對照表〕；之前同日：V3 每看一次的誤報率、V4 隔幀看〔PC，事前存檔 `docs/prereg/`〕、修正 E2 census 比對單位成本的彙整並重產論文表格、PC 成本後續與命題 2 的篩選核對、PC 上的閘門成本 ÷ 一次偵測、框壽命模型）。
 > 路徑都相對於專案根目錄 `C:\n6_face`。之後每做完一個階段，請在第 1、2、7 節補上。
 
 **狀態標記：**
@@ -67,6 +67,10 @@
 | 20 | 2026-12-28 | **框壽命模型**（PC，使用者要求、清單外；不改現有結果）：沿用舊框到第一次過期（FP 或 FN）的幀數 L，用它預測定期偵測的 F1，並算事後最佳閘門 | E[min(L,30)] 約 26.5–26.9 幀，約 8 成起點撐滿 30 幀；預測 F1 偏保守（最多 −2.5 個百分點，來自「過期後就一直過期」的假設）；事後最佳的呼叫率 0.034–0.038；BoxCensus 在 F1 ≥ 0.95 時是事後最佳的 1.27–1.91 倍，fixed 是 1.74–4.44 倍 | `docs/acceptance/lifetime_model.md`；`results/esl_w16/lifetime/` |
 | 21 | 2026-12-28 | **PC 上的閘門成本 ÷ 一次偵測**（PC，使用者要求、清單外；不上板、不改論文表格）：同一台 PC、同一顆 P-core 跑 N6 的同一份閘門 C 程式（純量、和 N6 逐幀同樣的輸入，計算結果逐幀相同），偵測器 FP32 跑 ORT CPU 單執行緒與 ORT CUDA，和 N6 並排；n6cost.trace 換成 PC 單位成本算主表各操作點 | D：N6 21.9 ms、PC-CPU 16.2 ms、PC-GPU 3.7 ms（快狀態；慢狀態 7.0 ms）。全畫面閘門 ÷ D：N6 10–12%、PC-CPU 0.45–0.47%、PC-GPU 約 2%；BoxCensus 每幀閘門 ÷ D：N6 0.33–0.92%、PC-CPU 0.04–0.11%、PC-GPU 0.19–0.46%。每幀總時間排名在每個平台都和 N6 相同（F1 ≥ 0.95 BoxCensus 最低 7/7、F1 0.90 fixed 最低）；PC-CPU 上 BoxCensus 對 16×16 差分的領先縮小（0.72–0.91 倍），因為分散讀取卡在 DRAM 延遲（BoxCensus 比對只比 N6 快 3.7–7.7 倍，全畫面閘門快 31–35 倍）。另發現 N6 BoxCensus 比對單位成本的既有小問題（偏低 0.35–0.47%，每幀時間影響 ≤ 0.015%） | `docs/acceptance/pc_cost.md`；`results/esl_w16/pc_cost/PC_COST.md` | 輸入 `cache/pc_bench/`（含影格，不進 git）；參數 `results/esl_w16/pc_cost/inputs.csv` |
 | 22 | 2026-12-28 | **修正 E2 census 比對單位成本的彙整**＋PC 成本後續＋命題 2 的篩選核對（使用者要求）：`p9_report.py` 的上一幀臉數改成在片段內位移，重產 E2、論文表格與下游；PC 成本只報冷快取、PC-GPU 欄不放 VIGIL；用 PC 成本核對命題 2 | census 比對 +0.471%（AMI）／+0.349%（300-VW）；主表只有 census A 變（+0.007–0.015%），顯示值只有 300-VW 3 格 1.105 → 1.106 ms，結論不變；κ census A 2,887 → 2,884、1,795 → 1,794；命題 2：被排除又贏過 fixed 在每個平台都是 0，和使用者算的一致 | `docs/acceptance/census_ver_fix_prop2.md` | `results/esl_w16/pc_cost/prop2_screen*.csv`；重產 log `results/esl_w16/logs/*quirkfix*` |
+| 23 | 2026-12-28 晚上 | **V3 每看一次的誤報率、V4 隔幀看**（PC，使用者要求；事前存檔 `docs/prereg/prereg_V3.md`、`prereg_V4.md` 跑之前提交 9159bc9；不改論文表格） | V3：BoxCensus 的 α（以第一次過期為界）AMI 1.30／4.30%、300-VW 1.38／3.16%（F1 0.95／0.98），都不高於事前存檔的反推值；預測呼叫率 F ÷ Σw·H 用所有起點的 S(u) 誤差 −2.9% 到 +3.5%，用呼叫當下的 S(u) +0.2% 到 +23.4%（和事前存檔預期相反；拆解見結論）。V4：隔幀差分（每折挑 m）比 fixed 省 20–48%（F1 ≥ 0.95），**在 AMI 0.98 比主表 BoxCensus 快 1.0%、扣掉底線能量在 AMI 0.95／0.98 低 5.3%／13.7%**（事前存檔列為「預測不成立」，待使用者決定）；BoxCensus 也隔幀看時 9 個目標都比隔幀差分快（隔幀差分貴 3.3–44.4%） | `docs/acceptance/v3_v4.md`、`results/esl_w16/v3/V3.md`、`results/esl_w16/v4/V4.md` |
+| 24 | 2026-12-28 深夜 | **V4b 補充分析＋V3／V4 結論大更新**（PC，使用者要求；事前存檔 `docs/prereg/prereg_V4b.md` 跑之前提交 ac9177f；不改論文表格） | 分析 1：隔幀差分對主表 BoxCensus，F1 ≥ 0.95 的 7 個目標 4 個顯著較貴、3 個持平（AMI 0.98 −1.0% [−5.7%, +3.6%]），沒有一個較便宜；對隔幀 BoxCensus 9/9 顯著較貴。分析 2：隔幀時 C(b) 的誤差（所有起點）主值 8 組 −1.3% 到 +0.6%、73 組每個 m −3.3% 到 +3.0%，照事前存檔的 ±5% 標準成立。另整理誤報率隨框齡（V3.md §6）與主表參數的網格邊界（V4b.md §3：BoxCensus r、d、K 多在最不敏感的邊界）。結論文件改成以 12 條主張為主軸，附主張對照表 | `docs/acceptance/v3_v4.md`；`results/esl_w16/v4/V4b.md` |
+| 25 | 2026-12-30 | **V4c：新版推論 6 的窗口 γ ÷ (a_p − 1/R) < m ≤ P\* 核對**（PC，使用者要求；只用現有結果，不重跑、不改已有結果檔、不改論文表格） | P\*（主掃描 fixed 網格，和主表 fixed 同族）和主表 fixed 挑到的 N 18/18 相同，Opus 反推的 14 個值全對；「8、10」= 折 0 為 10、折 1 為 8。fixed 網格不是 1–30 每個整數（缺 7、9、11、13、14、16–19、21–24、26–29）；整數 P\* 只有 4 個目標的折 0 變大，兩折中較小的 P\* 不變。上緣：m > P\* 時兩種閘門都只剩不看的退化設定（N ≤ m，差分的 N = 該折 P\*）；「達標且真的有看」的最大 m = 兩折中較小的 P\*。70 格：較大 P\* 47／37、23／0（= Opus），較小 P\* 44／36、26／1，逐折 44／36、3／1、23／0；窗口內輸的 8 格都在下緣旁。56 格 BoxCensus 全部比差分便宜 7.2%–69.5%。187 項檢查通過 | `docs/acceptance/v4c_window.md`；`results/esl_w16/v4/v4c_window.csv`；`results/esl_w16/logs/v4c_window_20261230.log` |
+| 26 | 2026-12-30 | **V1：用現有結果重算論文要用的數字**（PC，使用者要求；只用現有結果，不重跑、不改已有結果檔、不改論文表格） | H = 實測好幀比例 ÷ 留出呼叫率（偵測器 4 個目標）：BoxCensus 在 4 個目標都是實際方法中最大（AMI 0.95：完美 26.9 > BoxCensus 22.3 > 差分 19.9 > fixed 15.3 > VIGIL 15.1 > Statues 14.5）；Opus 的值是「目標 ÷ 呼叫率」，fixed／BoxCensus／差分重現得出，VIGIL 15.2 重現不出（實測 15.13）。記帳表（7 目標 × 7 方法，以一次偵測為單位，a_or = 框壽命動態規劃容許版）恆等式殘差 ≤ 2.2e-16；BoxCensus 多餘呼叫 0.009–0.034、γ̄ 0.003–0.009，7/7 贏；差分多餘呼叫 7/7 比 fixed 少但 γ̄ 0.103 > V − 多餘呼叫，0/7；ORB 多餘呼叫最少但 γ̄ 1.06–1.16。R：全畫面閘門在 R = 30 被排除 24/27（F1 ≥ 0.95：18/21），只有人工 −0.01 不排除（R ≥ 16／21／16 失效），實際也輸 fixed；被排除又贏 0。D\*（BoxCensus 和定期偵測打平的偵測時間）F1 ≥ 0.95 為 2.09–6.06 ms，N6 的 D 是 3.6–10.5 倍；F1 0.90 任何 D 都輸。33 項檢查通過 | `docs/acceptance/v1_numbers.md`；`results/esl_w16/v1/`；`results/esl_w16/logs/v1_numbers_20261230.log` |
 
 ---
 
@@ -131,6 +135,11 @@
 | SAD 消融（同樣的取樣點，census 比對換成 SAD；2026-12-22） | `ablation_sad/ablation_sad.md`（表）、`ablation_sad.csv`（全部欄位）、`checks.json`、`plan.json`、`per_video/`；結論 `docs/acceptance/ablation_sad.md`；程式 `scripts/esl/ablation_sad.py` | 主（論文用的是 `paper/paper_ablation_sad.csv`；這裡的 SAD 每幀時間是估計值，不進論文） |
 | 框壽命模型（2026-12-28，PC，使用者要求；放不放論文待定） | `lifetime/LIFETIME.md`（表）、`lifetime_summary.csv`（壽命分布、空畫面／多臉幀）、`lifetime_hist.csv`、`periodic_pred.csv`（P = 1–30 預測 vs 實際 F1、誤差拆解）、`ap_compare.csv`、`oracle.csv`（事後最佳 vs fixed vs BoxCensus）、`oracle_frontier.csv`、`sweep_check.csv`、`checks.json`；結論 `docs/acceptance/lifetime_model.md`；程式 `gate_sim/esl/lifetime.py` | 補 |
 | PC 上的閘門成本 ÷ 一次偵測（2026-12-28，PC，使用者要求；用在跨平台翻轉圖，放哪裡待定；只報冷快取，PC-GPU 主值用快狀態、不放 VIGIL） | `pc_cost/PC_COST.md`（全部表格）、`prop2_screen.csv`／`prop2_screen_summary.csv`（命題 2 的篩選）、`unit_cost_table.csv`（單項成本三欄並排：PC-CPU、PC-GPU、N6）、`gate_ratio_main.csv`（主表操作點的每幀閘門成本 ÷ D、每幀總時間 ÷ D）、`unit_costs_long.csv`、`unit_costs_pc.json`、`cuda_states.csv`（GPU 快／慢狀態）、`checks.json`（和 N6 逐幀相同、CPU vs CUDA 框）、`env.json`、`inputs.csv`、`raw/`；結論 `docs/acceptance/pc_cost.md`；程式 `gate_sim/esl/pccost.py`、`n6/host/pcbench/`、`scripts/pc/pc_onnx_time.py` | 補 |
+| V3 每看一次的誤報率（2026-12-28，PC，使用者要求；事前存檔 `docs/prereg/prereg_V3.md`；放不放論文待定） | `v3/V3.md`（表）、`v3_runs.csv`（α、呼叫原因、延遲、F1、好幀比例）、`v3_pred.csv`（預測對實際、誤差拆三筆）、`v3_km.csv`（Kaplan–Meier 觸發率、Z(u)）、`v3_survival.csv`（兩條 S(u)）、`v3_calls.csv.gz`（逐次呼叫）、`v3_checks.csv`；逐次看的紀錄在 `cache/v3/esl_w16/looks/`（不進 git）；結論 `docs/acceptance/v3_v4.md` | 待定 |
+| V4 隔幀看（2026-12-28，PC，使用者要求；事前存檔 `docs/prereg/prereg_V4.md`；論文表格等使用者看完再加） | `v4/V4.md`（表）、`v4_selected.csv`（每折挑 m 的結果：呼叫率、F1、每幀時間、能量兩欄；隔幀差分與隔幀 BoxCensus）、`v4_by_m.csv`（每個 m 各自挑參數）、`v4_checks.csv`；逐影片計數在 `cache/v4/esl_w16/per_video/`（不進 git）；結論 `docs/acceptance/v3_v4.md` | 待定 |
+| V4b 補充分析（2026-12-28，PC，使用者要求；事前存檔 `docs/prereg/prereg_V4b.md`；論文表格等使用者看完再加） | `v4/V4b.md`（表）、`v4b_ci.csv`（每幀時間與扣掉底線能量比的 95% 區間；影片為單位，AMI 另以會議為單位）、`v4b_cb_runs.csv`、`v4b_cb_pred.csv`（隔幀時的 C(b)：α、預測、誤差、拆解）、`v4b_checks.csv`、`grid_edges.csv`、`grid_N.csv`（主表參數的網格位置）；隔幀呼叫序列在 `cache/v4b/`（不進 git）；主張對照表在 `docs/acceptance/v3_v4.md` | 待定 |
+| V4c 新版推論 6 的窗口核對（2026-12-30，PC，使用者要求；只用現有結果；論文怎麼放待定） | `v4/v4c_window.csv`（9 個目標 × 10 個 m：每折 P\*〔網格、純定期、1–30 整數〕、主表 fixed 的 N 與 a_p、γ、下緣、是否在窗口內、兩種閘門每折的設定與是否退化、留出數字、差分是否贏 fixed、BoxCensus 比差分便宜多少）；結論 `docs/acceptance/v4c_window.md` | 補充 |
+| V1 論文用的數字（2026-12-30，PC，使用者要求；只用現有結果；論文怎麼放待定） | `v1/v1_H.csv`（H 三種算法：實測好幀 ÷ 呼叫率、目標 ÷ 呼叫率、VIGIL 平均值相除；Opus 對照）、`v1_H_seeds.csv`（VIGIL 各 seed）、`v1_ledger.csv`（記帳表：a − a_or、γ̄、V、每幀成本、恆等式殘差）、`v1_R.csv`（全畫面閘門的 R 門檻）、`v1_Dstar.csv`（BoxCensus 和定期偵測打平的 D\*）、`v1_checks.csv`；結論 `docs/acceptance/v1_numbers.md` | 補充 |
 | 留出折結果（所有方法、所有目標、加限制／不加限制） | `step2/heldout_all.csv`；`ESL_RESULTS.md` 步驟 2 | 主（加限制）／補（不加限制） |
 | 每個方法 × 目標挑出的設定 | `step2/selected_main.csv` | 主 |
 | Pareto（舊版：只有呼叫率，含 census B／v2 等） | `step2/pareto_*_det.png`、`pareto_*_gt.png`、`pareto_*.csv` | 補 |
@@ -190,6 +199,8 @@
 | `results/esl_w16/paper/paper_empty_curve_ami.png` | 每幀時間 vs 空畫面比例（含 VIGIL-Adapted） | 主 |
 | `results/n6/E3_budget_cdf.png` | 板上每幀處理時間累積分布（含 census A） | 主 |
 | `results/esl/0c_recall_vs_size.png` | YOLO 召回率 vs 臉大小（16 px 門檻來源） | 主 |
+| `results/esl_w16/v3/v3_scatter.png` | V3：預測呼叫率對實際（兩條 S(u) 兩個子圖，對數座標） | 待定 |
+| `results/esl_w16/v4/v4_rate_vs_m.png` | V4：達標時的呼叫率對看的間隔 m（9 個目標，隔幀差分與 BoxCensus） | 待定 |
 | `results/esl_w16/step2/pareto_*.png` | 16 px 舊版 Pareto（只有呼叫率，含所有方法、ChokePoint） | 補 |
 | `results/esl/step2/pareto_*.png` | 34 px 版 Pareto | 補 |
 | `results/segment_split.png` | 有臉／沒臉片段拆分 | 舊 |
@@ -226,7 +237,7 @@
 | 用途 | 位置 |
 |---|---|
 | 設定檔（依序合併） | `configs/base.yaml`（早期與共用）、`configs/esl.yaml`（ESL）、`configs/esl_w16.yaml`（16 px） |
-| ESL 主流程（快取、掃描、分析、報告） | `gate_sim/esl/`：`cache.py`、`sweep.py`、`engine.py`、`analyze.py`、`report.py`、`events.py`、`orb_ops.py`、`stage_c.py`、`lifetime.py`（框壽命模型）、`pccost.py`（PC 上的閘門成本 ÷ 偵測）；流程腳本 `scripts/esl/run_all.sh` |
+| ESL 主流程（快取、掃描、分析、報告） | `gate_sim/esl/`：`cache.py`、`sweep.py`、`engine.py`、`analyze.py`、`report.py`、`events.py`、`orb_ops.py`、`stage_c.py`、`lifetime.py`（框壽命模型）、`pccost.py`（PC 上的閘門成本 ÷ 偵測）、`v3_looks.py`（V3 每看一次的誤報率）、`v4_stride.py`（V4 隔幀看）、`v4b.py`（V4b：信賴區間、隔幀 C(b)、網格邊界）、`v4c_window.py`（V4c：推論 6 的窗口核對）、`v1_numbers.py`（V1：H、記帳表、R、D\*）；流程腳本 `scripts/esl/run_all.sh` |
 | 論文用表與圖、成本模型 | `gate_sim/esl/paper.py`、`gate_sim/esl/n6cost.py`（含 VIGIL 與「免費縮圖」單位成本） |
 | VIGIL 對照方法 | `gate_sim/esl/vigil.py`、`scripts/esl/run_vigil.sh`；板上 `n6/gates/vigil_gate.c`、`n6/fw_vigil/`、`scripts/n6/vigil_bench.py`、`n6/fw/mpool/*vigil*` |
 | 閘門 C 程式（板上與 PC 共用） | `n6/gates/`（說明 `n6/gates/README.md`）；PC 對照 DLL：`n6/host/build.sh`；PC 計時程式：`n6/host/pcbench/build.sh`（GPU 版 ONNX Runtime 在 `.venv_gpu/`，不進 git） |
@@ -265,6 +276,12 @@
 | IoT-J 版結果總表（P12） | 完成（2026-12-27） | `results/n6/N6_RESULTS.md`、`docs/acceptance/P12.md` |
 | 框壽命模型放不放論文（討論或補充材料） | 待使用者決定 | 2026-12-28 完成分析（`docs/acceptance/lifetime_model.md`）；事後最佳是全部影片、不分折，BoxCensus 是留出值 |
 | PC 成本的跨平台翻轉圖放論文哪裡 | 待使用者決定（之後定） | 2026-12-28 已決定：PC-GPU 主值用快狀態、熱快取不報、PC-GPU 欄不放 VIGIL；N6 census 比對的既有小問題已修（`docs/acceptance/census_ver_fix_prop2.md`） |
+| V4 主張 2b 用哪個比法、怎麼寫；論文的 BoxCensus 用主表版還是隔幀版 | 待使用者決定 | V4b：對主表 BoxCensus 4/7 顯著較貴、3/7 持平、0 較便宜（AMI 0.98 持平，C2 不用縮）；對隔幀 BoxCensus 9/9 較貴。扣掉底線能量在 AMI 0.95／0.98 隔幀差分比主表 BoxCensus 省（`docs/acceptance/v3_v4.md`「需要使用者決定的事」） |
+| 主張的改寫法（V3-2 加「給定逾時 N」、V3-3、V3-4、V4-2b）與反應額度規則（V4-4 不成立）怎麼寫 | 待使用者決定 | 主張對照表在 `docs/acceptance/v3_v4.md` 最上面 |
+| 網格延伸（BoxCensus 的 r、d、K 在主表多頂到最不敏感的邊界；Statues、ORB 也是） | 待使用者決定 | 建議：一條規則套所有方法、先寫事前存檔；不會改變 V4-2b 在 AMI 0.98 的判讀，但 300-VW 0.95、人工標註 −0.05 的主表 BoxCensus 正是角落設定，判讀可能變（`results/esl_w16/v4/V4b.md` §3） |
+| V3、V4、V4b 放不放論文、放哪裡 | 待使用者決定 | V3 的報法是「近似誤差」；主張對照表 12 條：成立 7、要改寫法或部分成立 3（V3-2、V3-4、V4-2b）、不成立 1（V4-4）、待定 1（V4-6） |
+| 新版推論 6 的窗口怎麼寫（用哪一折的 P\*、必要條件還是充分條件、BoxCensus 上緣的寫法） | 待使用者決定 | V4c（2026-12-30）：建議逐折寫「兩折都在窗口內 44 格贏 36、兩折都不在 23 格贏 0」；資料支持「必要條件」（窗口內 8 格輸，都在下緣旁）；BoxCensus 上緣寫成「m > P\* 時只剩不看的退化設定」，不寫「沒有達標設定」（它的逾時網格 {10, 20, 30} 太粗）。見 `docs/acceptance/v4c_window.md` |
+| V1 的數字怎麼用（H、a_or、ORB／kalman 加註） | 已決定（2026-12-30 使用者） | H 用實測好幀比例（AMI 0.95 的 VIGIL 是 15.1）；a_or 用容許版（實際 F1 達標）；記帳表的 kalman、ORB 加註「會更新框，基準和框不動的事後最佳不一樣，只當記帳用」（`v1_ledger.csv` 的 `note` 欄）。見 `docs/acceptance/v1_numbers.md` 第七節 |
 | 34 px 版本的 census A 論文表 | 沒做 | 34 px 是補充；`results/esl/ESL_RESULTS.md` 仍以舊的方法清單呈現 |
 | 16 px 的合成片段回歸測試 | 沒做 | 只有 34 px 版（`results/esl/regression_synthetic.md`），不進正文 |
 | 第二個偵測器（證明不綁定偵測器） | 沒做 | BlazeFace 128 只在早期 PC 實驗用過，沒有上板 |

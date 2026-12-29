@@ -1,0 +1,72 @@
+[ami] replay 6s, K 掃描計數不同 0
+[vw300] replay 10s, K 掃描計數不同 0
+dataset                                check                                                  value   ok
+    ami               K 掃描逐影片計數 = 主掃描（不同的格數）                                                      0 True
+    ami        census_A@0.95 留出呼叫率與 F1 = 來源表 0.0427666667/0.9530297141 vs 0.0427666667/0.9530297141 True
+    ami        census_A@0.98 留出呼叫率與 F1 = 來源表 0.0627200000/0.9815008523 vs 0.0627200000/0.9815008523 True
+    ami    frame_diff_T@0.95 留出呼叫率與 F1 = 來源表 0.0483583333/0.9610973026 vs 0.0483583333/0.9610973026 True
+    ami    frame_diff_T@0.98 留出呼叫率與 F1 = 來源表 0.0654650000/0.9878267863 vs 0.0654650000/0.9878267863 True
+    ami       statues_T@0.95 留出呼叫率與 F1 = 來源表 0.0660066667/0.9532656468 vs 0.0660066667/0.9532656468 True
+    ami       statues_T@0.98 留出呼叫率與 F1 = 來源表 0.1101383333/0.9796164965 vs 0.1101383333/0.9796164965 True
+    ami             sad@0.95 留出呼叫率與 F1 = 來源表 0.0513266667/0.9572153925 vs 0.0513266667/0.9572153925 True
+    ami             sad@0.98 留出呼叫率與 F1 = 來源表 0.0852283333/0.9859931678 vs 0.0852283333/0.9859931678 True
+    ami vigil_adapt@0.95@s42 留出呼叫率與 F1 = 來源表 0.0696500000/0.9502081633 vs 0.0696500000/0.9502081633 True
+    ami vigil_adapt@0.95@s43 留出呼叫率與 F1 = 來源表 0.0582116667/0.9424300100 vs 0.0582116667/0.9424300100 True
+    ami vigil_adapt@0.95@s44 留出呼叫率與 F1 = 來源表 0.0610983333/0.9457048568 vs 0.0610983333/0.9457048568 True
+    ami vigil_adapt@0.98@s42 留出呼叫率與 F1 = 來源表 0.2095666667/0.9875049901 vs 0.2095666667/0.9875049901 True
+    ami vigil_adapt@0.98@s43 留出呼叫率與 F1 = 來源表 0.1388216667/0.9815165739 vs 0.1388216667/0.9815165739 True
+    ami vigil_adapt@0.98@s44 留出呼叫率與 F1 = 來源表 0.1398033333/0.9810745342 vs 0.1398033333/0.9810745342 True
+  vw300               K 掃描逐影片計數 = 主掃描（不同的格數）                                                      0 True
+  vw300        census_A@0.95 留出呼叫率與 F1 = 來源表 0.0442275054/0.9600402269 vs 0.0442275054/0.9600402269 True
+  vw300        census_A@0.98 留出呼叫率與 F1 = 來源表 0.0640539440/0.9817912425 vs 0.0640539440/0.9817912425 True
+  vw300    frame_diff_T@0.95 留出呼叫率與 F1 = 來源表 0.0549733070/0.9524044545 vs 0.0549733070/0.9524044545 True
+  vw300    frame_diff_T@0.98 留出呼叫率與 F1 = 來源表 0.0789169110/0.9791770467 vs 0.0789169110/0.9791770467 True
+  vw300       statues_T@0.95 留出呼叫率與 F1 = 來源表 0.0668810642/0.9573733417 vs 0.0668810642/0.9573733417 True
+  vw300       statues_T@0.98 留出呼叫率與 F1 = 來源表 0.1126136223/0.9811977778 vs 0.1126136223/0.9811977778 True
+  vw300             sad@0.95 留出呼叫率與 F1 = 來源表 0.0589166366/0.9553221719 vs 0.0589166366/0.9553221719 True
+  vw300             sad@0.98 留出呼叫率與 F1 = 來源表 0.0893379141/0.9836412249 vs 0.0893379141/0.9836412249 True
+  vw300 vigil_adapt@0.95@s42 留出呼叫率與 F1 = 來源表 0.1243841407/0.9575777427 vs 0.1243841407/0.9575777427 True
+  vw300 vigil_adapt@0.95@s43 留出呼叫率與 F1 = 來源表 0.1089218974/0.9604223175 vs 0.1089218974/0.9604223175 True
+  vw300 vigil_adapt@0.95@s44 留出呼叫率與 F1 = 來源表 0.0558928073/0.9516414107 vs 0.0558928073/0.9516414107 True
+  vw300 vigil_adapt@0.98@s42 留出呼叫率與 F1 = 來源表 0.3540899463/0.9841735724 vs 0.3540899463/0.9841735724 True
+  vw300 vigil_adapt@0.98@s43 留出呼叫率與 F1 = 來源表 0.2589376798/0.9836358414 vs 0.2589376798/0.9836358414 True
+  vw300 vigil_adapt@0.98@s44 留出呼叫率與 F1 = 來源表 0.2027978426/0.9799763477 vs 0.2027978426/0.9799763477 True
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\n6_face\gate_sim\esl\v3_looks.py", line 710, in <module>
+    main()
+  File "C:\n6_face\gate_sim\esl\v3_looks.py", line 701, in main
+    cmd_run(cfg)
+  File "C:\n6_face\gate_sim\esl\v3_looks.py", line 523, in cmd_run
+    write_md(cfg, S, P, CK)
+  File "C:\n6_face\gate_sim\esl\v3_looks.py", line 554, in write_md
+    Sm = _seedmean(S, cols)
+         ^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\gate_sim\esl\v3_looks.py", line 534, in _seedmean
+    g = v.groupby(keyc, dropna=False)[cols].mean().reset_index()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\pandas\core\groupby\groupby.py", line 2078, in mean
+    return self._cython_agg_general(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\pandas\core\groupby\groupby.py", line 1587, in _cython_agg_general
+    new_mgr = data.grouped_reduce(array_func)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\pandas\core\internals\managers.py", line 1700, in grouped_reduce
+    applied = blk.apply(func)
+              ^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\pandas\core\internals\blocks.py", line 354, in apply
+    result = func(self.values, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\pandas\core\groupby\groupby.py", line 1559, in array_func
+    result = self._grouper._cython_operation(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\pandas\core\groupby\ops.py", line 1030, in _cython_operation
+    return cy_op.cython_operation(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\pandas\core\groupby\ops.py", line 569, in cython_operation
+    return values._groupby_op(
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\n6_face\.venv\Lib\site-packages\pandas\core\arrays\base.py", line 3080, in _groupby_op
+    raise TypeError(
+TypeError: dtype 'str' does not support operation 'mean'

@@ -1,0 +1,11 @@
+method,param,grid,loose_side,n_picks,at_loose_edge,at_min,at_max,interior
+census_A,K,8 12 20 32,max,18,17.0,0,17,1
+census_A,r,0.3 0.5 0.7,max,18,17.0,0,17,1
+census_A,d,2 4 6 8,max,18,13.0,0,13,5
+census_A,band,5 10,—,18,,6,12,0
+frame_diff_T,g,0.005 0.01 0.02 0.05 0.1 0.2,max,18,4.0,0,4,14
+frame_diff_T,pix,15 30 45,max,18,10.0,6,10,2
+statues_T,pix,5 10 15 20 30 45,max,18,15.0,0,15,3
+statues_T,area,1 4 16 64 256 1024,max,18,17.0,0,17,1
+kalman,unc_thresh,0.08 0.12 0.2 0.3 0.6,max,18,4.0,0,4,14
+orb_ncc,ncc_thresh,0.5 0.7 0.8 0.9,min,18,18.0,18,0,0

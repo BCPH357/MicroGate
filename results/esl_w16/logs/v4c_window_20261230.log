@@ -1,0 +1,56 @@
+[ami] done 4s
+[vw300] done 13s
+== 檢查 ==
+187 項，未通過 0
+  ami 主掃描 fixed_skip 的 N（≤ 30） 2 3 4 5 6 8 10 12 15 20 25 30 True
+  ami 1–30 缺的週期（每幀都跑 = 1） 7 9 11 13 14 16 17 18 19 21 22 23 24 26 27 28 29 True
+  ami 整數週期計數 = 主掃描（det，25 個網格點 × 40 支影片） 最大差 0 True
+  vw300 主掃描 fixed_skip 的 N（≤ 30） 2 3 4 5 6 8 10 12 15 20 25 30 True
+  vw300 1–30 缺的週期（每幀都跑 = 1） 7 9 11 13 14 16 17 18 19 21 22 23 24 26 27 28 29 True
+  vw300 整數週期計數 = 主掃描（det，25 個網格點 × 114 支影片） 最大差 0 True
+  vw300 整數週期計數 = 主掃描（gt，25 個網格點 × 114 支影片） 最大差 0 True
+== P* ==
+dataset ref  target  fixed_main_N_f0  fixed_main_N_f1  Pstar_grid_E30_f0  Pstar_grid_E30_f1  Pstar_grid_skip_f0  Pstar_grid_skip_f1  Pstar_grid_Eany_f0  Pstar_grid_Eany_f1  Pstar_int_E30_f0  Pstar_int_E30_f1  Pstar_int_skip_f0  Pstar_int_skip_f1      a_p  gamma_diff  lower_diff
+    ami det    0.90               30               30                 30                 30                  30                  30                  30                  30                30                30                 30                 30 0.033333    0.102622         inf
+    ami det    0.95               15               15                 15                 15                  15                  15                  15                  15                16                15                 16                 15 0.062527    0.102622    3.515261
+    ami det    0.98                8                6                  8                  6                   8                   6                   8                   6                 8                 6                  9                  7 0.131470    0.102622    1.045707
+  vw300 det    0.90               30               30                 30                 30                  30                  30                  30                  30                30                30                 30                 30 0.033523    0.102621  541.417432
+  vw300 det    0.95               15               15                 15                 15                  15                  15                  15                  15                18                15                 18                 15 0.066822    0.102621    3.064399
+  vw300 det    0.98               10                8                 10                  8                  10                   8                  10                   8                10                 8                 10                  8 0.112527    0.102621    1.295833
+  vw300  gt    0.01                6                6                  6                  6                   6                   6                   6                   6                 7                 6                  7                  6 0.166649    0.102621    0.769762
+  vw300  gt    0.02               10                8                 10                  8                  10                   8                  10                   8                10                 8                 10                  8 0.112527    0.102621    1.295833
+  vw300  gt    0.05               15               15                 15                 15                  15                  15                  15                  15                18                15                 18                 15 0.066822    0.102621    3.064399
+== 上緣：m > P*（各折） ==
+ami det 0.9 | max m both: diff 15 census 15 | Pmin 30
+    f0 P*=30: diff(m,N,nolook)=[] census_feasible_m>P*=[] ; f1 P*=30: diff(m,N,nolook)=[] census_feasible_m>P*=[]
+ami det 0.95 | max m both: diff 15 census 15 | Pmin 15
+    f0 P*=15: diff(m,N,nolook)=[] census_feasible_m>P*=[] ; f1 P*=15: diff(m,N,nolook)=[] census_feasible_m>P*=[]
+ami det 0.98 | max m both: diff 15 census 6 | Pmin 6
+    f0 P*=8: diff(m,N,nolook)=[(10, 8, True), (12, 8, True), (15, 8, True)] census_feasible_m>P*=[] ; f1 P*=6: diff(m,N,nolook)=[(8, 6, True), (10, 6, True), (12, 6, True), (15, 6, True)] census_feasible_m>P*=[]
+vw300 det 0.9 | max m both: diff 15 census 15 | Pmin 30
+    f0 P*=30: diff(m,N,nolook)=[] census_feasible_m>P*=[] ; f1 P*=30: diff(m,N,nolook)=[] census_feasible_m>P*=[]
+vw300 det 0.95 | max m both: diff 15 census 15 | Pmin 15
+    f0 P*=15: diff(m,N,nolook)=[] census_feasible_m>P*=[] ; f1 P*=15: diff(m,N,nolook)=[] census_feasible_m>P*=[]
+vw300 det 0.98 | max m both: diff 15 census 8 | Pmin 8
+    f0 P*=10: diff(m,N,nolook)=[(12, 10, True), (15, 10, True)] census_feasible_m>P*=[12, 15] ; f1 P*=8: diff(m,N,nolook)=[(10, 8, True), (12, 8, True), (15, 8, True)] census_feasible_m>P*=[]
+vw300 gt 0.01 | max m both: diff 15 census 6 | Pmin 6
+    f0 P*=6: diff(m,N,nolook)=[(8, 6, True), (10, 6, True), (12, 6, True), (15, 6, True)] census_feasible_m>P*=[] ; f1 P*=6: diff(m,N,nolook)=[(8, 6, True), (10, 6, True), (12, 6, True), (15, 6, True)] census_feasible_m>P*=[]
+vw300 gt 0.02 | max m both: diff 15 census 8 | Pmin 8
+    f0 P*=10: diff(m,N,nolook)=[(12, 10, True), (15, 10, True)] census_feasible_m>P*=[12, 15] ; f1 P*=8: diff(m,N,nolook)=[(10, 8, True), (12, 8, True), (15, 8, True)] census_feasible_m>P*=[]
+vw300 gt 0.05 | max m both: diff 15 census 15 | Pmin 15
+    f0 P*=15: diff(m,N,nolook)=[] census_feasible_m>P*=[] ; f1 P*=15: diff(m,N,nolook)=[] census_feasible_m>P*=[]
+== 70 格 == 70
+窗口內 44 格：差分兩折都有設定 44，贏 fixed 36
+窗口外 26 格：差分兩折都有設定 26，贏 fixed 1
+  窗口外贏的格： dataset ref  target  m  lower_diff  Pstar_min  diff_ms  fixed_ms
+    ami det    0.98  8    1.045707          6 2.734569  2.878898
+  窗口內沒贏的格： dataset ref  target  m  diff_both  diff_ms  fixed_ms  diff_f1
+    ami det    0.95  4       True 1.520884  1.369194 0.956283
+  vw300 det    0.95  4       True 1.704338  1.463264 0.958863
+  vw300 det    0.95  5       True 1.514204  1.463264 0.956512
+  vw300 det    0.98  2       True 2.895418  2.464118 0.983184
+  vw300  gt    0.01  1       True 4.589716  3.649295 0.988997
+  vw300  gt    0.02  2       True 2.895418  2.464118 0.983185
+  vw300  gt    0.05  4       True 1.704338  1.463264 0.957082
+  vw300  gt    0.05  5       True 1.514204  1.463264 0.955487
+== 同 m 兩種閘門都能比：56 格；BoxCensus 較便宜 56；便宜 7.2%–69.5%

@@ -1,0 +1,38 @@
+[ami] summary 3s
+[vw300] summary 11s
+dataset                                      check                                                            value   ok
+    ami                      trace 抽查（計數／成本不同的設定數）                                                    2400 組，不同 0／0 True
+    ami                    每幀都跑的逐影片計數 = 主掃描（不同的格數）                                                                0 True
+    ami frame_diff_T m = 1 每個設定的逐影片計數 = 主掃描（不同的格數）                                                                0 True
+    ami     census_A m = 1 每個設定的逐影片計數 = 主掃描（不同的格數）                                                                0 True
+    ami        m = 1 = 主表：frame_diff_T det det 0.9 cfg 110394/110394 vs 110394/110394；ms 2.988142376 vs 2.988142376 True
+    ami            m = 1 = 主表：census_A det det 0.9         cfg 6273/6273 vs 6273/6273；ms 0.952966991 vs 0.952966991 True
+    ami       m = 1 = 主表：frame_diff_T det det 0.95 cfg 110334/110321 vs 110334/110321；ms 3.306134284 vs 3.306134284 True
+    ami           m = 1 = 主表：census_A det det 0.95         cfg 6267/4827 vs 6267/4827；ms 1.008968201 vs 1.008968201 True
+    ami       m = 1 = 主表：frame_diff_T det det 0.98 cfg 110250/110250 vs 110250/110250；ms 3.680731891 vs 3.680731891 True
+    ami           m = 1 = 主表：census_A det det 0.98         cfg 6153/6033 vs 6153/6033；ms 1.517273026 vs 1.517273026 True
+  vw300                      trace 抽查（計數／成本不同的設定數）                                                    6840 組，不同 0／0 True
+  vw300                    每幀都跑的逐影片計數 = 主掃描（不同的格數）                                                                0 True
+  vw300 frame_diff_T m = 1 每個設定的逐影片計數 = 主掃描（不同的格數）                                                                0 True
+  vw300     census_A m = 1 每個設定的逐影片計數 = 主掃描（不同的格數）                                                                0 True
+  vw300        m = 1 = 主表：frame_diff_T det det 0.9 cfg 110394/110394 vs 110394/110394；ms 2.986706728 vs 2.986706728 True
+  vw300            m = 1 = 主表：census_A det det 0.9         cfg 6273/6273 vs 6273/6273；ms 1.105515723 vs 1.105515723 True
+  vw300       m = 1 = 主表：frame_diff_T det det 0.95 cfg 110285/110285 vs 110285/110285；ms 3.451020380 vs 3.451020380 True
+  vw300           m = 1 = 主表：census_A det det 0.95         cfg 6273/6273 vs 6273/6273；ms 1.105515723 vs 1.105515723 True
+  vw300       m = 1 = 主表：frame_diff_T det det 0.98 cfg 110296/110297 vs 110296/110297；ms 3.975339184 vs 3.975339184 True
+  vw300           m = 1 = 主表：census_A det det 0.98         cfg 6255/6213 vs 6255/6213；ms 1.585106730 vs 1.585106730 True
+  vw300    m = 1 = 主表：frame_diff_T gt gt_drop 0.01 cfg 110235/110236 vs 110235/110236；ms 4.589715804 vs 4.589715804 True
+  vw300        m = 1 = 主表：census_A gt gt_drop 0.01         cfg 6207/6207 vs 6207/6207；ms 1.778774657 vs 1.778774657 True
+  vw300    m = 1 = 主表：frame_diff_T gt gt_drop 0.02 cfg 110296/110296 vs 110296/110296；ms 4.061089451 vs 4.061089451 True
+  vw300        m = 1 = 主表：census_A gt gt_drop 0.02         cfg 6255/6213 vs 6255/6213；ms 1.585106730 vs 1.585106730 True
+  vw300    m = 1 = 主表：frame_diff_T gt gt_drop 0.05 cfg 110285/110332 vs 110285/110332；ms 3.507319037 vs 3.507319037 True
+  vw300        m = 1 = 主表：census_A gt gt_drop 0.05         cfg 6273/6273 vs 6273/6273；ms 1.105515723 vs 1.105515723 True
+C:\n6_face\gate_sim\esl\v4_stride.py:644: UserWarning: Glyph 8805 (\N{GREATER-THAN OR EQUAL TO}) missing from font(s) Microsoft JhengHei.
+  fig.tight_layout(rect=(0, 0.04, 1, 0.96))
+C:\n6_face\gate_sim\esl\v4_stride.py:644: UserWarning: Glyph 8722 (\N{MINUS SIGN}) missing from font(s) Microsoft JhengHei.
+  fig.tight_layout(rect=(0, 0.04, 1, 0.96))
+C:\n6_face\gate_sim\esl\v4_stride.py:645: UserWarning: Glyph 8805 (\N{GREATER-THAN OR EQUAL TO}) missing from font(s) Microsoft JhengHei.
+  fig.savefig(out_dir(cfg) / "v4_rate_vs_m.png", dpi=160)
+C:\n6_face\gate_sim\esl\v4_stride.py:645: UserWarning: Glyph 8722 (\N{MINUS SIGN}) missing from font(s) Microsoft JhengHei.
+  fig.savefig(out_dir(cfg) / "v4_rate_vs_m.png", dpi=160)
+wrote C:\n6_face\results\esl_w16\v4
