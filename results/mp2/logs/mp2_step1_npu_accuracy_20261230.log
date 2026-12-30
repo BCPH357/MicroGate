@@ -1,0 +1,3 @@
+# 30 frames = 5 evenly spaced frames from each of the 6 E4 replay clips (P5_flash), letterboxed RGB uint8; PC = ORT CPU per-tensor model (unedited); NPU = ORT VSINPU on MP2 with the edited copies
+v_roi_nodil: output cos min 0.998940 mean 0.999597 | exact-equal elems 0.505 | box count same 30/30, pairs 28, min IoU 0.853, max px 3.47, max |dscore| 0.187
+v_roi: output cos min 0.998940 mean 0.999597 | exact-equal elems 0.505 | box count same 30/30, pairs 28, min IoU 0.853, max px 3.47, max |dscore| 0.187

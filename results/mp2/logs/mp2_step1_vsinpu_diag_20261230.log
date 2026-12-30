@@ -1,0 +1,72 @@
+# board: 6.6.129, governor cpu0=schedutil cur=1200000, temp=45750
+9670d82190550125000d4f31457aa379cbd3403748ed2fbc8fda4fedebadc173  models/c1_neck.onnx
+6c170118feb714a65fb67810d85186814166cce22e9ced0dc76a34b93749cce2  models/c2_headconv.onnx
+c1160f5f280c04bd381fada748f0f9c83b1ff182e6fbbebe6e330e2d6deb5c05  models/c3_concat.onnx
+d214c78edb4a77d3b0528ee6d89cc60132e59cb85588956fd3e77beb8cb9c79c  models/c4_transpose.onnx
+1ea6e760f8651d6441e0d26e4eb201f5cdae16cf660ca1782aef7c6d3f943f83  models/c5_softmax.onnx
+4187fcdcaf2d9ade2b3388d9ca874e1e1d75a26d9bb327a5e2cc85ca23f229bb  models/c6_dflconv.onnx
+52eb6761559a93d4e48f06466a9c2f0fa1feaf3ecb57615dc22aab931d2c4b43  models/c7_mul.onnx
+79e0b046178ab6eb5b1c2c36b6a1198f1ae4f233fc21932e26ea6c981729f3a4  models/c8_decode.onnx
+bd48f8747b99ee969ca078aea0d88094707752cfd58d8118c2e5353ffd67d99f  models/full_nodil.onnx
+82a3e8bcdac8e0e58a94c10dccdbc16e7cf211b7abb6596cac84d45893f71fdb  models/n_m10.onnx
+20baa0c6f55803cd741f8198b90d87f40c8b7a71726061a33f5dae176fc51195  models/n_m11.onnx
+eadd0ee646265a25ef89df65e0c73407e1b63bf09ef962bd71765a05526c65bb  models/n_m12.onnx
+d79345c3abdedfd90d8e60d4f7d62928cb9d1f36662b2a7bea8dca82801d2fab  models/n_m9.onnx
+1a33e2a781e76dd844c5c5955ca71a262d22d9dcb0c3b8401f1daddc3d8579f9  models/n_m9pool.onnx
+abe66e27e6ddb2d7337f8f7dcca370017d09480f42bf5f8a88a6dad06025e45d  models/o_m10.onnx
+56f3bf4863424fb6e13d372399e61cf1bd4fe322af73463c89fc2fea6353706a  models/o_m11.onnx
+c1367fe7478e4199b4d21d6a5133ea39d5492b95f78886c6381a9fd9cbcae7fd  models/o_m12.onnx
+c8408487625f88a4cd809121603736c99a232debbf081cdff41a9eb558080e39  models/o_m9.onnx
+6947cccba6be72c45c1a08a25d3ef15de652910c5d9d102cf96a497ae7c2000c  models/o_m9pool.onnx
+d853565d58f7b82b43a79ad0d7a8bda18aad5cb8cb7d601d34f0299ad5a0b6ac  models/sub_backbone.onnx
+3fb47cd1cf8e21dbe5ae0a38d2148619776f82d8136f713b4811233687b6e9b7  models/v_roi.onnx
+03bc89ab3ef34da2a668f80e334d14fd831011319d4359525b09a4408d10d14e  models/v_roi_nodil.onnx
+73f283be1dc958a0418835e9aff4564aefef82aa7e96bd60bcb91d605f67731b  models/v_sizes_nodil.onnx
+b76b3db3291ce50661ca116248537a67dfddc7f131efb8c077a504dca15affc7  models/yolov8n_face_320_qdq_int8_pertensor_stedgeai.onnx
+== VSINPU yolov8n_face_320_qdq_int8_pertensor_stedgeai
+Segmentation fault
+[0;93m2025-06-03 03:21:33.563993075 [W:onnxruntime:Default, pool_op_builder.h:48 IsOpSupported] NonMaxPool with Dilation parameter is not supported.[m
+[0;93m2025-06-03 03:21:33.565031400 [W:onnxruntime:Default, pool_op_builder.h:48 IsOpSupported] NonMaxPool with Dilation parameter is not supported.[m
+[0;93m2025-06-03 03:21:33.566081000 [W:onnxruntime:Default, pool_op_builder.h:48 IsOpSupported] NonMaxPool with Dilation parameter is not supported.[m
+[0;93m2025-06-03 03:21:33.679123000 [W:onnxruntime:Default, vsinpu_execution_provider.cc:168 GetCapability] VSINPUExecutionProvider::GetCapability, number of partitions supported by VSINPU: 2; number of nodes in the graph: 931; number of nodes supported by VSINPU: 922[m
+timeout: the monitored command dumped core
+== VSINPU sub_backbone
+median ms (runs 2-8): 16.67 first 17.2
+== VSINPU o_m9pool
+[0;93m2025-06-03 03:21:42.377047750 [W:onnxruntime:Default, pool_op_builder.h:48 IsOpSupported] NonMaxPool with Dilation parameter is not supported.[m
+[0;93m2025-06-03 03:21:42.379161475 [W:onnxruntime:Default, vsinpu_execution_provider.cc:168 GetCapability] VSINPUExecutionProvider::GetCapability, number of partitions supported by VSINPU: 2; number of nodes in the graph: 379; number of nodes supported by VSINPU: 376[m
+median ms (runs 2-8): 21.05 first 20.6
+== VSINPU n_m9pool
+median ms (runs 2-8): 17.41 first 17.1
+== VSINPU o_m9
+[0;93m2025-06-03 03:21:51.568566275 [W:onnxruntime:Default, pool_op_builder.h:48 IsOpSupported] NonMaxPool with Dilation parameter is not supported.[m
+[0;93m2025-06-03 03:21:51.569112525 [W:onnxruntime:Default, pool_op_builder.h:48 IsOpSupported] NonMaxPool with Dilation parameter is not supported.[m
+[0;93m2025-06-03 03:21:51.569497025 [W:onnxruntime:Default, pool_op_builder.h:48 IsOpSupported] NonMaxPool with Dilation parameter is not supported.[m
+[0;93m2025-06-03 03:21:51.572999775 [W:onnxruntime:Default, vsinpu_execution_provider.cc:168 GetCapability] VSINPUExecutionProvider::GetCapability, number of partitions supported by VSINPU: 2; number of nodes in the graph: 403; number of nodes supported by VSINPU: 394[m
+median ms (runs 2-8): 27.97 first 27.2
+== VSINPU n_m9
+median ms (runs 2-8): 17.74 first 17.5
+== VSINPU n_m10
+timeout: the monitored command dumped core
+== VSINPU c1_neck
+Segmentation fault
+[0;93m2025-06-03 03:22:02.970837900 [W:onnxruntime:Default, pool_op_builder.h:48 IsOpSupported] NonMaxPool with Dilation parameter is not supported.[m
+[0;93m2025-06-03 03:22:02.971603025 [W:onnxruntime:Default, pool_op_builder.h:48 IsOpSupported] NonMaxPool with Dilation parameter is not supported.[m
+[0;93m2025-06-03 03:22:02.972238075 [W:onnxruntime:Default, pool_op_builder.h:48 IsOpSupported] NonMaxPool with Dilation parameter is not supported.[m
+[0;93m2025-06-03 03:22:03.015842475 [W:onnxruntime:Default, vsinpu_execution_provider.cc:168 GetCapability] VSINPUExecutionProvider::GetCapability, number of partitions supported by VSINPU: 2; number of nodes in the graph: 679; number of nodes supported by VSINPU: 670[m
+timeout: the monitored command dumped core
+== VSINPU v_roi
+Segmentation fault
+[0;93m2025-06-03 03:22:07.488165725 [W:onnxruntime:Default, pool_op_builder.h:48 IsOpSupported] NonMaxPool with Dilation parameter is not supported.[m
+[0;93m2025-06-03 03:22:07.489206525 [W:onnxruntime:Default, pool_op_builder.h:48 IsOpSupported] NonMaxPool with Dilation parameter is not supported.[m
+[0;93m2025-06-03 03:22:07.490163425 [W:onnxruntime:Default, pool_op_builder.h:48 IsOpSupported] NonMaxPool with Dilation parameter is not supported.[m
+[0;93m2025-06-03 03:22:07.615025225 [W:onnxruntime:Default, vsinpu_execution_provider.cc:168 GetCapability] VSINPUExecutionProvider::GetCapability, number of partitions supported by VSINPU: 2; number of nodes in the graph: 931; number of nodes supported by VSINPU: 922[m
+median ms (runs 2-8): 40.06 first 39.5
+== VSINPU v_roi_nodil
+median ms (runs 2-8): 28.12 first 28.1
+== VSINPU v_sizes_nodil
+[0;93m2025-06-03 03:22:27.311957125 [W:onnxruntime:Default, vsinpu_execution_provider.cc:168 GetCapability] VSINPUExecutionProvider::GetCapability, number of partitions supported by VSINPU: 3; number of nodes in the graph: 931; number of nodes supported by VSINPU: 925[m
+median ms (runs 2-8): 30.76 first 30.4
+== CPU only (taskset core 1)
+XnnpackExecutionProvider median ms (runs 2-6): 506.2 [519.3, 505.9, 506.2, 506.4, 506.4, 505.8]
+CPUExecutionProvider median ms (runs 2-6): 505.6 [509.0, 505.4, 505.6, 506.0, 505.8, 505.3]

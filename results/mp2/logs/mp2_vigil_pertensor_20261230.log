@@ -1,0 +1,23 @@
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+{
+ "model": "adapt_ami_f0_s42",
+ "calib_frames": 512,
+ "train_frames": 20000,
+ "onnxruntime": "1.32.0",
+ "repro_nodes_equal": true,
+ "repro_consts_different": 0,
+ "repro_const_names_equal": true,
+ "pertensor_ops_equal": true,
+ "weight_dq_perchannel_n6": 6,
+ "weight_dq_perchannel_pt": 0,
+ "activation_qparams_equal": true,
+ "n_activation_q": 6,
+ "sha256": {
+  "n6": "0a3074aa06355a83a6028269a41753759a63a3e9212e845effa9b63e6d3b7a80",
+  "repro": "0a3074aa06355a83a6028269a41753759a63a3e9212e845effa9b63e6d3b7a80",
+  "pertensor": "94cce5c4f0463d511b35158e0f0b8611dc61f3f3767703bd55d728e27f5e982c"
+ }
+}

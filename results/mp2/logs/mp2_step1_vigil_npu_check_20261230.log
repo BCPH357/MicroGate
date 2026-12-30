@@ -1,0 +1,4 @@
+providers ['VSINPUExecutionProvider', 'CPUExecutionProvider']
+(no GetCapability line above = all nodes supported)
+v_roi_nodil.onnx {('VSINPUExecutionProvider', 'VSINPU_1'): 3}
+backbone_int8_pertensor.onnx {('VSINPUExecutionProvider', 'VSINPU_1'): 3}

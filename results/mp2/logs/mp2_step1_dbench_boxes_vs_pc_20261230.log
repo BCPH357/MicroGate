@@ -1,0 +1,6 @@
+# d_bench（MP2 NPU，v_roi_nodil，C 後處理）的框 vs PC 逐張量版（ONNX Runtime CPU，未改寫的模型，cache/mp2_pt/<ds>/<video>/dets.npz）；E4 重播片段 1,071 幀；每段取第 0 次重複
+frames 1071, box count same 1042/1071, pairs 984, min IoU 0.748, median IoU 0.9365, max px 5.56, max |dscore| 0.226
+reference (N6 board vs PC cache, E4): AMI 485/486 count same, min IoU 0.798, 5.56 px; 300-VW 583/585, 0.761, 4.86 px
+# per dataset / clip: frames with different box count (MP2 n vs PC n)
+ami 2/486 c0 IS1001a.Closeup4: 0/162 (MP2 more 0, fewer 0); c1 ES2005b.Closeup2: 0/162 (MP2 more 0, fewer 0); c2 ES2008c.Closeup2: 2/162 (MP2 more 1, fewer 1)
+vw300 27/585 c0 009: 0/195 (MP2 more 0, fewer 0); c1 510: 0/195 (MP2 more 0, fewer 0); c2 551: 27/195 (MP2 more 0, fewer 27)

@@ -1,0 +1,7 @@
+C:\n6_face\gate_sim\esl\mp2cost.py:490: Pandas4Warning: The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated and will be removed in a future version. Use the 'suffixes' keyword instead.
+  j = A.join(B, rsuffix="_pt", how="inner")
+[ami] 160 candidates → fresh-start 60
+[ami] chosen ES2011d.Closeup1@14375 L=162 score 0.0363
+[vw300] 392 candidates → fresh-start 60
+[vw300] chosen 031@1700 L=162 score 0.0201
+done

@@ -1,0 +1,109 @@
+Reading package lists...
+Building dependency tree...
+Reading state information...
+libc6-dev is already the newest version (2.39+git0+ce65d944e3-r0).
+libc6-dev set to manually installed.
+The following additional packages will be installed:
+  cpp libatomic-dev libbfd libmpc3 libmpfr6 libopcodes
+Recommended packages:
+  libssp libssp-dev
+The following NEW packages will be installed:
+  binutils cpp g++ gcc libatomic-dev libbfd libmpc3 libmpfr6 libopcodes make
+0 upgraded, 10 newly installed, 0 to remove and 0 not upgraded.
+Need to get 40.0 MB of archives.
+After this operation, 0 B of additional disk space will be used.
+Get:1 http://packages.openstlinux.st.com/6.2.1 scarthgap/main arm64 libbfd arm64 2.42-r0 [429 kB]
+Get:2 http://packages.openstlinux.st.com/6.2.1 scarthgap/main arm64 libopcodes arm64 2.42-r0 [160 kB]
+Get:3 http://packages.openstlinux.st.com/6.2.1 scarthgap/main arm64 binutils arm64 2.42-r0 [2729 kB]
+Get:4 http://packages.openstlinux.st.com/6.2.1 scarthgap/main arm64 libmpfr6 arm64 4.2.1-r0 [1331 kB]
+Get:5 http://packages.openstlinux.st.com/6.2.1 scarthgap/untested arm64 libmpc3 arm64 1.3.1-r0 [46.2 kB]
+Get:6 http://packages.openstlinux.st.com/6.2.1 scarthgap/untested arm64 cpp arm64 13.4.0-r0 [8796 kB]
+Get:7 http://packages.openstlinux.st.com/6.2.1 scarthgap/untested arm64 g++ arm64 13.4.0-r0 [9589 kB]
+Get:8 http://packages.openstlinux.st.com/6.2.1 scarthgap/untested arm64 gcc arm64 13.4.0-r0 [16.8 MB]
+Get:9 http://packages.openstlinux.st.com/6.2.1 scarthgap/main arm64 libatomic-dev arm64 13.4.0-r0 [1032 B]
+Get:10 http://packages.openstlinux.st.com/6.2.1 scarthgap/main arm64 make arm64 4.4.1-r0 [96.7 kB]
+
+stty: 'standard input': Inappropriate ioctl for device
+fold: invalid number of columns: '/etc/apt/disclaimer'
+
+https://www.st.com/resource/en/additional_license_terms/additional-license-terms-for-x-linux-ai.html
+
+Fetched 40.0 MB in 7s (5557 kB/s)
+Selecting previously unselected package libbfd.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 25318 files and directories currently installed.)
+Preparing to unpack .../0-libbfd_2.42-r0_arm64.deb ...
+Unpacking libbfd (2.42-r0) ...
+Selecting previously unselected package libopcodes.
+Preparing to unpack .../1-libopcodes_2.42-r0_arm64.deb ...
+Unpacking libopcodes (2.42-r0) ...
+Selecting previously unselected package binutils.
+Preparing to unpack .../2-binutils_2.42-r0_arm64.deb ...
+Unpacking binutils (2.42-r0) ...
+Selecting previously unselected package libmpfr6.
+Preparing to unpack .../3-libmpfr6_4.2.1-r0_arm64.deb ...
+Unpacking libmpfr6 (4.2.1-r0) ...
+Selecting previously unselected package libmpc3.
+Preparing to unpack .../4-libmpc3_1.3.1-r0_arm64.deb ...
+Unpacking libmpc3 (1.3.1-r0) ...
+tar: ./control: time stamp 2025-06-05 16:32:32 is 220673.93479395 s in the future
+tar: .: time stamp 2025-06-05 16:32:32 is 220673.934533975 s in the future
+Selecting previously unselected package cpp.
+Preparing to unpack .../5-cpp_13.4.0-r0_arm64.deb ...
+Unpacking cpp (13.4.0-r0) ...
+tar: ./control: time stamp 2025-06-05 16:32:32 is 220670.07052065 s in the future
+tar: .: time stamp 2025-06-05 16:32:32 is 220670.0702631 s in the future
+Selecting previously unselected package g++.
+Preparing to unpack .../6-g++_13.4.0-r0_arm64.deb ...
+Unpacking g++ (13.4.0-r0) ...
+tar: ./control: time stamp 2025-06-05 16:32:32 is 220665.4357643 s in the future
+tar: .: time stamp 2025-06-05 16:32:32 is 220665.435495975 s in the future
+Selecting previously unselected package gcc.
+Preparing to unpack .../7-gcc_13.4.0-r0_arm64.deb ...
+Unpacking gcc (13.4.0-r0) ...
+tar: ./control: time stamp 2025-06-05 16:32:32 is 220659.286601375 s in the future
+tar: .: time stamp 2025-06-05 16:32:32 is 220659.286200575 s in the future
+Selecting previously unselected package libatomic-dev.
+Preparing to unpack .../8-libatomic-dev_13.4.0-r0_arm64.deb ...
+Unpacking libatomic-dev (13.4.0-r0) ...
+Selecting previously unselected package make.
+Preparing to unpack .../9-make_4.4.1-r0_arm64.deb ...
+Unpacking make (4.4.1-r0) ...
+Setting up make (4.4.1-r0) ...
+Setting up libmpfr6 (4.2.1-r0) ...
+Setting up libmpc3 (1.3.1-r0) ...
+Setting up g++ (13.4.0-r0) ...
+Setting up cpp (13.4.0-r0) ...
+Setting up libatomic-dev (13.4.0-r0) ...
+Setting up gcc (13.4.0-r0) ...
+Setting up binutils (2.42-r0) ...
+update-alternatives: Linking /usr/bin/addr2line to /usr/bin/aarch64-ostl-linux-addr2line
+update-alternatives: Linking /usr/bin/ar to /usr/bin/aarch64-ostl-linux-ar
+update-alternatives: Linking /usr/bin/as to /usr/bin/aarch64-ostl-linux-as
+update-alternatives: Linking /usr/bin/c++filt to /usr/bin/aarch64-ostl-linux-c++filt
+update-alternatives: Linking /usr/bin/elfedit to /usr/bin/aarch64-ostl-linux-elfedit
+update-alternatives: Linking /usr/bin/gprof to /usr/bin/aarch64-ostl-linux-gprof
+update-alternatives: Linking /usr/bin/gp-archive to /usr/bin/aarch64-ostl-linux-gp-archive
+update-alternatives: Linking /usr/bin/gp-collect-app to /usr/bin/aarch64-ostl-linux-gp-collect-app
+update-alternatives: Linking /usr/bin/gp-display-html to /usr/bin/aarch64-ostl-linux-gp-display-html
+update-alternatives: Linking /usr/bin/gp-display-src to /usr/bin/aarch64-ostl-linux-gp-display-src
+update-alternatives: Linking /usr/bin/gp-display-text to /usr/bin/aarch64-ostl-linux-gp-display-text
+update-alternatives: Linking /usr/bin/gprofng to /usr/bin/aarch64-ostl-linux-gprofng
+update-alternatives: Linking /usr/bin/ld to /usr/bin/aarch64-ostl-linux-ld
+update-alternatives: Linking /usr/bin/ld.bfd to /usr/bin/aarch64-ostl-linux-ld.bfd
+update-alternatives: Linking /usr/bin/ld.gold to /usr/bin/aarch64-ostl-linux-ld.gold
+update-alternatives: Linking /usr/bin/dwp to /usr/bin/aarch64-ostl-linux-dwp
+update-alternatives: Linking /usr/bin/nm to /usr/bin/aarch64-ostl-linux-nm
+update-alternatives: Linking /usr/bin/objcopy to /usr/bin/aarch64-ostl-linux-objcopy
+update-alternatives: Linking /usr/bin/objdump to /usr/bin/aarch64-ostl-linux-objdump
+update-alternatives: Linking /usr/bin/ranlib to /usr/bin/aarch64-ostl-linux-ranlib
+update-alternatives: Linking /usr/bin/readelf to /usr/bin/aarch64-ostl-linux-readelf
+update-alternatives: Linking /usr/bin/size to /usr/bin/aarch64-ostl-linux-size
+update-alternatives: Linking /usr/bin/strings to /usr/bin/aarch64-ostl-linux-strings
+update-alternatives: Linking /usr/bin/strip to /usr/bin/aarch64-ostl-linux-strip
+Setting up libbfd (2.42-r0) ...
+Setting up libopcodes (2.42-r0) ...
+APT_EXIT=0
+GNU objdump (GNU Binutils) 2.42.0.20240723
+00000000000c82b0 T OrtGetApiBase@@VERS_1.19.2
+0000000000193b10 T OrtSessionOptionsAppendExecutionProvider_VSINPU@@VERS_1.19.2
+sh: gcc: not found

@@ -1,0 +1,36 @@
+# 2026-12-30 22:00:23 (59 s)
+$ G0=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor); echo performance > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; sleep 1; echo BEFORE $(echo gov=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor) cur_khz=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) t0=$(cat /sys/class/thermal/thermal_zone0/temp) t1=$(cat /sys/class/thermal/thermal_zone1/temp) load=$(cut -d' ' -f1-3 /proc/loadavg)); taskset -c 1 chrt -f 90 /root/mp2/src/mp2bench/build/gate_bench /root/mp2/data/ami_c0.bin /root/mp2/out/gates_ami_c0_cold cold 3 1 10; RC=$?; echo AFTER $(echo gov=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor) cur_khz=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) t0=$(cat /sys/class/thermal/thermal_zone0/temp) t1=$(cat /sys/class/thermal/thermal_zone1/temp) load=$(cut -d' ' -f1-3 /proc/loadavg)); echo $G0 > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; exit $RC
+BEFORE gov=performance cur_khz=1500000 t0=45701 t1=46336 load=0.47 0.57 0.41
+ok T=162 mode=cold ghz 1.498->1.455 tsc 1000000000 ovh 75
+AFTER gov=performance cur_khz=1500000 t0=48241 t1=48730 load=1.15 0.74 0.48
+
+# 2026-12-30 22:01:18 (55 s)
+$ G0=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor); echo performance > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; sleep 1; echo BEFORE $(echo gov=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor) cur_khz=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) t0=$(cat /sys/class/thermal/thermal_zone0/temp) t1=$(cat /sys/class/thermal/thermal_zone1/temp) load=$(cut -d' ' -f1-3 /proc/loadavg)); taskset -c 1 chrt -f 90 /root/mp2/src/mp2bench/build/gate_bench /root/mp2/data/ami_c1.bin /root/mp2/out/gates_ami_c1_cold cold 3 1 10; RC=$?; echo AFTER $(echo gov=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor) cur_khz=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) t0=$(cat /sys/class/thermal/thermal_zone0/temp) t1=$(cat /sys/class/thermal/thermal_zone1/temp) load=$(cut -d' ' -f1-3 /proc/loadavg)); echo $G0 > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; exit $RC
+BEFORE gov=performance cur_khz=1500000 t0=46922 t1=47509 load=1.06 0.73 0.48
+ok T=162 mode=cold ghz 1.498->1.444 tsc 1000000000 ovh 75
+AFTER gov=performance cur_khz=1500000 t0=47899 t1=48388 load=1.33 0.86 0.54
+
+# 2026-12-30 22:02:11 (53 s)
+$ G0=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor); echo performance > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; sleep 1; echo BEFORE $(echo gov=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor) cur_khz=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) t0=$(cat /sys/class/thermal/thermal_zone0/temp) t1=$(cat /sys/class/thermal/thermal_zone1/temp) load=$(cut -d' ' -f1-3 /proc/loadavg)); taskset -c 1 chrt -f 90 /root/mp2/src/mp2bench/build/gate_bench /root/mp2/data/ami_c2.bin /root/mp2/out/gates_ami_c2_cold cold 3 1 10; RC=$?; echo AFTER $(echo gov=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor) cur_khz=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) t0=$(cat /sys/class/thermal/thermal_zone0/temp) t1=$(cat /sys/class/thermal/thermal_zone1/temp) load=$(cut -d' ' -f1-3 /proc/loadavg)); echo $G0 > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; exit $RC
+BEFORE gov=performance cur_khz=1500000 t0=46776 t1=47509 load=1.22 0.85 0.54
+ok T=162 mode=cold ghz 1.498->1.498 tsc 1000000000 ovh 75
+AFTER gov=performance cur_khz=1500000 t0=48095 t1=48535 load=2.36 1.21 0.68
+
+# 2026-12-30 22:03:21 (70 s)
+$ G0=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor); echo performance > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; sleep 1; echo BEFORE $(echo gov=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor) cur_khz=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) t0=$(cat /sys/class/thermal/thermal_zone0/temp) t1=$(cat /sys/class/thermal/thermal_zone1/temp) load=$(cut -d' ' -f1-3 /proc/loadavg)); taskset -c 1 chrt -f 90 /root/mp2/src/mp2bench/build/gate_bench /root/mp2/data/vw300_c0.bin /root/mp2/out/gates_vw300_c0_cold cold 3 1 10; RC=$?; echo AFTER $(echo gov=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor) cur_khz=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) t0=$(cat /sys/class/thermal/thermal_zone0/temp) t1=$(cat /sys/class/thermal/thermal_zone1/temp) load=$(cut -d' ' -f1-3 /proc/loadavg)); echo $G0 > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; exit $RC
+BEFORE gov=performance cur_khz=1500000 t0=47069 t1=47606 load=2.36 1.21 0.68
+ok T=195 mode=cold ghz 1.498->1.445 tsc 1000000000 ovh 75
+AFTER gov=performance cur_khz=1500000 t0=48046 t1=48583 load=2.46 1.51 0.82
+
+# 2026-12-30 22:04:31 (70 s)
+$ G0=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor); echo performance > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; sleep 1; echo BEFORE $(echo gov=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor) cur_khz=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) t0=$(cat /sys/class/thermal/thermal_zone0/temp) t1=$(cat /sys/class/thermal/thermal_zone1/temp) load=$(cut -d' ' -f1-3 /proc/loadavg)); taskset -c 1 chrt -f 90 /root/mp2/src/mp2bench/build/gate_bench /root/mp2/data/vw300_c1.bin /root/mp2/out/gates_vw300_c1_cold cold 3 1 10; RC=$?; echo AFTER $(echo gov=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor) cur_khz=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) t0=$(cat /sys/class/thermal/thermal_zone0/temp) t1=$(cat /sys/class/thermal/thermal_zone1/temp) load=$(cut -d' ' -f1-3 /proc/loadavg)); echo $G0 > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; exit $RC
+BEFORE gov=performance cur_khz=1500000 t0=47020 t1=47411 load=2.46 1.51 0.82
+ok T=195 mode=cold ghz 1.498->1.498 tsc 1000000000 ovh 75
+AFTER gov=performance cur_khz=1500000 t0=48095 t1=48632 load=2.06 1.58 0.90
+
+# 2026-12-30 22:05:41 (70 s)
+$ G0=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor); echo performance > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; sleep 1; echo BEFORE $(echo gov=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor) cur_khz=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) t0=$(cat /sys/class/thermal/thermal_zone0/temp) t1=$(cat /sys/class/thermal/thermal_zone1/temp) load=$(cut -d' ' -f1-3 /proc/loadavg)); taskset -c 1 chrt -f 90 /root/mp2/src/mp2bench/build/gate_bench /root/mp2/data/vw300_c2.bin /root/mp2/out/gates_vw300_c2_cold cold 3 1 10; RC=$?; echo AFTER $(echo gov=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor) cur_khz=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) t0=$(cat /sys/class/thermal/thermal_zone0/temp) t1=$(cat /sys/class/thermal/thermal_zone1/temp) load=$(cut -d' ' -f1-3 /proc/loadavg)); echo $G0 > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; exit $RC
+BEFORE gov=performance cur_khz=1500000 t0=46971 t1=47557 load=2.06 1.58 0.90
+ok T=195 mode=cold ghz 1.498->1.498 tsc 1000000000 ovh 75
+AFTER gov=performance cur_khz=1500000 t0=48046 t1=48437 load=1.70 1.58 0.95
+
