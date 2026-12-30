@@ -6,6 +6,11 @@
   python scripts/mp2/mp2_board.py gates    # 閘門（census、16×16 差分、Statues、kalman、VIGIL 的 CPU 部分、orb_ncc）6 段 × 3 次
   python scripts/mp2/mp2_board.py vigil    # VIGIL 80×80 模型（逐張量 int8，ONNX Runtime＋VSINPU）
   python scripts/mp2/mp2_board.py pull     # 板上結果 → results/mp2/board/raw/
+第 2 步（端到端重播，2026-12-30）：
+  python scripts/mp2/mp2_board.py push2    # 原始碼＋重播輸入檔（cache/mp2_step2/seg_*.bin，gate_sim/esl/mp2_replay.py prep 寫出）
+  python scripts/mp2/mp2_board.py build2   # 板上原生編譯（含 replay）＋ NEON 檢查 → results/mp2/step2/build/（不覆蓋第 1 步的 build/）
+  python scripts/mp2/mp2_board.py replay   # 6 段 × 7 個方法 × 3 次，依原生幀率排時間槽 → /root/mp2/out2/
+  python scripts/mp2/mp2_board.py pull2    # → results/mp2/step2/raw/
 
 量測環境（每次量測都設、量完還原）：
   CPU 調速器 performance（兩顆核心同一個 policy，1.5 GHz），量完改回原本的值；行程綁核心 1，chrt -f 90（SCHED_FIFO）。
@@ -146,10 +151,72 @@ def cmd_pull():
     log(f"pulled {len(names)} files")
 
 
+OUT2 = ROOT / "results" / "mp2" / "step2"
+SEG2 = ROOT / "cache" / "mp2_step2"
+SEGS2 = [(ds, i) for ds in ("ami", "vw300") for i in range(3)]
+
+
+def cmd_push2():
+    sh("mkdir -p /root/mp2/src/gates /root/mp2/src/app /root/mp2/src/mp2bench /root/mp2/src/ort /root/mp2/models /root/mp2/data2 /root/mp2/out2")
+    for f in (ROOT / "n6" / "gates").glob("*.[ch]"):
+        scp_to(f, "/root/mp2/src/gates/")
+    for f in ("orbroi.c", "orbroi.h", "bench.h"):
+        scp_to(ROOT / "n6" / "fw" / "app" / f, "/root/mp2/src/app/")
+    for f in (ROOT / "n6" / "mp2bench").glob("*"):
+        if f.is_file():
+            scp_to(f, "/root/mp2/src/mp2bench/")
+    scp_to(ORT_HDR, "/root/mp2/src/ort/")
+    scp_to(MODELS["det"], "/root/mp2/models/")
+    for ds, i in SEGS2:
+        p = SEG2 / f"seg_{ds}_{i}.bin"
+        have = sh(f"stat -c %s /root/mp2/data2/{p.name} 2>/dev/null || echo 0", check=False).strip()
+        if have != str(p.stat().st_size):
+            scp_to(p, "/root/mp2/data2/")
+    sums = sh("cd /root/mp2/data2 && sha256sum seg_*.bin")
+    (OUT2 / "logs").mkdir(parents=True, exist_ok=True)
+    (OUT2 / "logs" / "board_inputs_sha256.txt").write_text(sums, encoding="utf-8")
+    log("push2 done: " + sh("cd /root/mp2 && du -sh src models data2 | tr '\\n' ' '; df -h / | tail -1"))
+
+
+def cmd_build2():
+    out = sh("cd /root/mp2/src/mp2bench && sh build_on_board.sh 2>&1")
+    (OUT2 / "build").mkdir(parents=True, exist_ok=True)
+    (OUT2 / "build" / "build_stdout.txt").write_text(out, encoding="utf-8")
+    for f in ("mp2_simd_check.txt", "mp2_compiler.txt", "gates_a35.dis"):
+        scp_from(f"/root/mp2/src/mp2bench/build/{f}", OUT2 / "build" / f)
+    print(out)
+
+
+def cmd_replay():
+    m = "/root/mp2/models/" + MODELS["det"].name
+    only = sys.argv[2:] if len(sys.argv) > 2 else None
+    for ds, i in SEGS2:
+        tag = f"{ds}_{i}"
+        if only and tag not in only:
+            continue
+        full = with_perf(f"taskset -c {CPU} chrt -f 90 /root/mp2/src/mp2bench/build/replay {m} /root/mp2/data2/seg_{tag}.bin "
+                         f"/root/mp2/out2/replay_{tag} {CPU} {WARMUP}")
+        t0 = time.time()
+        out = sh(full, timeout=7200)
+        (OUT2 / "logs").mkdir(parents=True, exist_ok=True)
+        with open(OUT2 / "logs" / "replay.log", "a", encoding="utf-8") as f:
+            f.write(f"# {time.strftime('%Y-%m-%d %H:%M:%S')} ({time.time() - t0:.0f} s)\n$ {full}\n{out}\n")
+        log(f"replay {tag}: " + " | ".join(l for l in out.splitlines() if l.startswith(("ok", "BEFORE", "AFTER"))))
+
+
+def cmd_pull2():
+    names = sh("ls /root/mp2/out2/").split()
+    for n in names:
+        if n.endswith(".csv"):
+            scp_from(f"/root/mp2/out2/{n}", OUT2 / "raw" / n)
+    log(f"pulled {len(names)} files")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     cmd = sys.argv[1]
-    {"push": cmd_push, "build": cmd_build, "d": cmd_d, "gates": cmd_gates, "vigil": cmd_vigil, "pull": cmd_pull}[cmd]()
+    {"push": cmd_push, "build": cmd_build, "d": cmd_d, "gates": cmd_gates, "vigil": cmd_vigil, "pull": cmd_pull,
+     "push2": cmd_push2, "build2": cmd_build2, "replay": cmd_replay, "pull2": cmd_pull2}[cmd]()
 
 
 if __name__ == "__main__":

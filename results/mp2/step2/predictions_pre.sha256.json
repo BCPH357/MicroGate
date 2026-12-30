@@ -1,0 +1,9 @@
+{
+ "written": "2026-12-30 22:42:02",
+ "sha256": {
+  "segments.csv": "a0e25a8c117fe0907d47f35dd371d70169be5c42e74015671c2bfab02e509aae",
+  "predictions_pre.csv": "b25de7f9b0799172a4d02977476b3250185db55a60cab7f3d45c9ab0df8d0d17",
+  "pc_calls_pertensor.npz": "95ab60aca203a9a39852b9c39b13a1f20ba730de3593d9e01464286f1878d1c3"
+ },
+ "note": "\u91cd\u64ad\u524d\u5beb\u4e0b\uff1b\u91cd\u64ad\u5f8c\u4e0d\u6539"
+}

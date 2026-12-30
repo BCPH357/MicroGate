@@ -1,0 +1,6 @@
+2026-12-30 22:42:12 [ami] seg 0 ES2002a.Closeup4@7325 L=162: 49.8 MB, luma mismatch vs cache y320 = 0
+2026-12-30 22:42:13 [ami] seg 1 IS1004b.Closeup3@8175 L=162: 49.8 MB, luma mismatch vs cache y320 = 0
+2026-12-30 22:42:14 [ami] seg 2 ES2008c.Closeup2@13825 L=162: 49.8 MB, luma mismatch vs cache y320 = 0
+2026-12-30 22:42:16 [vw300] seg 0 048@540 L=195: 59.9 MB, luma mismatch vs cache y320 = 0
+2026-12-30 22:42:17 [vw300] seg 1 047@1500 L=195: 59.9 MB, luma mismatch vs cache y320 = 0
+2026-12-30 22:42:17 [vw300] seg 2 204@1140 L=195: 59.9 MB, luma mismatch vs cache y320 = 0

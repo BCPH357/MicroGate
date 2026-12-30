@@ -1,0 +1,7 @@
+2026-12-30 22:39:50 [ami] 160 candidates → fresh-start 60
+2026-12-30 22:40:50 [ami] chosen ES2011d.Closeup1@14375 L=162 score 0.0363
+2026-12-30 22:40:51 [vw300] 392 candidates → fresh-start 60
+2026-12-30 22:41:53 [vw300] chosen 031@1700 L=162 score 0.0201
+2026-12-30 22:41:54 [ami] chosen 3: [('ES2002a.Closeup4', 7325, 162), ('IS1004b.Closeup3', 8175, 162), ('ES2008c.Closeup2', 13825, 162)] pooled score 0.0157 max 0.0212
+2026-12-30 22:41:59 [vw300] chosen 3: [('048', 540, 195), ('047', 1500, 195), ('204', 1140, 195)] pooled score 0.0069 max 0.0156
+2026-12-30 22:42:02 predictions recorded before replay: {'segments.csv': 'a0e25a8c117fe0907d47f35dd371d70169be5c42e74015671c2bfab02e509aae', 'predictions_pre.csv': 'b25de7f9b0799172a4d02977476b3250185db55a60cab7f3d45c9ab0df8d0d17', 'pc_calls_pertensor.npz': '95ab60aca203a9a39852b9c39b13a1f20ba730de3593d9e01464286f1878d1c3'}

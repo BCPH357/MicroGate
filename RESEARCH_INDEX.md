@@ -1,7 +1,7 @@
 # 研究資料索引
 
 > 用途：寫論文時查「做過哪些實驗、結論是什麼、資料在哪裡、哪些還沒做」。
-> 最後更新：2026-12-30（MP2 第 1 步：上板量單價、算預測（BoxCensus 在 F1 ≥ 0.95 的 7 個目標預測 7/7 最快）；之前同日：MP2 最小版 PC 端：逐張量 INT8 偵測器 vs N6 版、閘門呼叫序列；板子裝好 X-LINUX-AI v6.2.0；之前同日：V1：論文用的 H、記帳表、R 的影響、D\*；之前同日：V4c 新版推論 6 的窗口核對；都只用現有結果）；之前：2026-12-28（V4b 補充分析〔信賴區間、隔幀 C(b)；事前存檔 `prereg_V4b.md`〕與 V3／V4 結論大更新〔主張對照表〕；之前同日：V3 每看一次的誤報率、V4 隔幀看〔PC，事前存檔 `docs/prereg/`〕、修正 E2 census 比對單位成本的彙整並重產論文表格、PC 成本後續與命題 2 的篩選核對、PC 上的閘門成本 ÷ 一次偵測、框壽命模型）。
+> 最後更新：2026-12-30（MP2 第 2 步：端到端重播（6 段 × 7 個方法；3 段合併的贏家和排名和預測相同；模型偏低，主因是 NPU 閒置後推論變慢）；之前同日：MP2 第 1 步：上板量單價、算預測（BoxCensus 在 F1 ≥ 0.95 的 7 個目標預測 7/7 最快）；之前同日：MP2 最小版 PC 端：逐張量 INT8 偵測器 vs N6 版、閘門呼叫序列；板子裝好 X-LINUX-AI v6.2.0；之前同日：V1：論文用的 H、記帳表、R 的影響、D\*；之前同日：V4c 新版推論 6 的窗口核對；都只用現有結果）；之前：2026-12-28（V4b 補充分析〔信賴區間、隔幀 C(b)；事前存檔 `prereg_V4b.md`〕與 V3／V4 結論大更新〔主張對照表〕；之前同日：V3 每看一次的誤報率、V4 隔幀看〔PC，事前存檔 `docs/prereg/`〕、修正 E2 census 比對單位成本的彙整並重產論文表格、PC 成本後續與命題 2 的篩選核對、PC 上的閘門成本 ÷ 一次偵測、框壽命模型）。
 > 路徑都相對於專案根目錄 `C:\n6_face`。之後每做完一個階段，請在第 1、2、7 節補上。
 
 **狀態標記：**
@@ -74,6 +74,7 @@
 | 27 | 2026-12-30 | **MP2 最小版（PC 端）：逐張量 INT8 偵測器**（使用者選 B2：MP2 的 NPU 不支援逐通道；不重算品質目標、P\*，不做預測） | 量化流程重現 N6 版逐位相同（只差匯出日期），逐張量版只改權重量化參數；偵測結果不同的幀（評估規則 16 px、IoU 0.5）AMI 0.43%、300-VW 0.61%，F1 0.997；E4 片段上框數不同 5/486、7/585（板上 vs PC 是 1/486、2/585）；閘門呼叫率變化 census A −0.09% ～ +0.69%、kalman 最多 +1.50%、orb −0.44%，frame_diff／Statues／VIGIL 不變；呼叫序列不同的幀 census A 5.9–9.5%（呼叫時間錯開，不是呼叫次數）。板子另裝 X-LINUX-AI v6.2.0 | `docs/acceptance/mp2_pertensor.md`；`results/mp2/` |
 | 28 | 2026-12-30 | **MP2 第 1 步：偵測器走 ONNX Runtime＋VSINPU（停損）**（板上，使用者要求） | 原模型在 VSINPU 建 session 就 segmentation fault（原因：Resize 的 roi 是空字串；另外 3 個 MaxPool 帶 dilations 不支援、退回 CPU）；計算等價的改寫版（PC 上輸出逐位相同）全部 931 個節點在 NPU，Python 中位數 28.1 ms（ST 內建 .nb 19.45 ms）；NPU 輸出 vs PC：cos ≥ 0.9989、框數 30/30、最小 IoU 0.853；全部 CPU 506 ms。D（C 分段）、閘門、預測都還沒做 | `docs/acceptance/mp2_step1_detector.md`；log `results/mp2/logs/mp2_step1_*` |
 | 29 | 2026-12-30 | **MP2 第 1 步：上板量單價、算預測**（板上，使用者要求；用 v_roi_nodil、ONNX Runtime＋VSINPU；不重播、不量功率） | D = 31.5 ms（設定輸入 4.2＋NPU 推論 27.2＋後處理 0.02；不含設定輸入 27.3）；閘門 A35 純量（NEON 0 道）；預測（N6 版呼叫序列、只換單價）：BoxCensus 在 F1 ≥ 0.95 的 7 個目標贏 fixed 7/7、最快 7/7，F1 0.90 輸 fixed；推論 1 被排除又贏 fixed 0；D ÷ D\* = 8.0–24.0；重播段 AMI ES2011d.Closeup1@14375、300-VW 031@1700（各 162 幀）；逐張量序列的敏感度最大 1.49%、結論 0 格改變 | `docs/acceptance/mp2_step1.md`；`results/mp2/MP2_STEP1.md`、`results/mp2/mp2_*.csv`、`results/mp2/board/` |
+| 30 | 2026-12-30 | **MP2 第 2 步：端到端重播**（板上，使用者要求；每個資料集 3 段（選法同第 1 步、挑 3 段同 N6 P5）× 7 個方法 × 3 次；VIGIL 不在重播裡；不量功率） | 一致性全過（決定性 42/42、呼叫幀框逐位相同、用板上框重模擬 0 幀不同、最長不呼叫 ≤ 29）；3 段合併：AMI BoxCensus 1.63 ms 最快（fixed 2.08）、300-VW kalman 1.43 ms 最快（BoxCensus 1.64、fixed 2.24），贏家和排名和重播前的預測相同；每段：1/6 贏家改變（AMI 第 2 段 fixed 快 1%）；(b) 板上序列代入模型 −0.1% ～ −26.3%（全部偏低）：NPU 閒置約 0.3 s 以上後 D 33.5 ms（連續 31.6、單價 31.5）、orb_ncc 追蹤成本和內容有關；300-VW 片段的 kalman 呼叫率比留出低 34%（不在選段分數裡） | `docs/acceptance/mp2_step2.md`；`results/mp2/step2/MP2_STEP2.md`、`results/mp2/step2/*.csv`、`raw/`、`build/`、`logs/` |
 
 ---
 
@@ -145,6 +146,7 @@
 | V1 論文用的數字（2026-12-30，PC，使用者要求；只用現有結果；論文怎麼放待定） | `v1/v1_H.csv`（H 三種算法：實測好幀 ÷ 呼叫率、目標 ÷ 呼叫率、VIGIL 平均值相除；Opus 對照）、`v1_H_seeds.csv`（VIGIL 各 seed）、`v1_ledger.csv`（記帳表：a − a_or、γ̄、V、每幀成本、恆等式殘差）、`v1_R.csv`（全畫面閘門的 R 門檻）、`v1_Dstar.csv`（BoxCensus 和定期偵測打平的 D\*）、`v1_checks.csv`；結論 `docs/acceptance/v1_numbers.md` | 補充 |
 | MP2 逐張量偵測器（2026-12-30，PC，使用者要求；不改已有結果） | `results/mp2/PERTENSOR.md`（總表）；`quant_pertensor.json`（量化核對）；`pt_det_summary.csv`、`pt_det_video.csv`、`pt_iou_hist.csv`（偵測結果逐幀比）；`pt_calls_summary.csv`、`pt_calls_video.csv`、`pt_calls_checks.csv`（閘門呼叫序列）；log 在 `results/mp2/logs/`（含板上安裝 X-LINUX-AI 的紀錄） | 補充（MP2 跨平台；論文怎麼用待定） |
 | MP2 單價與預測（2026-12-30，板上，使用者要求；論文怎麼用待定） | `results/mp2/MP2_STEP1.md`（總表）；`mp2_unit_costs.csv`／`.json`（MP2、N6、PC 單價與 ÷ D）；`mp2_predictions.csv`（各目標排名、贏家、排除；`mp2_predictions_raw.csv` 含 n6／mp2／mp2nc 三種單價）；`mp2_ledger.csv`；`mp2_Dstar.csv`；`mp2_segment_candidates.csv`、`mp2_segment_predictions.csv`；`mp2_predictions_pertensor*.csv`（敏感度）；板上原始紀錄 `results/mp2/board/raw/`、建置與 NEON 檢查 `results/mp2/board/build/` | 補充（MP2 跨平台） |
+| MP2 端到端重播（2026-12-30，板上，使用者要求；論文怎麼用待定） | `results/mp2/step2/MP2_STEP2.md`（總表）；`segments.csv`、`segment_candidates.csv`（選段）；`predictions_pre.csv`、`pc_calls_pertensor.npz`、`predictions_pre.sha256.json`（重播前記下的預測）；`replay_results.csv`（每段每方法 (a)–(d)）、`replay_pooled.csv`（3 段合併）、`replay_checks.csv`、`replay_box_compare.csv`、`replay_npu_idle.csv`（呼叫幀 D 依閒置長度）、`replay_representativeness.csv`；板上逐幀紀錄 `raw/`；建置與 NEON 檢查 `build/`；`board_inputs.csv`、`logs/` | 補充（MP2 跨平台） |
 | 留出折結果（所有方法、所有目標、加限制／不加限制） | `step2/heldout_all.csv`；`ESL_RESULTS.md` 步驟 2 | 主（加限制）／補（不加限制） |
 | 每個方法 × 目標挑出的設定 | `step2/selected_main.csv` | 主 |
 | Pareto（舊版：只有呼叫率，含 census B／v2 等） | `step2/pareto_*_det.png`、`pareto_*_gt.png`、`pareto_*.csv` | 補 |
@@ -231,6 +233,7 @@
 | BlazeFace 偵測快取 | `cache/blazeface_front_128/` | 早期實驗 | 舊 |
 | 量化校正幀 | `cache/yolo_calib/` | 校正／保留集與清單 | |
 | MP2 逐張量偵測快取 | `cache/mp2_pt/<ds>/<video>/dets.npz`、`check.json`；呼叫序列 `cache/mp2_pt/calls/` | 逐張量 INT8 模型每幀的框（格式同主快取）；逐張量模型本身在 `models/yolov8n_face_320/yolov8n_face_320_qdq_int8_pertensor_stedgeai.onnx`（`scripts/mp2/quant_pertensor.py` 產生） | 2026-12-30，MP2 最小版 |
+| MP2 重播輸入 | `cache/mp2_step2/seg_<ds>_<i>.bin`（6 段影格＋方法設定；含人臉，不進 git；sha256 在 `results/mp2/step2/board_inputs.csv`） | 板上 `/root/mp2/data2/` 有同一份 |
 | ST Edge AI 編譯輸出 | `cache/stedgeai/`、`cache/n6_build/gen*`（部署版網路） | | |
 | 板上量測韌體建置 | `cache/n6_build/fw/`、`bench_logs/`、`flash_state.json`（目前 flash 裡是哪個資料集的片段） | | 目前 flash 裡是 AMI 片段與主韌體（2026-12-24 14:47 重燒，排程 `e57d_ami`） |
 | 重播片段 flash 映像 | `cache/n6_flash/ami_clips.bin`、`vw300_clips.bin` | 含人臉 | 不能公開，不在 git |
@@ -243,7 +246,7 @@
 | 用途 | 位置 |
 |---|---|
 | 設定檔（依序合併） | `configs/base.yaml`（早期與共用）、`configs/esl.yaml`（ESL）、`configs/esl_w16.yaml`（16 px） |
-| ESL 主流程（快取、掃描、分析、報告） | `gate_sim/esl/`：`cache.py`、`sweep.py`、`engine.py`、`analyze.py`、`report.py`、`events.py`、`orb_ops.py`、`stage_c.py`、`lifetime.py`（框壽命模型）、`pccost.py`（PC 上的閘門成本 ÷ 偵測）、`v3_looks.py`（V3 每看一次的誤報率）、`v4_stride.py`（V4 隔幀看）、`mp2_pt.py`（MP2 逐張量偵測器的比對與閘門重播；量化與 VSINPU 診斷在 `scripts/mp2/`）、`mp2cost.py`（MP2 單價 → 預測；板上程式 `n6/mp2bench/`、驅動 `scripts/mp2/mp2_board.py`）、`v4b.py`（V4b：信賴區間、隔幀 C(b)、網格邊界）、`v4c_window.py`（V4c：推論 6 的窗口核對）、`v1_numbers.py`（V1：H、記帳表、R、D\*）；流程腳本 `scripts/esl/run_all.sh` |
+| ESL 主流程（快取、掃描、分析、報告） | `gate_sim/esl/`：`cache.py`、`sweep.py`、`engine.py`、`analyze.py`、`report.py`、`events.py`、`orb_ops.py`、`stage_c.py`、`lifetime.py`（框壽命模型）、`pccost.py`（PC 上的閘門成本 ÷ 偵測）、`v3_looks.py`（V3 每看一次的誤報率）、`v4_stride.py`（V4 隔幀看）、`mp2_pt.py`（MP2 逐張量偵測器的比對與閘門重播；量化與 VSINPU 診斷在 `scripts/mp2/`）、`mp2cost.py`（MP2 單價 → 預測）、`mp2_replay.py`（MP2 第 2 步：選段、重播前預測、板上輸入、重播分析；板上程式 `n6/mp2bench/`，重播 `replay.c`、驅動 `scripts/mp2/mp2_board.py`）、`v4b.py`（V4b：信賴區間、隔幀 C(b)、網格邊界）、`v4c_window.py`（V4c：推論 6 的窗口核對）、`v1_numbers.py`（V1：H、記帳表、R、D\*）；流程腳本 `scripts/esl/run_all.sh` |
 | 論文用表與圖、成本模型 | `gate_sim/esl/paper.py`、`gate_sim/esl/n6cost.py`（含 VIGIL 與「免費縮圖」單位成本） |
 | VIGIL 對照方法 | `gate_sim/esl/vigil.py`、`scripts/esl/run_vigil.sh`；板上 `n6/gates/vigil_gate.c`、`n6/fw_vigil/`、`scripts/n6/vigil_bench.py`、`n6/fw/mpool/*vigil*` |
 | 閘門 C 程式（板上與 PC 共用） | `n6/gates/`（說明 `n6/gates/README.md`）；PC 對照 DLL：`n6/host/build.sh`；PC 計時程式：`n6/host/pcbench/build.sh`（GPU 版 ONNX Runtime 在 `.venv_gpu/`，不進 git） |
@@ -297,7 +300,7 @@
 | 讀取量實測版的總表 | 部分 | 閘門讀取量有 E2 實測；orb_ncc 追蹤幀的讀取量沒有實測 |
 | 和 VIGIL（IoT-J 2026）的比較 | 完成（2026-12-14） | `docs/acceptance/vigil_baseline.md`；沒做 VIGIL 的板上重播；VIGIL 閘門每次能量 141.5 µJ（P10，`docs/acceptance/P10_vigil_gateloop.md`） |
 | 「硬體免費縮圖」敏感度放不放正文 | 已決定不放（2026-12-14） | 結果留在 `results/esl_w16/vigil/free_downscale.csv`；該情境下 frame_diff 和 census 差不多（AMI 0.98 少 5%） |
-| STM32MP2 跨平台 | 第 1 步完成（2026-12-30，停損點 1）：單價、預測、記帳表、D\*、重播段（`docs/acceptance/mp2_step1.md`）。待使用者決定：要不要進第 2 步（在 MP2 上重播選好的兩段）、VIGIL 用逐張量 int8 在 NPU 可不可以、D 主值含不含設定輸入 | 計畫書 0.4、第 5 節；`docs/acceptance/mp2_step1.md` |
+| STM32MP2 跨平台 | 第 2 步完成（2026-12-30，停損點 2）：端到端重播 6 段（`docs/acceptance/mp2_step2.md`）。待使用者決定：(1) NPU 閒置後變慢要不要進成本模型；(2) 片段層級結果要不要把 Statues、kalman 放進選段分數重選再重播；(3) orb_ncc 追蹤成本寫成限制；(4) 下一步 | 計畫書 0.4、第 5 節；`docs/acceptance/mp2_step2.md` |
 
 ---
 

@@ -1,0 +1,6 @@
+aarch64-ostl-linux-gcc (GCC) 13.4.0
+flags: -O2 -std=gnu11 -D_GNU_SOURCE -Wall -Wextra -Wno-unused-parameter -mcpu=cortex-a35+nosimd -fno-tree-vectorize -fno-tree-slp-vectorize -ffp-contract=off -fno-fast-math
+sources: n6/gates/{census,diff16,statues,kalman,lk,orb_kernels,vigil_gate,policy}.c + n6/fw/app/orbroi.c（RGB 版）; d_bench: post_f.c + d_bench.c 的 C 前後處理; vigil_bench.c 的輸入轉換; replay.c（重播的閘門串接、輸入轉換）
+反組譯指令數：9326
+NEON 向量指令（運算元帶向量排列）：0
+參考：q 暫存器載入／存放（128 位元搬移）：0
